@@ -133,7 +133,7 @@ import org.testcontainers.utility.DockerImageName;
 class OpenSearch3ClientTest {
     static final Logger logger = Logger.getLogger(OpenSearch3ClientTest.class.getName());
 
-    static final String version = "3.10.0";
+    static final String version = "3.10.1";
 
     static final String imageTag = "public.ecr.aws/opensearchproject/opensearch:" + version;
 
