@@ -389,9 +389,13 @@ public class Version implements Comparable<Version>, ToXContentFragment {
      */
     public static final Version V_3_10_0 = new Version(3100099, org.apache.lucene.util.Version.LUCENE_10_6_0);
     /**
+     * The V_3_10_1 constant.
+     */
+    public static final Version V_3_10_1 = new Version(3100199, org.apache.lucene.util.Version.LUCENE_10_6_0);
+    /**
      * The CURRENT constant.
      */
-    public static final Version CURRENT = V_3_10_0;
+    public static final Version CURRENT = V_3_10_1;
 
     /**
      * The identifier to version.
