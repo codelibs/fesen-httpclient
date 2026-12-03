@@ -14,7 +14,13 @@ import org.codelibs.fesen.opensearch.action.ActionType;
  * @opensearch.internal
  */
 public class ClusterDescribeSettingsAction extends ActionType<ClusterDescribeSettingsResponse> {
+    /**
+     * The singleton instance of this action.
+     */
     public static final ClusterDescribeSettingsAction INSTANCE = new ClusterDescribeSettingsAction();
+    /**
+     * The name of this action.
+     */
     public static final String NAME = "cluster:monitor/settings/describe";
 
     private ClusterDescribeSettingsAction() {

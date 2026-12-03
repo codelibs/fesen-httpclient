@@ -30,7 +30,11 @@ import java.util.TreeMap;
 public class ClusterDescribeSettingsResponse extends ActionResponse implements ToXContentObject {
     private final Map<String, SettingMetadata> settings;
 
-    /** The complete result; entries are rendered in ascending key order regardless of the order they were supplied in. */
+    /**
+     * The complete result; entries are rendered in ascending key order regardless of the order they were supplied in.
+     *
+     * @param settings the setting metadata, keyed by setting name
+     */
     public ClusterDescribeSettingsResponse(Map<String, SettingMetadata> settings) {
         this.settings = Collections.unmodifiableMap(new TreeMap<>(settings));
     }
@@ -38,11 +42,19 @@ public class ClusterDescribeSettingsResponse extends ActionResponse implements T
     /**
      * Not supported: the response is local-only. This constructor exists only because {@link org.codelibs.fesen.opensearch.action.ActionType}
      * requires a response reader; it fails loudly if the response is ever routed over the transport layer.
+     *
+     * @param in the stream, which is never read
+     * @throws UnsupportedOperationException always
      */
     public ClusterDescribeSettingsResponse(StreamInput in) {
         throw new UnsupportedOperationException("ClusterDescribeSettingsResponse is local-only and is not serializable");
     }
 
+    /**
+     * Returns the described settings.
+     *
+     * @return an unmodifiable map of setting metadata in ascending key order
+     */
     public Map<String, SettingMetadata> settings() {
         return settings;
     }
@@ -95,40 +107,81 @@ public class ClusterDescribeSettingsResponse extends ActionResponse implements T
             this.description = description;
         }
 
-        /** Metadata for a setting whose default is not reported. */
+        /**
+         * Metadata for a setting whose default is not reported.
+         *
+         * @param dynamic whether the setting can be updated on a running cluster
+         * @return the metadata
+         */
         public static SettingMetadata withoutDefault(boolean dynamic) {
             return new SettingMetadata(dynamic, null, null, null);
         }
 
-        /** Metadata for a setting with a declared default. */
+        /**
+         * Metadata for a setting with a declared default.
+         *
+         * @param dynamic whether the setting can be updated on a running cluster
+         * @param defaultValue the declared default in its string form
+         * @return the metadata
+         */
         public static SettingMetadata withDefault(boolean dynamic, String defaultValue) {
             return new SettingMetadata(dynamic, Objects.requireNonNull(defaultValue, "defaultValue"), null, null);
         }
 
-        /** Returns a copy of this metadata carrying the given validation metadata; {@code null} leaves {@code validation} unset. */
+        /**
+         * Returns a copy of this metadata carrying the given validation metadata; {@code null} leaves {@code validation} unset.
+         *
+         * @param validation the declared value type and bounds, may be null
+         * @return the copy
+         */
         public SettingMetadata withValidation(@Nullable SettingValidation validation) {
             return new SettingMetadata(dynamic, defaultValue, validation, description);
         }
 
-        /** Returns a copy of this metadata carrying the given description; {@code null} leaves it unset. */
+        /**
+         * Returns a copy of this metadata carrying the given description; {@code null} leaves it unset.
+         *
+         * @param description the declared description, may be null
+         * @return the copy
+         */
         public SettingMetadata withDescription(@Nullable String description) {
             return new SettingMetadata(dynamic, defaultValue, validation, description);
         }
 
+        /**
+         * Returns whether the setting can be updated on a running cluster.
+         *
+         * @return true if the setting is dynamic
+         */
         public boolean dynamic() {
             return dynamic;
         }
 
+        /**
+         * Returns the declared default.
+         *
+         * @return the default in its string form, or {@code null} when none is reported
+         */
         @Nullable
         public String defaultValue() {
             return defaultValue;
         }
 
+        /**
+         * Returns the declared value type and bounds.
+         *
+         * @return the validation metadata, or {@code null} when neither is known
+         */
         @Nullable
         public SettingValidation validation() {
             return validation;
         }
 
+        /**
+         * Returns the declared description.
+         *
+         * @return the description, or {@code null} when none has been written
+         */
         @Nullable
         public String description() {
             return description;
@@ -205,25 +258,46 @@ public class ClusterDescribeSettingsResponse extends ActionResponse implements T
          * @param type the value type, for example {@code integer}, {@code boolean} or {@code byte_size}
          * @param min  the inclusive lower bound in its string form, or {@code null} when none is declared
          * @param max  the inclusive upper bound in its string form, or {@code null} when none is declared
+         * @return the constraints
          */
         public static SettingValidation of(String type, @Nullable String min, @Nullable String max) {
             return new SettingValidation(type, min, max);
         }
 
-        /** Constraints for a setting whose value type is known but which declares no bounds. */
+        /**
+         * Constraints for a setting whose value type is known but which declares no bounds.
+         *
+         * @param type the value type
+         * @return the constraints
+         */
         public static SettingValidation ofType(String type) {
             return new SettingValidation(type, null, null);
         }
 
+        /**
+         * Returns the value type.
+         *
+         * @return the value type
+         */
         public String type() {
             return type;
         }
 
+        /**
+         * Returns the inclusive lower bound.
+         *
+         * @return the lower bound in its string form, or {@code null} when none is declared
+         */
         @Nullable
         public String min() {
             return min;
         }
 
+        /**
+         * Returns the inclusive upper bound.
+         *
+         * @return the upper bound in its string form, or {@code null} when none is declared
+         */
         @Nullable
         public String max() {
             return max;

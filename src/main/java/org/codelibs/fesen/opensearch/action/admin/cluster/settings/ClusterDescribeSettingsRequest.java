@@ -36,15 +36,31 @@ public class ClusterDescribeSettingsRequest extends ActionRequest {
 
     private final String[] names;
 
+    /**
+     * Creates a request for the given settings.
+     *
+     * @param names exact setting names or trailing-wildcard prefixes
+     */
     public ClusterDescribeSettingsRequest(String... names) {
         this.names = names.clone();
     }
 
+    /**
+     * Reads a request from a stream.
+     *
+     * @param in the stream to read from
+     * @throws IOException if the stream cannot be read
+     */
     public ClusterDescribeSettingsRequest(StreamInput in) throws IOException {
         super(in);
         names = in.readStringArray();
     }
 
+    /**
+     * Returns the requested setting names.
+     *
+     * @return a copy of the requested names and prefixes
+     */
     public String[] names() {
         return names.clone();
     }
