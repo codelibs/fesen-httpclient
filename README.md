@@ -4,13 +4,13 @@
 [![Maven Central](https://maven-badges.herokuapp.com/maven-central/org.codelibs.fesen.client/fesen-httpclient/badge.svg)](https://maven-badges.herokuapp.com/maven-central/org.codelibs.fesen.client/fesen-httpclient)
 [![Apache 2.0 License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-Fesen HttpClient is a Java implementation of the `org.opensearch.client.Client` interface that talks to OpenSearch or Elasticsearch over their HTTP REST APIs instead of the native transport protocol. It lets applications written against the standard OpenSearch client API run against any HTTP-reachable cluster, including managed services that only expose REST endpoints.
+Fesen HttpClient is a Java implementation of the OpenSearch `Client` interface that talks to OpenSearch or Elasticsearch over their HTTP REST APIs instead of the native transport protocol. The OpenSearch sources it needs are bundled and, since 3.9.0, relocated from `org.opensearch` to `org.codelibs.fesen.opensearch`, so applications written against the standard OpenSearch client API can run against any HTTP-reachable cluster, including managed services that only expose REST endpoints, after changing those package names.
 
 The library is built on [curl4j](https://github.com/codelibs/curl4j), a lightweight, pure-Java HTTP client, so it has no dependency on the OpenSearch/Elasticsearch transport module.
 
 ## Features
 
-- Implements `org.opensearch.client.Client`, so existing code written against that interface can switch transports with minimal changes.
+- Implements `org.codelibs.fesen.opensearch.transport.client.Client`, the relocated OpenSearch `Client` interface, so existing code written against it can switch transports with minimal changes.
 - Works against Elasticsearch 7.x and 8.x, and OpenSearch 1.x, 2.x, and 3.x. See [Supported Engines](#supported-engines) for the exact versions covered by the test suite.
 - Detects the backend engine and version automatically from the cluster's root endpoint response.
 - Supports multiple nodes with health checking and failover.
@@ -19,7 +19,7 @@ The library is built on [curl4j](https://github.com/codelibs/curl4j), a lightwei
 
 ## Requirements
 
-- Java 17 or higher
+- Java 21 or higher
 - Maven 3.6.0 or higher (for building from source)
 - Docker (only needed to run the integration test suite)
 
@@ -31,14 +31,14 @@ The library is built on [curl4j](https://github.com/codelibs/curl4j), a lightwei
 <dependency>
     <groupId>org.codelibs.fesen.client</groupId>
     <artifactId>fesen-httpclient</artifactId>
-    <version>3.7.0</version>
+    <version>3.10.0</version>
 </dependency>
 ```
 
 ### Gradle
 
 ```gradle
-implementation 'org.codelibs.fesen.client:fesen-httpclient:3.7.0'
+implementation 'org.codelibs.fesen.client:fesen-httpclient:3.10.0'
 ```
 
 Check the Maven Central badge above for the latest published version.
@@ -46,11 +46,11 @@ Check the Maven Central badge above for the latest published version.
 ## Quick Start
 
 ```java
-import org.opensearch.client.Client;
+import org.codelibs.fesen.opensearch.transport.client.Client;
 import org.codelibs.fesen.client.HttpClient;
-import org.opensearch.common.settings.Settings;
-import org.opensearch.index.query.QueryBuilders;
-import static org.opensearch.core.action.ActionListener.wrap;
+import org.codelibs.fesen.opensearch.common.settings.Settings;
+import org.codelibs.fesen.opensearch.index.query.QueryBuilders;
+import static org.codelibs.fesen.opensearch.core.action.ActionListener.wrap;
 
 Settings settings = Settings.builder()
     .putList("http.hosts", "http://localhost:9200")
@@ -144,8 +144,8 @@ httpClient.addRequestBuilder(request -> request.header("X-Custom-Header", "MyVal
 ### Index a document
 
 ```java
-import org.opensearch.action.index.IndexRequest;
-import org.opensearch.common.xcontent.XContentType;
+import org.codelibs.fesen.opensearch.action.index.IndexRequest;
+import org.codelibs.fesen.opensearch.common.xcontent.XContentType;
 
 IndexRequest request = new IndexRequest("my_index")
     .id("1")
@@ -159,13 +159,13 @@ client.index(request, wrap(
 ### Get a document
 
 ```java
-import org.opensearch.action.get.GetRequest;
+import org.codelibs.fesen.opensearch.action.get.GetRequest;
 
 GetRequest request = new GetRequest("my_index", "1");
 
 client.get(request, wrap(response -> {
     if (response.isExists()) {
-        System.out.println("Document: " + response.getSourceAsString());
+        System.out.println("Document: " + response.getSourceAsBytesRef().utf8ToString());
     }
 }, exception -> System.err.println("Get failed: " + exception.getMessage())));
 ```
@@ -173,8 +173,8 @@ client.get(request, wrap(response -> {
 ### Bulk indexing
 
 ```java
-import org.opensearch.action.bulk.BulkRequest;
-import org.opensearch.action.index.IndexRequest;
+import org.codelibs.fesen.opensearch.action.bulk.BulkRequest;
+import org.codelibs.fesen.opensearch.action.index.IndexRequest;
 
 BulkRequest bulkRequest = new BulkRequest();
 for (int i = 0; i < 1000; i++) {
@@ -191,7 +191,7 @@ client.bulk(bulkRequest, wrap(
 ### Create an index
 
 ```java
-import org.opensearch.action.admin.indices.create.CreateIndexRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexRequest;
 
 CreateIndexRequest request = new CreateIndexRequest("my_new_index");
 request.mapping("""
@@ -211,14 +211,14 @@ client.admin().indices().create(request, wrap(
 ### Cluster health
 
 ```java
-import org.opensearch.action.admin.cluster.health.ClusterHealthRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthRequest;
 
 client.admin().cluster().health(new ClusterHealthRequest(), wrap(
     response -> System.out.println("Status: " + response.getStatus()),
     exception -> System.err.println("Health check failed: " + exception.getMessage())));
 ```
 
-Search, scroll, point-in-time, aggregations, and other read/write operations follow the same pattern using the corresponding request classes from `org.opensearch.action.*`. `HttpClient` covers close to the full REST API surface; see the `action` package described below for the complete list.
+Search, scroll, point-in-time, aggregations, and other read/write operations follow the same pattern using the corresponding request classes from `org.codelibs.fesen.opensearch.action.*`. `HttpClient` covers close to the full REST API surface; see the `action` package described below for the complete list.
 
 ## Supported Engines
 
@@ -271,7 +271,7 @@ A coverage report is produced automatically under `target/site/jacoco` during `m
 **Connection refused** (`org.codelibs.curl.CurlException: Connection refused`)
 Verify that the cluster is running and reachable at the host and port configured in `http.hosts`.
 
-**Authentication failed** (`org.opensearch.OpenSearchStatusException: security_exception`)
+**Authentication failed** (`org.codelibs.fesen.opensearch.OpenSearchStatusException: security_exception`)
 Check the `fesen.username`/`fesen.password` credentials and the permissions of that user.
 
 **TLS handshake failure** (`javax.net.ssl.SSLHandshakeException`)
