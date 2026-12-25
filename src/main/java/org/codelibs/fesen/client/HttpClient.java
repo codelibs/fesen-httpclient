@@ -620,10 +620,12 @@ public class HttpClient extends HttpAbstractClient {
     public HttpClient(final Settings settings, final ThreadPool threadPool, final List<NamedXContentRegistry.Entry> namedXContentEntries) {
         super(settings, threadPool);
         final String[] hosts = settings.getAsList("http.hosts").stream().map(s -> {
-            if (!s.startsWith("http:") && !s.startsWith("https:")) {
-                return "http://" + s;
+            // a path is appended to the host
+            final String host = s.endsWith("/") ? s.substring(0, s.length() - 1) : s;
+            if (!host.startsWith("http:") && !host.startsWith("https:")) {
+                return "http://" + host;
             }
-            return s;
+            return host;
         }).toArray(n -> new String[n]);
         if (hosts.length == 0) {
             throw new OpenSearchException("http.hosts is empty.");
@@ -1486,7 +1488,9 @@ public class HttpClient extends HttpAbstractClient {
         if (connectionTimeout > 0 || socketTimeout > 0) {
             request.timeout(connectionTimeout, socketTimeout);
         }
-        if (basicAuth != null) {
+        final Map<String, String> headers = REQUEST_HEADERS.get();
+        headers.forEach(request::header);
+        if (basicAuth != null && headers.keySet().stream().noneMatch("Authorization"::equalsIgnoreCase)) {
             request.header("Authorization", basicAuth);
         }
         if (sslSocketFactory != null) {

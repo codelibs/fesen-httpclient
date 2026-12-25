@@ -46,6 +46,8 @@
  */
 package org.codelibs.fesen.client;
 
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 
 import org.apache.logging.log4j.LogManager;
@@ -381,7 +383,6 @@ import org.codelibs.fesen.opensearch.action.update.UpdateResponse;
 import org.codelibs.fesen.opensearch.common.Nullable;
 import org.codelibs.fesen.opensearch.common.action.ActionFuture;
 import org.codelibs.fesen.opensearch.common.settings.Settings;
-import org.codelibs.fesen.opensearch.common.util.concurrent.ThreadContext;
 import org.codelibs.fesen.opensearch.core.action.ActionListener;
 import org.codelibs.fesen.opensearch.core.action.ActionResponse;
 import org.codelibs.fesen.opensearch.core.common.bytes.BytesReference;
@@ -408,6 +409,11 @@ public abstract class HttpAbstractClient implements Client {
     /** Settings used to configure this client. */
     protected final Settings settings;
     private final ThreadPool threadPool;
+
+    /**
+     * The headers that {@link #filterWithHeader(Map)} adds to the requests built on this thread.
+     */
+    static final ThreadLocal<Map<String, String>> REQUEST_HEADERS = ThreadLocal.withInitial(Collections::emptyMap);
     private final Admin admin;
 
     /**
@@ -1924,16 +1930,20 @@ public abstract class HttpAbstractClient implements Client {
         // Based on this class rather than OpenSearch's FilterClient. FilterClient extends
         // AbstractClient, the node-side implementation of every Client method in terms of
         // execute(); this class already implements all of them the same way, so basing the
-        // wrapper here gives identical behaviour without the 185 KB base. The semantics are
-        // unchanged: merge the headers into the thread context, then run the original
-        // client's doExecute inside that scope.
+        // wrapper here gives identical behaviour without the 185 KB base.
         return new HttpAbstractClient(settings(), threadPool()) {
             @Override
             protected <Request extends ActionRequest, Response extends ActionResponse> void doExecute(final ActionType<Response> action,
                     final Request request, final ActionListener<Response> listener) {
-                final ThreadContext threadContext = threadPool().getThreadContext();
-                try (ThreadContext.StoredContext ctx = threadContext.stashAndMergeHeaders(headers)) {
+                final Map<String, String> outer = REQUEST_HEADERS.get();
+                final Map<String, String> merged = new HashMap<>(headers);
+                // the headers of a client that wraps this one take precedence, as in ThreadContext#stashAndMergeHeaders
+                merged.putAll(outer);
+                REQUEST_HEADERS.set(merged);
+                try {
                     delegate.doExecute(action, request, listener);
+                } finally {
+                    REQUEST_HEADERS.set(outer);
                 }
             }
 
