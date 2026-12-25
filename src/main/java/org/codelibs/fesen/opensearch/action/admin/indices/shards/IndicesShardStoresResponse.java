@@ -155,6 +155,42 @@ public class IndicesShardStoresResponse extends ActionResponse implements ToXCon
             }
         }
 
+        /**
+         * Returns the node that has the store.
+         *
+         * @return the node that has the store
+         */
+        public DiscoveryNode getNode() {
+            return node;
+        }
+
+        /**
+         * Returns the allocation ID of the store, or null.
+         *
+         * @return the allocation ID of the store, or null
+         */
+        public String getAllocationId() {
+            return allocationId;
+        }
+
+        /**
+         * Returns the exception of the store, or null.
+         *
+         * @return the exception of the store, or null
+         */
+        public Exception getStoreException() {
+            return storeException;
+        }
+
+        /**
+         * Returns the allocation status of the store.
+         *
+         * @return the allocation status of the store
+         */
+        public AllocationStatus getAllocationStatus() {
+            return allocationStatus;
+        }
+
         @Override
         public void writeTo(StreamOutput out) throws IOException {
             node.writeTo(out);
@@ -278,6 +314,24 @@ public class IndicesShardStoresResponse extends ActionResponse implements ToXCon
         );
         this.storeStatuses = Collections.unmodifiableMap(storeStatuses);
         failures = Collections.unmodifiableList(in.readList(Failure::readFailure));
+    }
+
+    /**
+     * Returns the stores by index and shard.
+     *
+     * @return the stores by index and shard
+     */
+    public Map<String, Map<Integer, List<StoreStatus>>> getStoreStatuses() {
+        return storeStatuses;
+    }
+
+    /**
+     * Returns the failures.
+     *
+     * @return the failures
+     */
+    public List<Failure> getFailures() {
+        return failures;
     }
 
     @Override

@@ -970,6 +970,11 @@ class OpenSearch1ClientTest {
     }
 
     @Test
+    void test_term_vectors_values() throws Exception {
+        TermVectorsChecks.check(client);
+    }
+
+    @Test
     void test_cluster_update_settings() throws Exception {
         final String transientSettingKey = RecoverySettings.INDICES_RECOVERY_MAX_BYTES_PER_SEC_SETTING.getKey();
         final int transientSettingValue = 40000000;
@@ -1117,6 +1122,11 @@ class OpenSearch1ClientTest {
     @Test
     void test_get_field_mappings_of_several_fields() {
         IndicesChecks.checkFieldMappings(client);
+    }
+
+    @Test
+    void test_shards() {
+        ShardChecks.check(client);
     }
 
     @Test

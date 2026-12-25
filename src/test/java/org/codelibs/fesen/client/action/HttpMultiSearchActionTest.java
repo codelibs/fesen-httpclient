@@ -16,12 +16,18 @@
 package org.codelibs.fesen.client.action;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.codelibs.fesen.client.EngineInfo.EngineType;
 import org.codelibs.fesen.opensearch.action.search.MultiSearchAction;
 import org.codelibs.fesen.opensearch.action.search.MultiSearchRequest;
+import org.codelibs.fesen.opensearch.action.search.SearchRequest;
+import org.codelibs.fesen.opensearch.common.xcontent.XContentType;
 
 class HttpMultiSearchActionTest {
 
@@ -32,5 +38,24 @@ class HttpMultiSearchActionTest {
         final MultiSearchRequest request = new MultiSearchRequest();
         final Map<String, String> params = ActionTestUtils.params(clientAction.getCurlRequest(request));
         assertEquals("true", params.get("typed_keys"));
+    }
+
+    @Test
+    void test_writeMultiLineFormat_phaseTook() throws Exception {
+        assertTrue(header(EngineType.OPENSEARCH2, true).contains("\"phase_took\":true"));
+        assertTrue(header(EngineType.OPENSEARCH2, false).contains("\"phase_took\":false"));
+        assertTrue(header(EngineType.OPENSEARCH3, true).contains("\"phase_took\":true"));
+        assertFalse(header(EngineType.OPENSEARCH2, null).contains("phase_took"));
+        assertFalse(header(EngineType.ELASTICSEARCH9, true).contains("phase_took")); // it rejects unknown keys
+    }
+
+    private static String header(final EngineType type, final Boolean phaseTook) throws Exception {
+        final SearchRequest request = new SearchRequest("index");
+        if (phaseTook != null) {
+            request.setPhaseTook(phaseTook);
+        }
+        final byte[] body = new HttpMultiSearchAction(ActionTestUtils.testClient(type), MultiSearchAction.INSTANCE)
+                .writeMultiLineFormat(new MultiSearchRequest().add(request), XContentType.JSON.xContent());
+        return new String(body, StandardCharsets.UTF_8).lines().findFirst().orElseThrow();
     }
 }

@@ -203,6 +203,11 @@ class Elasticsearch9ClientTest {
     }
 
     @Test
+    void test_term_vectors_values() throws Exception {
+        TermVectorsChecks.check(client);
+    }
+
+    @Test
     void test_indices_options() {
         IndicesChecks.checkIndicesOptions(client);
     }
@@ -210,6 +215,11 @@ class Elasticsearch9ClientTest {
     @Test
     void test_get_field_mappings_of_several_fields() {
         IndicesChecks.checkFieldMappings(client);
+    }
+
+    @Test
+    void test_shards() {
+        ShardChecks.check(client);
     }
 
     @Test

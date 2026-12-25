@@ -29,7 +29,6 @@ import org.codelibs.fesen.opensearch.action.termvectors.MultiTermVectorsItemResp
 import org.codelibs.fesen.opensearch.action.termvectors.MultiTermVectorsRequest;
 import org.codelibs.fesen.opensearch.action.termvectors.MultiTermVectorsResponse;
 import org.codelibs.fesen.opensearch.action.termvectors.TermVectorsRequest;
-import org.codelibs.fesen.opensearch.action.termvectors.TermVectorsResponse;
 import org.codelibs.fesen.opensearch.core.action.ActionListener;
 import org.codelibs.fesen.opensearch.core.xcontent.XContentParser;
 
@@ -70,7 +69,8 @@ public class HttpMultiTermVectorsAction extends HttpAction {
     }
 
     /**
-     * Parses the multi term vectors response from the XContent parser.
+     * Parses the multi term vectors response from the XContent parser. An item with an error becomes a
+     * {@link MultiTermVectorsResponse.Failure}.
      *
      * @param parser the XContent parser positioned at the response body
      * @return the parsed multi term vectors response
@@ -91,81 +91,15 @@ public class HttpMultiTermVectorsAction extends HttpAction {
             } else if (token == XContentParser.Token.START_ARRAY && "docs".equals(fieldName)) {
                 while ((token = parser.nextToken()) != XContentParser.Token.END_ARRAY) {
                     if (token == XContentParser.Token.START_OBJECT) {
-                        items.add(parseItem(parser));
+                        items.add(HttpTermVectorsAction.parseItem(parser));
                     }
                 }
             } else if (token == XContentParser.Token.START_OBJECT) {
-                consumeObject(parser);
+                parser.skipChildren();
             }
         }
 
         return new MultiTermVectorsResponse(items.toArray(new MultiTermVectorsItemResponse[0]));
-    }
-
-    /**
-     * Parses a single item from the docs array of the multi term vectors response.
-     *
-     * @param parser the XContent parser positioned at the item object
-     * @return the parsed item response
-     * @throws IOException if parsing fails
-     */
-    protected MultiTermVectorsItemResponse parseItem(final XContentParser parser) throws IOException {
-        String fieldName = null;
-        String index = "";
-        String id = "";
-        boolean found = false;
-        long took = 0;
-
-        XContentParser.Token token;
-        while ((token = parser.nextToken()) != XContentParser.Token.END_OBJECT) {
-            if (token == XContentParser.Token.FIELD_NAME) {
-                fieldName = parser.currentName();
-            } else if (token == XContentParser.Token.VALUE_STRING) {
-                if ("_index".equals(fieldName)) {
-                    index = parser.text();
-                } else if ("_id".equals(fieldName)) {
-                    id = parser.text();
-                }
-            } else if (token == XContentParser.Token.VALUE_NUMBER) {
-                if ("took".equals(fieldName)) {
-                    took = parser.longValue();
-                } else if ("_version".equals(fieldName)) {
-                    parser.longValue();
-                }
-            } else if (token == XContentParser.Token.VALUE_BOOLEAN) {
-                if ("found".equals(fieldName)) {
-                    found = parser.booleanValue();
-                }
-            } else if (token == XContentParser.Token.START_OBJECT) {
-                consumeObject(parser);
-            } else if (token == XContentParser.Token.START_ARRAY) {
-                consumeObject(parser);
-            }
-        }
-
-        final TermVectorsResponse tvResponse = new TermVectorsResponse(index, id);
-        tvResponse.setExists(found);
-        tvResponse.setTookInMillis(took);
-        return new MultiTermVectorsItemResponse(tvResponse, null);
-    }
-
-    /**
-     * Consumes and discards the current JSON object or array, including nested structures.
-     *
-     * @param parser the XContent parser positioned inside the object or array to skip
-     * @throws IOException if parsing fails
-     */
-    protected void consumeObject(final XContentParser parser) throws IOException {
-        XContentParser.Token token;
-        int depth = 1;
-        while (depth > 0) {
-            token = parser.nextToken();
-            if (token == XContentParser.Token.START_OBJECT || token == XContentParser.Token.START_ARRAY) {
-                depth++;
-            } else if (token == XContentParser.Token.END_OBJECT || token == XContentParser.Token.END_ARRAY) {
-                depth--;
-            }
-        }
     }
 
     /**
