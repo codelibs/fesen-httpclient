@@ -46,7 +46,9 @@
  */
 package org.codelibs.fesen.client;
 
+import java.util.Collections;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -381,7 +383,6 @@ import org.codelibs.fesen.opensearch.action.update.UpdateResponse;
 import org.codelibs.fesen.opensearch.common.Nullable;
 import org.codelibs.fesen.opensearch.common.action.ActionFuture;
 import org.codelibs.fesen.opensearch.common.settings.Settings;
-import org.codelibs.fesen.opensearch.common.util.concurrent.ThreadContext;
 import org.codelibs.fesen.opensearch.core.action.ActionListener;
 import org.codelibs.fesen.opensearch.core.action.ActionResponse;
 import org.codelibs.fesen.opensearch.core.common.bytes.BytesReference;
@@ -408,6 +409,8 @@ public abstract class HttpAbstractClient implements Client {
     /** Settings used to configure this client. */
     protected final Settings settings;
     private final ThreadPool threadPool;
+
+    private final ThreadLocal<Map<String, String>> requestHeaders = ThreadLocal.withInitial(Collections::emptyMap);
     private final Admin admin;
 
     /**
@@ -1924,17 +1927,35 @@ public abstract class HttpAbstractClient implements Client {
         // Based on this class rather than OpenSearch's FilterClient. FilterClient extends
         // AbstractClient, the node-side implementation of every Client method in terms of
         // execute(); this class already implements all of them the same way, so basing the
-        // wrapper here gives identical behaviour without the 185 KB base. The semantics are
-        // unchanged: merge the headers into the thread context, then run the original
-        // client's doExecute inside that scope.
+        // wrapper here gives identical behaviour without the 185 KB base.
         return new HttpAbstractClient(settings(), threadPool()) {
             @Override
             protected <Request extends ActionRequest, Response extends ActionResponse> void doExecute(final ActionType<Response> action,
                     final Request request, final ActionListener<Response> listener) {
-                final ThreadContext threadContext = threadPool().getThreadContext();
-                try (ThreadContext.StoredContext ctx = threadContext.stashAndMergeHeaders(headers)) {
-                    delegate.doExecute(action, request, listener);
-                }
+                final ThreadLocal<Map<String, String>> current = requestHeaders();
+                final Map<String, String> outer = current.get();
+                final Map<String, String> merged = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+                merged.putAll(headers);
+                // the headers of a client that wraps this one take precedence, as in ThreadContext#stashAndMergeHeaders
+                merged.putAll(outer);
+                // the listener may be called on this thread, and its requests must not get the headers
+                final ActionListener<Response> outerListener = new ActionListener<>() {
+                    @Override
+                    public void onResponse(final Response response) {
+                        runWith(current, outer, () -> listener.onResponse(response));
+                    }
+
+                    @Override
+                    public void onFailure(final Exception e) {
+                        runWith(current, outer, () -> listener.onFailure(e));
+                    }
+                };
+                runWith(current, merged, () -> delegate.doExecute(action, request, outerListener));
+            }
+
+            @Override
+            ThreadLocal<Map<String, String>> requestHeaders() {
+                return delegate.requestHeaders();
             }
 
             @Override
@@ -1943,6 +1964,25 @@ public abstract class HttpAbstractClient implements Client {
                 delegate.close();
             }
         };
+    }
+
+    /**
+     * Returns the headers that {@link #filterWithHeader(Map)} adds to the requests which this client builds on the current thread.
+     *
+     * @return the holder of the headers
+     */
+    ThreadLocal<Map<String, String>> requestHeaders() {
+        return requestHeaders;
+    }
+
+    private static void runWith(final ThreadLocal<Map<String, String>> current, final Map<String, String> headers, final Runnable task) {
+        final Map<String, String> previous = current.get();
+        current.set(headers);
+        try {
+            task.run();
+        } finally {
+            current.set(previous);
+        }
     }
 
     // The view operations live here rather than in HttpClient so that every Client method has

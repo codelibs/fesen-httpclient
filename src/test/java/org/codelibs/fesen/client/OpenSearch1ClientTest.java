@@ -1309,12 +1309,11 @@ class OpenSearch1ClientTest {
     // TODO DeleteSnapshotAction
     // TODO RestoreSnapshotAction
 
-    // needs x-pack
-    // TODO @Test
+    @Test
     void test_info() throws Exception {
         {
             final MainResponse mainResponse = client.execute(MainAction.INSTANCE, new MainRequest()).actionGet();
-            assertEquals("fesen", mainResponse.getClusterName().value());
+            assertEquals(clusterName, mainResponse.getClusterName().value());
         }
     }
 
