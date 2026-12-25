@@ -770,38 +770,36 @@ public class IndexMetadata implements Diffable<IndexMetadata>, ToXContentFragmen
         /**
          * The READ_ONLY value.
          */
-        READ_ONLY("read_only", INDEX_READ_ONLY_BLOCK),
+        READ_ONLY("read_only"),
         /**
          * The READ value.
          */
-        READ("read", INDEX_READ_BLOCK),
+        READ("read"),
         /**
          * The WRITE value.
          */
-        WRITE("write", INDEX_WRITE_BLOCK),
+        WRITE("write"),
         /**
          * The METADATA value.
          */
-        METADATA("metadata", INDEX_METADATA_BLOCK),
+        METADATA("metadata"),
         /**
          * The READ_ONLY_ALLOW_DELETE value.
          */
-        READ_ONLY_ALLOW_DELETE("read_only_allow_delete", INDEX_READ_ONLY_ALLOW_DELETE_BLOCK),
+        READ_ONLY_ALLOW_DELETE("read_only_allow_delete"),
         /**
          * The SEARCH_ONLY value.
          */
-        SEARCH_ONLY("search_only", INDEX_SEARCH_ONLY_BLOCK);
+        SEARCH_ONLY("search_only");
 
         final String name;
         final String settingName;
         final Setting<Boolean> setting;
-        final ClusterBlock block;
 
-        APIBlock(String name, ClusterBlock block) {
+        APIBlock(String name) {
             this.name = name;
             this.settingName = "index.blocks." + name;
             this.setting = Setting.boolSetting(settingName, false, Property.Dynamic, Property.IndexScope);
-            this.block = block;
         }
 
         /**
@@ -828,7 +826,15 @@ public class IndexMetadata implements Diffable<IndexMetadata>, ToXContentFragmen
          * @return the block
          */
         public ClusterBlock getBlock() {
-            return block;
+            // not a field: IndexMetadata reads the settings of this enum while it is being initialized
+            return switch (this) {
+                case READ_ONLY -> INDEX_READ_ONLY_BLOCK;
+                case READ -> INDEX_READ_BLOCK;
+                case WRITE -> INDEX_WRITE_BLOCK;
+                case METADATA -> INDEX_METADATA_BLOCK;
+                case READ_ONLY_ALLOW_DELETE -> INDEX_READ_ONLY_ALLOW_DELETE_BLOCK;
+                case SEARCH_ONLY -> INDEX_SEARCH_ONLY_BLOCK;
+            };
         }
 
         @Override

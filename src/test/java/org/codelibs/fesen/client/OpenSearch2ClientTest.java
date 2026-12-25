@@ -141,6 +141,7 @@ class OpenSearch2ClientTest {
     static void startServer() {
         server = new GenericContainer<>(DockerImageName.parse(imageTag))//
                 .withEnv("discovery.type", "single-node")//
+                .withEnv("path.repo", "/tmp/repo")//
                 .withEnv("DISABLE_INSTALL_DEMO_CONFIG", "true")//
                 .withEnv("DISABLE_SECURITY_PLUGIN", "true")//
                 .withExposedPorts(9200)//
@@ -983,6 +984,11 @@ class OpenSearch2ClientTest {
             final ForceMergeResponse forceMergeResponse = client.admin().indices().prepareForceMerge(index).execute().actionGet();
             assertEquals(RestStatus.OK, forceMergeResponse.getStatus());
         }
+    }
+
+    @Test
+    void test_cluster_apis() throws Exception {
+        ClusterApiChecks.check(client);
     }
 
     @Test

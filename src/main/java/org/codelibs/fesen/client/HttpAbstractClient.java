@@ -58,6 +58,18 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllo
 import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllocationExplainRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllocationExplainRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllocationExplainResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.delete.DeleteDecommissionStateAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.delete.DeleteDecommissionStateRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.delete.DeleteDecommissionStateRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.delete.DeleteDecommissionStateResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.get.GetDecommissionStateAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.get.GetDecommissionStateRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.get.GetDecommissionStateRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.get.GetDecommissionStateResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.put.DecommissionAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.put.DecommissionRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.put.DecommissionRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.put.DecommissionResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthRequestBuilder;
@@ -70,6 +82,8 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.node.info.NodesInfoAct
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.info.NodesInfoRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.info.NodesInfoRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.info.NodesInfoResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.node.reload.NodesReloadSecureSettingsAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.node.reload.NodesReloadSecureSettingsRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsRequestBuilder;
@@ -95,10 +109,17 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.node.usage.NodesUsageR
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.usage.NodesUsageResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.restore.RestoreRemoteStoreAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.restore.RestoreRemoteStoreRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.restore.RestoreRemoteStoreResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.cleanup.CleanupRepositoryAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.cleanup.CleanupRepositoryRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.cleanup.CleanupRepositoryRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.cleanup.CleanupRepositoryResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.delete.DeleteRepositoryAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.delete.DeleteRepositoryRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.delete.DeleteRepositoryRequestBuilder;
@@ -125,6 +146,21 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchSh
 import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchShardsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchShardsRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchShardsResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.delete.ClusterDeleteWeightedRoutingAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.delete.ClusterDeleteWeightedRoutingRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.delete.ClusterDeleteWeightedRoutingRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.delete.ClusterDeleteWeightedRoutingResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.get.ClusterGetWeightedRoutingAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.get.ClusterGetWeightedRoutingRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.get.ClusterGetWeightedRoutingRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.get.ClusterGetWeightedRoutingResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.put.ClusterAddWeightedRoutingAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.put.ClusterPutWeightedRoutingRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.put.ClusterPutWeightedRoutingRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.put.ClusterPutWeightedRoutingResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.clone.CloneSnapshotAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.clone.CloneSnapshotRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.clone.CloneSnapshotRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.create.CreateSnapshotAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.create.CreateSnapshotRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.create.CreateSnapshotRequestBuilder;
@@ -195,6 +231,13 @@ import org.codelibs.fesen.opensearch.action.admin.indices.datastream.DeleteDataS
 import org.codelibs.fesen.opensearch.action.admin.indices.datastream.GetDataStreamAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.delete.DeleteDanglingIndexAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.delete.DeleteDanglingIndexRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.import_index.ImportDanglingIndexAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.import_index.ImportDanglingIndexRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.list.ListDanglingIndicesAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.list.ListDanglingIndicesRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.list.ListDanglingIndicesResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsRequest;
@@ -227,6 +270,10 @@ import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.recovery.RecoveryAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.recovery.RecoveryRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.recovery.RecoveryRequestBuilder;
@@ -355,13 +402,20 @@ import org.codelibs.fesen.opensearch.action.search.CreatePitResponse;
 import org.codelibs.fesen.opensearch.action.search.DeletePitAction;
 import org.codelibs.fesen.opensearch.action.search.DeletePitRequest;
 import org.codelibs.fesen.opensearch.action.search.DeletePitResponse;
+import org.codelibs.fesen.opensearch.action.search.DeleteSearchPipelineAction;
+import org.codelibs.fesen.opensearch.action.search.DeleteSearchPipelineRequest;
 import org.codelibs.fesen.opensearch.action.search.GetAllPitNodesRequest;
 import org.codelibs.fesen.opensearch.action.search.GetAllPitNodesResponse;
 import org.codelibs.fesen.opensearch.action.search.GetAllPitsAction;
+import org.codelibs.fesen.opensearch.action.search.GetSearchPipelineAction;
+import org.codelibs.fesen.opensearch.action.search.GetSearchPipelineRequest;
+import org.codelibs.fesen.opensearch.action.search.GetSearchPipelineResponse;
 import org.codelibs.fesen.opensearch.action.search.MultiSearchAction;
 import org.codelibs.fesen.opensearch.action.search.MultiSearchRequest;
 import org.codelibs.fesen.opensearch.action.search.MultiSearchRequestBuilder;
 import org.codelibs.fesen.opensearch.action.search.MultiSearchResponse;
+import org.codelibs.fesen.opensearch.action.search.PutSearchPipelineAction;
+import org.codelibs.fesen.opensearch.action.search.PutSearchPipelineRequest;
 import org.codelibs.fesen.opensearch.action.search.SearchAction;
 import org.codelibs.fesen.opensearch.action.search.SearchRequest;
 import org.codelibs.fesen.opensearch.action.search.SearchRequestBuilder;
@@ -383,6 +437,7 @@ import org.codelibs.fesen.opensearch.action.update.UpdateAction;
 import org.codelibs.fesen.opensearch.action.update.UpdateRequest;
 import org.codelibs.fesen.opensearch.action.update.UpdateRequestBuilder;
 import org.codelibs.fesen.opensearch.action.update.UpdateResponse;
+import org.codelibs.fesen.opensearch.cluster.metadata.IndexMetadata.APIBlock;
 import org.codelibs.fesen.opensearch.common.Nullable;
 import org.codelibs.fesen.opensearch.common.action.ActionFuture;
 import org.codelibs.fesen.opensearch.common.settings.Settings;
@@ -1325,6 +1380,206 @@ public abstract class HttpAbstractClient implements Client {
             execute(RemoteStoreMetadataAction.INSTANCE, request, listener);
         }
 
+        @Override
+        public ActionFuture<CleanupRepositoryResponse> cleanupRepository(final CleanupRepositoryRequest request) {
+            return execute(CleanupRepositoryAction.INSTANCE, request);
+        }
+
+        @Override
+        public void cleanupRepository(final CleanupRepositoryRequest request, final ActionListener<CleanupRepositoryResponse> listener) {
+            execute(CleanupRepositoryAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<AcknowledgedResponse> cloneSnapshot(final CloneSnapshotRequest request) {
+            return execute(CloneSnapshotAction.INSTANCE, request);
+        }
+
+        @Override
+        public void cloneSnapshot(final CloneSnapshotRequest request, final ActionListener<AcknowledgedResponse> listener) {
+            execute(CloneSnapshotAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<RestoreRemoteStoreResponse> restoreRemoteStore(final RestoreRemoteStoreRequest request) {
+            return execute(RestoreRemoteStoreAction.INSTANCE, request);
+        }
+
+        @Override
+        public void restoreRemoteStore(final RestoreRemoteStoreRequest request, final ActionListener<RestoreRemoteStoreResponse> listener) {
+            execute(RestoreRemoteStoreAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<ListDanglingIndicesResponse> listDanglingIndices(final ListDanglingIndicesRequest request) {
+            return execute(ListDanglingIndicesAction.INSTANCE, request);
+        }
+
+        @Override
+        public void listDanglingIndices(final ListDanglingIndicesRequest request,
+                final ActionListener<ListDanglingIndicesResponse> listener) {
+            execute(ListDanglingIndicesAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<AcknowledgedResponse> importDanglingIndex(final ImportDanglingIndexRequest request) {
+            return execute(ImportDanglingIndexAction.INSTANCE, request);
+        }
+
+        @Override
+        public void importDanglingIndex(final ImportDanglingIndexRequest request, final ActionListener<AcknowledgedResponse> listener) {
+            execute(ImportDanglingIndexAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<AcknowledgedResponse> deleteDanglingIndex(final DeleteDanglingIndexRequest request) {
+            return execute(DeleteDanglingIndexAction.INSTANCE, request);
+        }
+
+        @Override
+        public void deleteDanglingIndex(final DeleteDanglingIndexRequest request, final ActionListener<AcknowledgedResponse> listener) {
+            execute(DeleteDanglingIndexAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<ClusterPutWeightedRoutingResponse> putWeightedRouting(final ClusterPutWeightedRoutingRequest request) {
+            return execute(ClusterAddWeightedRoutingAction.INSTANCE, request);
+        }
+
+        @Override
+        public void putWeightedRouting(final ClusterPutWeightedRoutingRequest request,
+                final ActionListener<ClusterPutWeightedRoutingResponse> listener) {
+            execute(ClusterAddWeightedRoutingAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<ClusterGetWeightedRoutingResponse> getWeightedRouting(final ClusterGetWeightedRoutingRequest request) {
+            return execute(ClusterGetWeightedRoutingAction.INSTANCE, request);
+        }
+
+        @Override
+        public void getWeightedRouting(final ClusterGetWeightedRoutingRequest request,
+                final ActionListener<ClusterGetWeightedRoutingResponse> listener) {
+            execute(ClusterGetWeightedRoutingAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<ClusterDeleteWeightedRoutingResponse> deleteWeightedRouting(final ClusterDeleteWeightedRoutingRequest request) {
+            return execute(ClusterDeleteWeightedRoutingAction.INSTANCE, request);
+        }
+
+        @Override
+        public void deleteWeightedRouting(final ClusterDeleteWeightedRoutingRequest request,
+                final ActionListener<ClusterDeleteWeightedRoutingResponse> listener) {
+            execute(ClusterDeleteWeightedRoutingAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<DecommissionResponse> decommission(final DecommissionRequest request) {
+            return execute(DecommissionAction.INSTANCE, request);
+        }
+
+        @Override
+        public void decommission(final DecommissionRequest request, final ActionListener<DecommissionResponse> listener) {
+            execute(DecommissionAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<GetDecommissionStateResponse> getDecommissionState(final GetDecommissionStateRequest request) {
+            return execute(GetDecommissionStateAction.INSTANCE, request);
+        }
+
+        @Override
+        public void getDecommissionState(final GetDecommissionStateRequest request,
+                final ActionListener<GetDecommissionStateResponse> listener) {
+            execute(GetDecommissionStateAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<DeleteDecommissionStateResponse> deleteDecommissionState(final DeleteDecommissionStateRequest request) {
+            return execute(DeleteDecommissionStateAction.INSTANCE, request);
+        }
+
+        @Override
+        public void deleteDecommissionState(final DeleteDecommissionStateRequest request,
+                final ActionListener<DeleteDecommissionStateResponse> listener) {
+            execute(DeleteDecommissionStateAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<AcknowledgedResponse> putSearchPipeline(final PutSearchPipelineRequest request) {
+            return execute(PutSearchPipelineAction.INSTANCE, request);
+        }
+
+        @Override
+        public void putSearchPipeline(final PutSearchPipelineRequest request, final ActionListener<AcknowledgedResponse> listener) {
+            execute(PutSearchPipelineAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<GetSearchPipelineResponse> getSearchPipeline(final GetSearchPipelineRequest request) {
+            return execute(GetSearchPipelineAction.INSTANCE, request);
+        }
+
+        @Override
+        public void getSearchPipeline(final GetSearchPipelineRequest request, final ActionListener<GetSearchPipelineResponse> listener) {
+            execute(GetSearchPipelineAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<AcknowledgedResponse> deleteSearchPipeline(final DeleteSearchPipelineRequest request) {
+            return execute(DeleteSearchPipelineAction.INSTANCE, request);
+        }
+
+        @Override
+        public void deleteSearchPipeline(final DeleteSearchPipelineRequest request, final ActionListener<AcknowledgedResponse> listener) {
+            execute(DeleteSearchPipelineAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public CleanupRepositoryRequestBuilder prepareCleanupRepository(final String repository) {
+            return new CleanupRepositoryRequestBuilder(this, CleanupRepositoryAction.INSTANCE, repository);
+        }
+
+        @Override
+        public CloneSnapshotRequestBuilder prepareCloneSnapshot(final String repository, final String source, final String target) {
+            return new CloneSnapshotRequestBuilder(this, CloneSnapshotAction.INSTANCE, repository, source, target);
+        }
+
+        @Override
+        public NodesReloadSecureSettingsRequestBuilder prepareReloadSecureSettings() {
+            return new NodesReloadSecureSettingsRequestBuilder(this, NodesReloadSecureSettingsAction.INSTANCE);
+        }
+
+        @Override
+        public ClusterPutWeightedRoutingRequestBuilder prepareWeightedRouting() {
+            return new ClusterPutWeightedRoutingRequestBuilder(this, ClusterAddWeightedRoutingAction.INSTANCE);
+        }
+
+        @Override
+        public ClusterGetWeightedRoutingRequestBuilder prepareGetWeightedRouting() {
+            return new ClusterGetWeightedRoutingRequestBuilder(this, ClusterGetWeightedRoutingAction.INSTANCE);
+        }
+
+        @Override
+        public ClusterDeleteWeightedRoutingRequestBuilder prepareDeleteWeightedRouting() {
+            return new ClusterDeleteWeightedRoutingRequestBuilder(this, ClusterDeleteWeightedRoutingAction.INSTANCE);
+        }
+
+        @Override
+        public DecommissionRequestBuilder prepareDecommission(final DecommissionRequest request) {
+            return new DecommissionRequestBuilder(this, DecommissionAction.INSTANCE, request);
+        }
+
+        @Override
+        public GetDecommissionStateRequestBuilder prepareGetDecommissionState() {
+            return new GetDecommissionStateRequestBuilder(this, GetDecommissionStateAction.INSTANCE);
+        }
+
+        @Override
+        public DeleteDecommissionStateRequestBuilder prepareDeleteDecommissionRequest() {
+            return new DeleteDecommissionStateRequestBuilder(this, DeleteDecommissionStateAction.INSTANCE);
+        }
     }
 
     static class IndicesAdmin implements IndicesAdminClient {
@@ -1475,6 +1730,21 @@ public abstract class HttpAbstractClient implements Client {
         @Override
         public ActionFuture<OpenIndexResponse> open(final OpenIndexRequest request) {
             return execute(OpenIndexAction.INSTANCE, request);
+        }
+
+        @Override
+        public AddIndexBlockRequestBuilder prepareAddBlock(final APIBlock block, final String... indices) {
+            return new AddIndexBlockRequestBuilder(this, AddIndexBlockAction.INSTANCE, block, indices);
+        }
+
+        @Override
+        public void addBlock(final AddIndexBlockRequest request, final ActionListener<AddIndexBlockResponse> listener) {
+            execute(AddIndexBlockAction.INSTANCE, request, listener);
+        }
+
+        @Override
+        public ActionFuture<AddIndexBlockResponse> addBlock(final AddIndexBlockRequest request) {
+            return execute(AddIndexBlockAction.INSTANCE, request);
         }
 
         @Override

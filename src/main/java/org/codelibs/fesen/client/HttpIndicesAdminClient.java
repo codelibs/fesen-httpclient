@@ -64,6 +64,9 @@ import org.codelibs.fesen.opensearch.action.admin.indices.mapping.put.PutMapping
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.recovery.RecoveryRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.recovery.RecoveryRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.recovery.RecoveryResponse;
@@ -117,6 +120,7 @@ import org.codelibs.fesen.opensearch.action.admin.indices.validate.query.Validat
 import org.codelibs.fesen.opensearch.action.admin.indices.validate.query.ValidateQueryRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.validate.query.ValidateQueryResponse;
 import org.codelibs.fesen.opensearch.action.support.clustermanager.AcknowledgedResponse;
+import org.codelibs.fesen.opensearch.cluster.metadata.IndexMetadata.APIBlock;
 import org.codelibs.fesen.opensearch.common.action.ActionFuture;
 import org.codelibs.fesen.opensearch.core.action.ActionListener;
 import org.codelibs.fesen.opensearch.core.action.ActionResponse;
@@ -281,6 +285,21 @@ public class HttpIndicesAdminClient implements IndicesAdminClient {
     @Override
     public ActionFuture<OpenIndexResponse> open(final OpenIndexRequest request) {
         return indicesClient.open(request);
+    }
+
+    @Override
+    public AddIndexBlockRequestBuilder prepareAddBlock(final APIBlock block, final String... indices) {
+        return indicesClient.prepareAddBlock(block, indices);
+    }
+
+    @Override
+    public void addBlock(final AddIndexBlockRequest request, final ActionListener<AddIndexBlockResponse> listener) {
+        indicesClient.addBlock(request, listener);
+    }
+
+    @Override
+    public ActionFuture<AddIndexBlockResponse> addBlock(final AddIndexBlockRequest request) {
+        return indicesClient.addBlock(request);
     }
 
     @Override

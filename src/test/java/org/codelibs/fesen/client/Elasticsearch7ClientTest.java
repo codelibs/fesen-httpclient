@@ -142,6 +142,7 @@ class Elasticsearch7ClientTest {
     static void startServer() {
         server = new GenericContainer<>(DockerImageName.parse(imageTag))//
                 .withEnv("discovery.type", "single-node")//
+                .withEnv("path.repo", "/tmp/repo")//
                 .withExposedPorts(9200)//
                 .withStartupAttempts(3);
         server.start();
@@ -954,6 +955,11 @@ class Elasticsearch7ClientTest {
             final ForceMergeResponse forceMergeResponse = client.admin().indices().prepareForceMerge(index).execute().actionGet();
             assertEquals(RestStatus.OK, forceMergeResponse.getStatus());
         }
+    }
+
+    @Test
+    void test_cluster_apis() throws Exception {
+        ClusterApiChecks.check(client);
     }
 
     @Test

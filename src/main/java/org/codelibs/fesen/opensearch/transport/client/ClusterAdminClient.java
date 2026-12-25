@@ -35,6 +35,15 @@ package org.codelibs.fesen.opensearch.transport.client;
 import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllocationExplainRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllocationExplainRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllocationExplainResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.delete.DeleteDecommissionStateRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.delete.DeleteDecommissionStateRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.delete.DeleteDecommissionStateResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.get.GetDecommissionStateRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.get.GetDecommissionStateRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.get.GetDecommissionStateResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.put.DecommissionRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.put.DecommissionRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.put.DecommissionResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthResponse;
@@ -44,6 +53,7 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.node.hotthreads.NodesH
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.info.NodesInfoRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.info.NodesInfoRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.info.NodesInfoResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.node.reload.NodesReloadSecureSettingsRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsResponse;
@@ -64,9 +74,14 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.node.usage.NodesUsageR
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.restore.RestoreRemoteStoreRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.restore.RestoreRemoteStoreResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.cleanup.CleanupRepositoryRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.cleanup.CleanupRepositoryRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.cleanup.CleanupRepositoryResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.delete.DeleteRepositoryRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.delete.DeleteRepositoryRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.get.GetRepositoriesRequest;
@@ -86,6 +101,17 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.settings.ClusterUpdate
 import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchShardsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchShardsRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchShardsResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.delete.ClusterDeleteWeightedRoutingRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.delete.ClusterDeleteWeightedRoutingRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.delete.ClusterDeleteWeightedRoutingResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.get.ClusterGetWeightedRoutingRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.get.ClusterGetWeightedRoutingRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.get.ClusterGetWeightedRoutingResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.put.ClusterPutWeightedRoutingRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.put.ClusterPutWeightedRoutingRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.put.ClusterPutWeightedRoutingResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.clone.CloneSnapshotRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.clone.CloneSnapshotRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.create.CreateSnapshotRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.create.CreateSnapshotRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.create.CreateSnapshotResponse;
@@ -118,6 +144,10 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.tasks.PendingClusterTa
 import org.codelibs.fesen.opensearch.action.admin.cluster.tasks.PendingClusterTasksResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.wlm.WlmStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.wlm.WlmStatsResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.delete.DeleteDanglingIndexRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.import_index.ImportDanglingIndexRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.list.ListDanglingIndicesRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.list.ListDanglingIndicesResponse;
 import org.codelibs.fesen.opensearch.action.ingest.DeletePipelineRequest;
 import org.codelibs.fesen.opensearch.action.ingest.DeletePipelineRequestBuilder;
 import org.codelibs.fesen.opensearch.action.ingest.GetPipelineRequest;
@@ -128,6 +158,10 @@ import org.codelibs.fesen.opensearch.action.ingest.PutPipelineRequestBuilder;
 import org.codelibs.fesen.opensearch.action.ingest.SimulatePipelineRequest;
 import org.codelibs.fesen.opensearch.action.ingest.SimulatePipelineRequestBuilder;
 import org.codelibs.fesen.opensearch.action.ingest.SimulatePipelineResponse;
+import org.codelibs.fesen.opensearch.action.search.DeleteSearchPipelineRequest;
+import org.codelibs.fesen.opensearch.action.search.GetSearchPipelineRequest;
+import org.codelibs.fesen.opensearch.action.search.GetSearchPipelineResponse;
+import org.codelibs.fesen.opensearch.action.search.PutSearchPipelineRequest;
 import org.codelibs.fesen.opensearch.action.support.clustermanager.AcknowledgedResponse;
 import org.codelibs.fesen.opensearch.common.action.ActionFuture;
 import org.codelibs.fesen.opensearch.common.annotation.PublicApi;
@@ -1017,4 +1051,311 @@ public interface ClusterAdminClient extends OpenSearchClient {
      */
     ActionFuture<GetStoredScriptResponse> getStoredScript(GetStoredScriptRequest request);
 
+    /**
+     * Removes the files that no snapshot of a repository uses.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<CleanupRepositoryResponse> cleanupRepository(CleanupRepositoryRequest request);
+
+    /**
+     * Removes the files that no snapshot of a repository uses.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void cleanupRepository(CleanupRepositoryRequest request, ActionListener<CleanupRepositoryResponse> listener);
+
+    /**
+     * Clones a snapshot.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<AcknowledgedResponse> cloneSnapshot(CloneSnapshotRequest request);
+
+    /**
+     * Clones a snapshot.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void cloneSnapshot(CloneSnapshotRequest request, ActionListener<AcknowledgedResponse> listener);
+
+    /**
+     * Restores indices from the remote store.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<RestoreRemoteStoreResponse> restoreRemoteStore(RestoreRemoteStoreRequest request);
+
+    /**
+     * Restores indices from the remote store.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void restoreRemoteStore(RestoreRemoteStoreRequest request, ActionListener<RestoreRemoteStoreResponse> listener);
+
+    /**
+     * Lists the dangling indices of all the nodes.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<ListDanglingIndicesResponse> listDanglingIndices(ListDanglingIndicesRequest request);
+
+    /**
+     * Lists the dangling indices of all the nodes.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void listDanglingIndices(ListDanglingIndicesRequest request, ActionListener<ListDanglingIndicesResponse> listener);
+
+    /**
+     * Imports a dangling index.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<AcknowledgedResponse> importDanglingIndex(ImportDanglingIndexRequest request);
+
+    /**
+     * Imports a dangling index.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void importDanglingIndex(ImportDanglingIndexRequest request, ActionListener<AcknowledgedResponse> listener);
+
+    /**
+     * Deletes a dangling index.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<AcknowledgedResponse> deleteDanglingIndex(DeleteDanglingIndexRequest request);
+
+    /**
+     * Deletes a dangling index.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void deleteDanglingIndex(DeleteDanglingIndexRequest request, ActionListener<AcknowledgedResponse> listener);
+
+    /**
+     * Updates the weights of the search routing.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<ClusterPutWeightedRoutingResponse> putWeightedRouting(ClusterPutWeightedRoutingRequest request);
+
+    /**
+     * Updates the weights of the search routing.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void putWeightedRouting(ClusterPutWeightedRoutingRequest request, ActionListener<ClusterPutWeightedRoutingResponse> listener);
+
+    /**
+     * Gets the weights of the search routing.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<ClusterGetWeightedRoutingResponse> getWeightedRouting(ClusterGetWeightedRoutingRequest request);
+
+    /**
+     * Gets the weights of the search routing.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void getWeightedRouting(ClusterGetWeightedRoutingRequest request, ActionListener<ClusterGetWeightedRoutingResponse> listener);
+
+    /**
+     * Deletes the weights of the search routing.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<ClusterDeleteWeightedRoutingResponse> deleteWeightedRouting(ClusterDeleteWeightedRoutingRequest request);
+
+    /**
+     * Deletes the weights of the search routing.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void deleteWeightedRouting(ClusterDeleteWeightedRoutingRequest request, ActionListener<ClusterDeleteWeightedRoutingResponse> listener);
+
+    /**
+     * Decommissions the nodes that have an awareness attribute.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<DecommissionResponse> decommission(DecommissionRequest request);
+
+    /**
+     * Decommissions the nodes that have an awareness attribute.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void decommission(DecommissionRequest request, ActionListener<DecommissionResponse> listener);
+
+    /**
+     * Gets the state of the decommission.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<GetDecommissionStateResponse> getDecommissionState(GetDecommissionStateRequest request);
+
+    /**
+     * Gets the state of the decommission.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void getDecommissionState(GetDecommissionStateRequest request, ActionListener<GetDecommissionStateResponse> listener);
+
+    /**
+     * Deletes the state of the decommission, and recommissions the nodes.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<DeleteDecommissionStateResponse> deleteDecommissionState(DeleteDecommissionStateRequest request);
+
+    /**
+     * Deletes the state of the decommission, and recommissions the nodes.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void deleteDecommissionState(DeleteDecommissionStateRequest request, ActionListener<DeleteDecommissionStateResponse> listener);
+
+    /**
+     * Stores a search pipeline.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<AcknowledgedResponse> putSearchPipeline(PutSearchPipelineRequest request);
+
+    /**
+     * Stores a search pipeline.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void putSearchPipeline(PutSearchPipelineRequest request, ActionListener<AcknowledgedResponse> listener);
+
+    /**
+     * Gets search pipelines.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<GetSearchPipelineResponse> getSearchPipeline(GetSearchPipelineRequest request);
+
+    /**
+     * Gets search pipelines.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void getSearchPipeline(GetSearchPipelineRequest request, ActionListener<GetSearchPipelineResponse> listener);
+
+    /**
+     * Deletes search pipelines.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<AcknowledgedResponse> deleteSearchPipeline(DeleteSearchPipelineRequest request);
+
+    /**
+     * Deletes search pipelines.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void deleteSearchPipeline(DeleteSearchPipelineRequest request, ActionListener<AcknowledgedResponse> listener);
+
+    /**
+     * Removes the files that no snapshot of a repository uses.
+     *
+     * @param repository the name of the repository
+     * @return the request builder
+     */
+    CleanupRepositoryRequestBuilder prepareCleanupRepository(String repository);
+
+    /**
+     * Clones a snapshot.
+     *
+     * @param repository the name of the repository
+     * @param source the name of the snapshot to clone
+     * @param target the name of the new snapshot
+     * @return the request builder
+     */
+    CloneSnapshotRequestBuilder prepareCloneSnapshot(String repository, String source, String target);
+
+    /**
+     * Reloads the secure settings of the nodes.
+     *
+     * @return the request builder
+     */
+    NodesReloadSecureSettingsRequestBuilder prepareReloadSecureSettings();
+
+    /**
+     * Updates the weights of the search routing.
+     *
+     * @return the request builder
+     */
+    ClusterPutWeightedRoutingRequestBuilder prepareWeightedRouting();
+
+    /**
+     * Gets the weights of the search routing.
+     *
+     * @return the request builder
+     */
+    ClusterGetWeightedRoutingRequestBuilder prepareGetWeightedRouting();
+
+    /**
+     * Deletes the weights of the search routing.
+     *
+     * @return the request builder
+     */
+    ClusterDeleteWeightedRoutingRequestBuilder prepareDeleteWeightedRouting();
+
+    /**
+     * Decommissions the nodes that have an awareness attribute.
+     *
+     * @param request the request
+     * @return the request builder
+     */
+    DecommissionRequestBuilder prepareDecommission(DecommissionRequest request);
+
+    /**
+     * Gets the state of the decommission.
+     *
+     * @return the request builder
+     */
+    GetDecommissionStateRequestBuilder prepareGetDecommissionState();
+
+    /**
+     * Deletes the state of the decommission, and recommissions the nodes.
+     *
+     * @return the request builder
+     */
+    DeleteDecommissionStateRequestBuilder prepareDeleteDecommissionRequest();
 }

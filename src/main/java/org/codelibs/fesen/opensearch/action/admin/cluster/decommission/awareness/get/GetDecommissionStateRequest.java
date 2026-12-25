@@ -1,0 +1,73 @@
+/*
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * The OpenSearch Contributors require contributions made to
+ * this file be licensed under the Apache-2.0 license or a
+ * compatible open source license.
+ */
+
+package org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.get;
+
+import org.codelibs.fesen.opensearch.action.ActionRequestValidationException;
+import org.codelibs.fesen.opensearch.action.support.clustermanager.ClusterManagerNodeReadRequest;
+import org.codelibs.fesen.opensearch.common.annotation.PublicApi;
+import org.codelibs.fesen.opensearch.core.common.Strings;
+
+
+import static org.codelibs.fesen.opensearch.action.ValidateActions.addValidationError;
+
+/**
+ * Get Decommissioned attribute request
+ *
+ * @opensearch.api
+ */
+@PublicApi(since = "2.4.0")
+public class GetDecommissionStateRequest extends ClusterManagerNodeReadRequest<GetDecommissionStateRequest> {
+
+    private String attributeName;
+
+    /**
+     * Creates a new GetDecommissionStateRequest.
+     */
+    public GetDecommissionStateRequest() {}
+
+    /**
+     * Constructs a new get decommission state request with given attribute name
+     *
+     * @param attributeName name of the attribute
+     */
+    public GetDecommissionStateRequest(String attributeName) {
+        this.attributeName = attributeName;
+    }
+
+
+
+    @Override
+    public ActionRequestValidationException validate() {
+        ActionRequestValidationException validationException = null;
+        if (attributeName == null || Strings.isEmpty(attributeName)) {
+            validationException = addValidationError("attribute name is missing", validationException);
+        }
+        return validationException;
+    }
+
+    /**
+     * Sets attribute name
+     *
+     * @param attributeName attribute name
+     * @return this request
+     */
+    public GetDecommissionStateRequest attributeName(String attributeName) {
+        this.attributeName = attributeName;
+        return this;
+    }
+
+    /**
+     * Returns attribute name
+     *
+     * @return attributeName name of attribute
+     */
+    public String attributeName() {
+        return this.attributeName;
+    }
+}
