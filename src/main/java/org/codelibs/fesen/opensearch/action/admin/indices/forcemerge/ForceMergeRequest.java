@@ -118,6 +118,42 @@ public class ForceMergeRequest extends BroadcastRequest<ForceMergeRequest> {
      * Will merge the index down to &lt;= maxNumSegments. By default, will cause the merge
      * process to merge down to half the configured number of segments.
      *
+     * @param maxNumSegments the max num segments
+     * @return the result
+     */
+    public ForceMergeRequest maxNumSegments(int maxNumSegments) {
+        this.maxNumSegments = maxNumSegments;
+        return this;
+    }
+
+    /**
+     * Should the merge only expunge deletes from the index, without full merge.
+     * Defaults to full merging ({@code false}).
+     *
+     * @param onlyExpungeDeletes the only expunge deletes
+     * @return the result
+     */
+    public ForceMergeRequest onlyExpungeDeletes(boolean onlyExpungeDeletes) {
+        this.onlyExpungeDeletes = onlyExpungeDeletes;
+        return this;
+    }
+
+    /**
+     * Should flush be performed after the merge. Defaults to {@code true}.
+     *
+     * @param flush the flush
+     * @return the result
+     */
+    public ForceMergeRequest flush(boolean flush) {
+        this.flush = flush;
+        return this;
+    }
+
+
+    /**
+     * Will merge the index down to &lt;= maxNumSegments. By default, will cause the merge
+     * process to merge down to half the configured number of segments.
+     *
      * @return the max num segments
      */
     public int maxNumSegments() {

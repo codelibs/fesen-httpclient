@@ -61,6 +61,116 @@ public class RolloverRequestBuilder extends ClusterManagerNodeOperationRequestBu
     }
 
     /**
+     * Adds the max index age condition.
+     *
+     * @param age the age
+     * @return the value
+     */
+    public RolloverRequestBuilder addMaxIndexAgeCondition(TimeValue age) {
+        this.request.addMaxIndexAgeCondition(age);
+        return this;
+    }
+
+    /**
+     * Adds the max index docs condition.
+     *
+     * @param docs the docs
+     * @return the value
+     */
+    public RolloverRequestBuilder addMaxIndexDocsCondition(long docs) {
+        this.request.addMaxIndexDocsCondition(docs);
+        return this;
+    }
+
+    /**
+     * Adds the max index size condition.
+     *
+     * @param size the size
+     * @return the value
+     */
+    public RolloverRequestBuilder addMaxIndexSizeCondition(ByteSizeValue size) {
+        this.request.addMaxIndexSizeCondition(size);
+        return this;
+    }
+
+    /**
+     * Sets the dry run.
+     *
+     * @param dryRun the dry run
+     * @return the value
+     */
+    public RolloverRequestBuilder dryRun(boolean dryRun) {
+        this.request.dryRun(dryRun);
+        return this;
+    }
+
+    /**
+     * Sets the settings.
+     *
+     * @param settings the settings
+     * @return the value
+     */
+    public RolloverRequestBuilder settings(Settings settings) {
+        this.request.getCreateIndexRequest().settings(settings);
+        return this;
+    }
+
+    /**
+     * Sets the alias.
+     *
+     * @param alias the alias
+     * @return the value
+     */
+    public RolloverRequestBuilder alias(Alias alias) {
+        this.request.getCreateIndexRequest().alias(alias);
+        return this;
+    }
+
+    /**
+     * Sets the simple mapping.
+     *
+     * @param source the source
+     * @return the value
+     */
+    public RolloverRequestBuilder simpleMapping(String... source) {
+        this.request.getCreateIndexRequest().simpleMapping(source);
+        return this;
+    }
+
+    /**
+     * Sets the number of shard copies that should be active for creation of the
+     * new rollover index to return. Defaults to {@link ActiveShardCount#DEFAULT}, which will
+     * wait for one shard copy (the primary) to become active. Set this value to
+     * {@link ActiveShardCount#ALL} to wait for all shards (primary and all replicas) to be active
+     * before returning. Otherwise, use {@link ActiveShardCount#from(int)} to set this value to any
+     * non-negative integer, up to the number of copies per shard (number of replicas + 1),
+     * to wait for the desired amount of shard copies to become active before returning.
+     * Index creation will only wait up until the timeout value for the number of shard copies
+     * to be active before returning.  Check {@link RolloverResponse#isShardsAcknowledged()} to
+     * determine if the requisite shard copies were all started before returning or timing out.
+     *
+     * @param waitForActiveShards number of active shard copies to wait on
+     * @return the result
+     */
+    public RolloverRequestBuilder waitForActiveShards(ActiveShardCount waitForActiveShards) {
+        this.request.getCreateIndexRequest().waitForActiveShards(waitForActiveShards);
+        return this;
+    }
+
+    /**
+     * A shortcut for {@link #waitForActiveShards(ActiveShardCount)} where the numerical
+     * shard count is passed in, instead of having to first call {@link ActiveShardCount#from(int)}
+     * to get the ActiveShardCount.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the result
+     */
+    public RolloverRequestBuilder waitForActiveShards(final int waitForActiveShards) {
+        return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));
+    }
+
+
+    /**
      * Sets the rollover target.
      *
      * @param rolloverTarget the rollover target

@@ -62,6 +62,55 @@ public class TasksRequestBuilder<
     }
 
     /**
+     * Set the task to lookup.
+     *
+     * @param taskId the task id
+     * @return the result
+     */
+    @SuppressWarnings("unchecked")
+    public final RequestBuilder setTaskId(TaskId taskId) {
+        request.setTaskId(taskId);
+        return (RequestBuilder) this;
+    }
+
+    /**
+     * Sets the actions.
+     *
+     * @param actions the actions
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final RequestBuilder setActions(String... actions) {
+        request.setActions(actions);
+        return (RequestBuilder) this;
+    }
+
+    /**
+     * Sets the timeout.
+     *
+     * @param timeout the timeout
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final RequestBuilder setTimeout(TimeValue timeout) {
+        request.setTimeout(timeout);
+        return (RequestBuilder) this;
+    }
+
+    /**
+     * Match all children of the provided task.
+     *
+     * @param taskId the task id
+     * @return the result
+     */
+    @SuppressWarnings("unchecked")
+    public final RequestBuilder setParentTaskId(TaskId taskId) {
+        request.setParentTaskId(taskId);
+        return (RequestBuilder) this;
+    }
+
+
+    /**
      * Sets the nodes identifiers.
      *
      * @param nodesIds the nodes identifiers

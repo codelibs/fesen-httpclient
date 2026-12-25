@@ -64,6 +64,130 @@ public class IndicesAliasesRequestBuilder extends AcknowledgedRequestBuilder<
     /**
      * Adds an alias to the index.
      *
+     * @param indices The indices
+     * @param alias   The alias
+     * @return the result
+     */
+    public IndicesAliasesRequestBuilder addAlias(String[] indices, String alias) {
+        request.addAliasAction(IndicesAliasesRequest.AliasActions.add().indices(indices).alias(alias));
+        return this;
+    }
+
+    /**
+     * Adds an alias to the index.
+     *
+     * @param indices The indices
+     * @param alias   The alias
+     * @param filter  The filter
+     * @return the result
+     */
+    public IndicesAliasesRequestBuilder addAlias(String[] indices, String alias, Map<String, Object> filter) {
+        request.addAliasAction(IndicesAliasesRequest.AliasActions.add().indices(indices).alias(alias).filter(filter));
+        return this;
+    }
+
+    /**
+     * Adds an alias to the index.
+     *
+     * @param index  The indices
+     * @param alias  The alias
+     * @param filter The filter
+     * @return the result
+     */
+    public IndicesAliasesRequestBuilder addAlias(String index, String alias, Map<String, Object> filter) {
+        request.addAliasAction(IndicesAliasesRequest.AliasActions.add().index(index).alias(alias).filter(filter));
+        return this;
+    }
+
+    /**
+     * Adds an alias to the index.
+     *
+     * @param indices       The indices
+     * @param alias         The alias
+     * @param filterBuilder The filter
+     * @return the result
+     */
+    public IndicesAliasesRequestBuilder addAlias(String indices[], String alias, QueryBuilder filterBuilder) {
+        request.addAliasAction(IndicesAliasesRequest.AliasActions.add().indices(indices).alias(alias).filter(filterBuilder));
+        return this;
+    }
+
+    /**
+     * Adds an alias to the index.
+     *
+     * @param index         The index
+     * @param alias         The alias
+     * @param filterBuilder The filter
+     * @return the result
+     */
+    public IndicesAliasesRequestBuilder addAlias(String index, String alias, QueryBuilder filterBuilder) {
+        request.addAliasAction(IndicesAliasesRequest.AliasActions.add().index(index).alias(alias).filter(filterBuilder));
+        return this;
+    }
+
+    /**
+     * Adds an alias to the index.
+     *
+     * @param index         The index
+     * @param alias         The alias
+     * @param writeIndex    write index flag
+     * @return the result
+     */
+    public IndicesAliasesRequestBuilder addAlias(String index, String alias, boolean writeIndex) {
+        request.addAliasAction(IndicesAliasesRequest.AliasActions.add().index(index).alias(alias).writeIndex(writeIndex));
+        return this;
+    }
+
+    /**
+     * Removes aliases from the index.
+     *
+     * @param indices The indices
+     * @param aliases The aliases
+     * @return the result
+     */
+    public IndicesAliasesRequestBuilder removeAlias(String[] indices, String... aliases) {
+        request.addAliasAction(IndicesAliasesRequest.AliasActions.remove().indices(indices).aliases(aliases));
+        return this;
+    }
+
+    /**
+     * Removes aliases from the index.
+     *
+     * @param index   The index
+     * @param aliases The aliases
+     * @return the result
+     */
+    public IndicesAliasesRequestBuilder removeAlias(String index, String[] aliases) {
+        request.addAliasAction(IndicesAliasesRequest.AliasActions.remove().index(index).aliases(aliases));
+        return this;
+    }
+
+    /**
+     * Sets the remove index.
+     *
+     * @param index the index
+     * @return the value
+     */
+    public IndicesAliasesRequestBuilder removeIndex(String index) {
+        request.addAliasAction(IndicesAliasesRequest.AliasActions.removeIndex().index(index));
+        return this;
+    }
+
+    /**
+     * Adds an alias action to the request.
+     *
+     * @param action The alias action
+     * @return the result
+     */
+    public IndicesAliasesRequestBuilder addAliasAction(IndicesAliasesRequest.AliasActions action) {
+        request.addAliasAction(action);
+        return this;
+    }
+
+
+    /**
+     * Adds an alias to the index.
+     *
      * @param index The index
      * @param alias The alias
      * @return this instance

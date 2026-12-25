@@ -60,6 +60,30 @@ public class GetSettingsRequest extends ClusterManagerNodeReadRequest<GetSetting
     private boolean humanReadable = false;
     private boolean includeDefaults = false;
 
+    /**
+     * When include_defaults is set, return default values which are normally suppressed.
+     * This flag is specific to the rest client.
+     *
+     * @param includeDefaults the include defaults
+     * @return the result
+     */
+    public GetSettingsRequest includeDefaults(boolean includeDefaults) {
+        this.includeDefaults = includeDefaults;
+        return this;
+    }
+
+    /**
+     * Sets the names.
+     *
+     * @param names the names
+     * @return the value
+     */
+    public GetSettingsRequest names(String... names) {
+        this.names = names;
+        return this;
+    }
+
+
     @Override
     public GetSettingsRequest indices(String... indices) {
         this.indices = indices;

@@ -86,6 +86,21 @@ public class GetSettingsResponse extends ActionResponse implements ToXContentObj
     }
 
     /**
+     * If the originating {@link GetSettingsRequest} object was configured to include
+     * defaults, this will contain a mapping of index name to {@link Settings} objects.
+     * The returned {@link Settings} objects will contain only those settings taking
+     * effect as defaults.  Any settings explicitly set on the index will be available
+     * via {@link #getIndexToSettings()}.
+     * See also {@link GetSettingsRequest#includeDefaults(boolean)}
+     *
+     * @return the result
+     */
+    public Map<String, Settings> getIndexToDefaultSettings() {
+        return indexToDefaultSettings;
+    }
+
+
+    /**
      * Returns a map of index name to {@link Settings} object.  The returned {@link Settings}
      * objects contain only those settings explicitly set on a given index.  Any settings
      * taking effect as defaults must be accessed via {@code #getIndexToDefaultSettings()}.

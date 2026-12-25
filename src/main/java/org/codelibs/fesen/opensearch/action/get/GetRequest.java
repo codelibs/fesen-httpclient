@@ -108,6 +108,42 @@ public class GetRequest extends SingleShardRequest<GetRequest> implements Realti
         this.id = id;
     }
 
+    /**
+     * Should a refresh be executed before this get operation causing the operation to
+     * return the latest value. Note, heavy get should not set this to {@code true}. Defaults
+     * to {@code false}.
+     *
+     * @param refresh the refresh
+     * @return the result
+     */
+    public GetRequest refresh(boolean refresh) {
+        this.refresh = refresh;
+        return this;
+    }
+
+    /**
+     * Sets the version.
+     *
+     * @param version the version
+     * @return the value
+     */
+    public GetRequest version(long version) {
+        this.version = version;
+        return this;
+    }
+
+    /**
+     * Sets the versioning type. Defaults to {@link org.codelibs.fesen.opensearch.index.VersionType#INTERNAL}.
+     *
+     * @param versionType the version type
+     * @return the result
+     */
+    public GetRequest versionType(VersionType versionType) {
+        this.versionType = versionType;
+        return this;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = super.validateNonNullIndex();

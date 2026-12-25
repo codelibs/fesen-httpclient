@@ -120,6 +120,163 @@ public class CommonStatsFlags implements Writeable, Cloneable {
         }
     }
 
+    /**
+     * Returns the levels.
+     *
+     * @return the levels
+     */
+    public String[] getLevels() {
+        return levels;
+    }
+
+    /**
+     * Sets specific search group stats to retrieve the stats for. Mainly affects search
+     * when enabled.
+     *
+     * @param groups the groups
+     * @return the result
+     */
+    public CommonStatsFlags groups(String... groups) {
+        this.groups = groups;
+        return this;
+    }
+
+    /**
+     * Sets specific search group stats to retrieve the stats for. Mainly affects search
+     * when enabled.
+     *
+     * @param fieldDataFields the field data fields
+     * @return the result
+     */
+    public CommonStatsFlags fieldDataFields(String... fieldDataFields) {
+        this.fieldDataFields = fieldDataFields;
+        return this;
+    }
+
+    /**
+     * Sets the completion data fields.
+     *
+     * @param completionDataFields the completion data fields
+     * @return the value
+     */
+    public CommonStatsFlags completionDataFields(String... completionDataFields) {
+        this.completionDataFields = completionDataFields;
+        return this;
+    }
+
+    /**
+     * Sets the include segment file sizes.
+     *
+     * @param includeSegmentFileSizes the include segment file sizes
+     * @return the value
+     */
+    public CommonStatsFlags includeSegmentFileSizes(boolean includeSegmentFileSizes) {
+        this.includeSegmentFileSizes = includeSegmentFileSizes;
+        return this;
+    }
+
+    /**
+     * Sets the include unloaded segments.
+     *
+     * @param includeUnloadedSegments the include unloaded segments
+     * @return the value
+     */
+    public CommonStatsFlags includeUnloadedSegments(boolean includeUnloadedSegments) {
+        this.includeUnloadedSegments = includeUnloadedSegments;
+        return this;
+    }
+
+    /**
+     * Sets the include all shard indexing pressure trackers.
+     *
+     * @param includeAllShardPressureTrackers the include all shard pressure trackers
+     * @return the value
+     */
+    public CommonStatsFlags includeAllShardIndexingPressureTrackers(boolean includeAllShardPressureTrackers) {
+        this.includeAllShardIndexingPressureTrackers = includeAllShardPressureTrackers;
+        return this;
+    }
+
+    /**
+     * Sets the include only top indexing pressure metrics.
+     *
+     * @param includeOnlyTopIndexingPressureMetrics the include only top indexing pressure metrics
+     * @return the value
+     */
+    public CommonStatsFlags includeOnlyTopIndexingPressureMetrics(boolean includeOnlyTopIndexingPressureMetrics) {
+        this.includeOnlyTopIndexingPressureMetrics = includeOnlyTopIndexingPressureMetrics;
+        return this;
+    }
+
+    /**
+     * Sets the include cache type.
+     *
+     * @param cacheType the cache type
+     * @return the value
+     */
+    public CommonStatsFlags includeCacheType(CacheType cacheType) {
+        includeCaches.add(cacheType);
+        return this;
+    }
+
+    /**
+     * Returns the include all cache types.
+     *
+     * @return the value
+     */
+    public CommonStatsFlags includeAllCacheTypes() {
+        includeCaches = EnumSet.allOf(CacheType.class);
+        return this;
+    }
+
+    /**
+     * Sets the levels.
+     *
+     * @param inputLevels the input levels
+     * @return the value
+     */
+    public CommonStatsFlags setLevels(String[] inputLevels) {
+        levels = inputLevels;
+        return this;
+    }
+
+    /**
+     * Returns the include all shard indexing pressure trackers.
+     *
+     * @return the value
+     */
+    public boolean includeAllShardIndexingPressureTrackers() {
+        return this.includeAllShardIndexingPressureTrackers;
+    }
+
+    /**
+     * Returns the include only top indexing pressure metrics.
+     *
+     * @return the value
+     */
+    public boolean includeOnlyTopIndexingPressureMetrics() {
+        return this.includeOnlyTopIndexingPressureMetrics;
+    }
+
+    /**
+     * Sets the include indices stats by level.
+     *
+     * @param includeIndicesStatsByLevel the include indices stats by level
+     */
+    public void setIncludeIndicesStatsByLevel(boolean includeIndicesStatsByLevel) {
+        this.includeIndicesStatsByLevel = includeIndicesStatsByLevel;
+    }
+
+    /**
+     * Returns the include indices stats by level.
+     *
+     * @return the include indices stats by level
+     */
+    public boolean getIncludeIndicesStatsByLevel() {
+        return this.includeIndicesStatsByLevel;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         long longFlags = 0;
@@ -265,6 +422,22 @@ public class CommonStatsFlags implements Writeable, Cloneable {
      */
     public boolean isSet(Flag flag) {
         return flags.contains(flag);
+    }
+
+    /**
+     * Sets or clears a flag.
+     *
+     * @param flag the flag
+     * @param add true to set the flag, false to clear it
+     * @return this instance
+     */
+    public CommonStatsFlags set(Flag flag, boolean add) {
+        if (add) {
+            flags.add(flag);
+        } else {
+            flags.remove(flag);
+        }
+        return this;
     }
 
     @Override

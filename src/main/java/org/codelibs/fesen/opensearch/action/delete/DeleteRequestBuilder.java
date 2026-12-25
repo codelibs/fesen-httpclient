@@ -61,6 +61,42 @@ public class DeleteRequestBuilder extends ReplicationRequestBuilder<DeleteReques
     }
 
     /**
+     * Controls the shard routing of the delete request. Using this value to hash the shard
+     * and not the id.
+     *
+     * @param routing the routing
+     * @return the result
+     */
+    public DeleteRequestBuilder setRouting(String routing) {
+        request.routing(routing);
+        return this;
+    }
+
+    /**
+     * Sets the version, which will cause the delete operation to only be performed if a matching
+     * version exists and no changes happened on the doc since then.
+     *
+     * @param version the version
+     * @return the result
+     */
+    public DeleteRequestBuilder setVersion(long version) {
+        request.version(version);
+        return this;
+    }
+
+    /**
+     * Sets the type of versioning to use. Defaults to {@link VersionType#INTERNAL}.
+     *
+     * @param versionType the version type
+     * @return the result
+     */
+    public DeleteRequestBuilder setVersionType(VersionType versionType) {
+        request.versionType(versionType);
+        return this;
+    }
+
+
+    /**
      * Sets the id of the document to delete.
      *
      * @param id the identifier

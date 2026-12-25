@@ -164,6 +164,9 @@ public class HttpIndicesStatsAction extends HttpAction {
         }
 
         final CurlRequest curlRequest = client.getCurlRequest(GET, buf.toString());
+        if (request.timeout() != null) {
+            curlRequest.param("timeout", request.timeout().getStringRep());
+        }
 
         // Add query parameters
         if (request.flags().completionDataFields() != null && request.flags().completionDataFields().length > 0) {

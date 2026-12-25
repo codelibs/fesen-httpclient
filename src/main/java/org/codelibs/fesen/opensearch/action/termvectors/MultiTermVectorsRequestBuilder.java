@@ -55,6 +55,35 @@ public class MultiTermVectorsRequestBuilder extends ActionRequestBuilder<MultiTe
     }
 
     /**
+     * Runs add.
+     *
+     * @param index the index
+     * @param ids the ids
+     * @return the value
+     */
+    public MultiTermVectorsRequestBuilder add(String index, Iterable<String> ids) {
+        for (String id : ids) {
+            request.add(index, id);
+        }
+        return this;
+    }
+
+    /**
+     * Runs add.
+     *
+     * @param index the index
+     * @param ids the ids
+     * @return the value
+     */
+    public MultiTermVectorsRequestBuilder add(String index, String... ids) {
+        for (String id : ids) {
+            request.add(index, id);
+        }
+        return this;
+    }
+
+
+    /**
      * Adds this instance.
      *
      * @param termVectorsRequest the term vectors request

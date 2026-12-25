@@ -80,6 +80,18 @@ public class UpgradeRequest extends BroadcastRequest<UpgradeRequest> {
         super(indices);
     }
 
+    /**
+     * See {@link #upgradeOnlyAncientSegments()}
+     *
+     * @param upgradeOnlyAncientSegments the upgrade only ancient segments
+     * @return the result
+     */
+    public UpgradeRequest upgradeOnlyAncientSegments(boolean upgradeOnlyAncientSegments) {
+        this.upgradeOnlyAncientSegments = upgradeOnlyAncientSegments;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

@@ -57,4 +57,59 @@ public class ClearIndicesCacheRequestBuilder extends BroadcastOperationRequestBu
         super(client, action, new ClearIndicesCacheRequest());
     }
 
+
+    /**
+     * Sets the query cache.
+     *
+     * @param queryCache the query cache
+     * @return the value
+     */
+    public ClearIndicesCacheRequestBuilder setQueryCache(boolean queryCache) {
+        request.queryCache(queryCache);
+        return this;
+    }
+
+    /**
+     * Sets the request cache.
+     *
+     * @param requestCache the request cache
+     * @return the value
+     */
+    public ClearIndicesCacheRequestBuilder setRequestCache(boolean requestCache) {
+        request.requestCache(requestCache);
+        return this;
+    }
+
+    /**
+     * Sets the file cache.
+     *
+     * @param fileCache the file cache
+     * @return the value
+     */
+    public ClearIndicesCacheRequestBuilder setFileCache(boolean fileCache) {
+        request.fileCache(fileCache);
+        return this;
+    }
+
+    /**
+     * Sets the field data cache.
+     *
+     * @param fieldDataCache the field data cache
+     * @return the value
+     */
+    public ClearIndicesCacheRequestBuilder setFieldDataCache(boolean fieldDataCache) {
+        request.fieldDataCache(fieldDataCache);
+        return this;
+    }
+
+    /**
+     * Sets the fields.
+     *
+     * @param fields the fields
+     * @return the value
+     */
+    public ClearIndicesCacheRequestBuilder setFields(String... fields) {
+        request.fields(fields);
+        return this;
+    }
 }

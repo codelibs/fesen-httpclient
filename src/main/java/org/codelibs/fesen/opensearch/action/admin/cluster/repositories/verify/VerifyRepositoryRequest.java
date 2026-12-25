@@ -66,6 +66,18 @@ public class VerifyRepositoryRequest extends AcknowledgedRequest<VerifyRepositor
         this.name = name;
     }
 
+    /**
+     * Sets the name of the repository to unregister.
+     *
+     * @param name name of the repository
+     * @return the result
+     */
+    public VerifyRepositoryRequest name(String name) {
+        this.name = name;
+        return this;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;

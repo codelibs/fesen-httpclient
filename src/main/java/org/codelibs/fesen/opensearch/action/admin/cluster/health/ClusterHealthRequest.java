@@ -92,6 +92,203 @@ public class ClusterHealthRequest extends ClusterManagerNodeReadRequest<ClusterH
      */
     public ClusterHealthRequest() {}
 
+    /**
+     * Creates a new ClusterHealthRequest.
+     *
+     * @param indices the indices
+     */
+    public ClusterHealthRequest(String... indices) {
+        this.indices = indices;
+    }
+
+    /**
+     * Sets the timeout.
+     *
+     * @param timeout the timeout
+     * @return the value
+     */
+    public ClusterHealthRequest timeout(TimeValue timeout) {
+        this.timeout = timeout;
+        if (clusterManagerNodeTimeout == DEFAULT_CLUSTER_MANAGER_NODE_TIMEOUT) {
+            clusterManagerNodeTimeout = timeout;
+        }
+        return this;
+    }
+
+    /**
+     * Sets the timeout.
+     *
+     * @param timeout the timeout
+     * @return the value
+     */
+    public ClusterHealthRequest timeout(String timeout) {
+        return this.timeout(TimeValue.parseTimeValue(timeout, null, getClass().getSimpleName() + ".timeout"));
+    }
+
+    /**
+     * Returns the wait for green status.
+     *
+     * @return the value
+     */
+    public ClusterHealthRequest waitForGreenStatus() {
+        return waitForStatus(ClusterHealthStatus.GREEN);
+    }
+
+    /**
+     * Sets whether the request should wait for there to be no relocating shards before
+     * retrieving the cluster health status.  Defaults to {@code false}, meaning the
+     * operation does not wait on there being no more relocating shards.  Set to <code>true</code>
+     * to wait until the number of relocating shards in the cluster is 0.
+     *
+     * @param waitForNoRelocatingShards the wait for no relocating shards
+     * @return the result
+     */
+    public ClusterHealthRequest waitForNoRelocatingShards(boolean waitForNoRelocatingShards) {
+        this.waitForNoRelocatingShards = waitForNoRelocatingShards;
+        return this;
+    }
+
+    /**
+     * Sets whether the request should wait for there to be no initializing shards before
+     * retrieving the cluster health status.  Defaults to {@code false}, meaning the
+     * operation does not wait on there being no more initializing shards.  Set to <code>true</code>
+     * to wait until the number of initializing shards in the cluster is 0.
+     *
+     * @param waitForNoInitializingShards the wait for no initializing shards
+     * @return the result
+     */
+    public ClusterHealthRequest waitForNoInitializingShards(boolean waitForNoInitializingShards) {
+        this.waitForNoInitializingShards = waitForNoInitializingShards;
+        return this;
+    }
+
+    /**
+     * Sets the number of shard copies that must be active across all indices before getting the
+     * health status. Defaults to {@link ActiveShardCount#NONE}, meaning we don't wait on any active shards.
+     * Set this value to {@link ActiveShardCount#ALL} to wait for all shards (primary and
+     * all replicas) to be active across all indices in the cluster. Otherwise, use
+     * {@link ActiveShardCount#from(int)} to set this value to any non-negative integer, up to the
+     * total number of shard copies to wait for.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the result
+     */
+    public ClusterHealthRequest waitForActiveShards(ActiveShardCount waitForActiveShards) {
+        if (waitForActiveShards.equals(ActiveShardCount.DEFAULT)) {
+            // the default for cluster health request is 0, not 1
+            this.waitForActiveShards = ActiveShardCount.NONE;
+        } else {
+            this.waitForActiveShards = waitForActiveShards;
+        }
+        return this;
+    }
+
+    /**
+     * A shortcut for {@link #waitForActiveShards(ActiveShardCount)} where the numerical
+     * shard count is passed in, instead of having to first call {@link ActiveShardCount#from(int)}
+     * to get the ActiveShardCount.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the result
+     */
+    public ClusterHealthRequest waitForActiveShards(final int waitForActiveShards) {
+        return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));
+    }
+
+    /**
+     * Waits for N number of nodes. Use "12" for exact mapping, "&gt;12" and "&lt;12" for range.
+     *
+     * @param waitForNodes the wait for nodes
+     * @return the result
+     */
+    public ClusterHealthRequest waitForNodes(String waitForNodes) {
+        this.waitForNodes = waitForNodes;
+        return this;
+    }
+
+    /**
+     * Sets the wait for events.
+     *
+     * @param waitForEvents the wait for events
+     * @return the value
+     */
+    public ClusterHealthRequest waitForEvents(Priority waitForEvents) {
+        this.waitForEvents = waitForEvents;
+        return this;
+    }
+
+    /**
+     * Set the level of detail for the health information to be returned.
+     * Only used by the high-level REST Client.
+     *
+     * @param level the level
+     */
+    public void level(Level level) {
+        this.level = Objects.requireNonNull(level, "level must not be null");
+    }
+
+    /**
+     * Sets the level.
+     *
+     * @param level the level
+     */
+    public void setLevel(String level) {
+        switch (level) {
+            case "indices":
+                level(ClusterHealthRequest.Level.INDICES);
+                break;
+            case "shards":
+                level(ClusterHealthRequest.Level.SHARDS);
+                break;
+            case "awareness_attributes":
+                level(ClusterHealthRequest.Level.AWARENESS_ATTRIBUTES);
+                break;
+            default:
+                level(ClusterHealthRequest.Level.CLUSTER);
+        }
+    }
+
+    /**
+     * Sets the awareness attribute.
+     *
+     * @param awarenessAttribute the awareness attribute
+     * @return the value
+     */
+    public ClusterHealthRequest setAwarenessAttribute(String awarenessAttribute) {
+        this.awarenessAttribute = awarenessAttribute;
+        return this;
+    }
+
+    /**
+     * Returns the awareness attribute.
+     *
+     * @return the awareness attribute
+     */
+    public String getAwarenessAttribute() {
+        return awarenessAttribute;
+    }
+
+    /**
+     * Sets the ensure node weighed in.
+     *
+     * @param ensureNodeWeighedIn the ensure node weighed in
+     * @return the value
+     */
+    public final ClusterHealthRequest ensureNodeWeighedIn(boolean ensureNodeWeighedIn) {
+        this.ensureNodeWeighedIn = ensureNodeWeighedIn;
+        return this;
+    }
+
+    /**
+     * For a given local request, checks if the local node is commissioned or not (default: false).
+     * @return <code>true</code> if local information is to be returned only when local node is also commissioned
+     * <code>false</code> to not check local node if commissioned or not for a local request
+     */
+    public final boolean ensureNodeWeighedIn() {
+        return ensureNodeWeighedIn;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

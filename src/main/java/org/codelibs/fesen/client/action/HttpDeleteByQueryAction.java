@@ -71,6 +71,9 @@ public class HttpDeleteByQueryAction extends HttpBulkByScrollAction {
     protected CurlRequest getCurlRequest(final DeleteByQueryRequest request) {
         // RestDeleteByQueryAction
         final CurlRequest curlRequest = client.getCurlRequest(POST, "/_delete_by_query", request.indices());
+        if (request.getBatchSize() != AbstractBulkByScrollRequest.DEFAULT_SCROLL_SIZE) {
+            curlRequest.param("scroll_size", Integer.toString(request.getBatchSize()));
+        }
         setCommonParams(curlRequest, request);
         if (!request.isAbortOnVersionConflict()) {
             curlRequest.param("conflicts", "proceed");

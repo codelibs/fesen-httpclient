@@ -242,6 +242,64 @@ public class SearchResponse extends ActionResponse implements StatusToXContentOb
             + "]";
     }
 
+    /**
+     * Returns the internal response.
+     *
+     * @return the internal response
+     */
+    public SearchResponseSections getInternalResponse() {
+        return internalResponse;
+    }
+
+    /**
+     * Returns the suggest.
+     *
+     * @return the suggest
+     */
+    public Suggest getSuggest() {
+        return internalResponse.suggest();
+    }
+
+    /**
+     * How long the request took in each search phase.
+     *
+     * @return the result
+     */
+    public PhaseTook getPhaseTook() {
+        return phaseTook;
+    }
+
+    /**
+     * Returns the encoded string of the search context that the search request is used to executed
+     *
+     * @return the result
+     */
+    public String pointInTimeId() {
+        return pointInTimeId;
+    }
+
+    /**
+     * If profiling was enabled, this returns an object containing the profile results from
+     * each shard.  If profiling was not enabled, this will return null
+     *
+     * @return The profile results or an empty map
+     */
+    @Nullable
+    public Map<String, ProfileShardResult> getProfileResults() {
+        return internalResponse.profile();
+    }
+
+    /**
+     * Returns info about what clusters the search was executed against. Available only in responses obtained
+     * from a Cross Cluster Search request, otherwise <code>null</code>
+     * @see Clusters
+     * @return the result
+     */
+    public Clusters getClusters() {
+        return clusters;
+    }
+
+
     @Override
     public RestStatus status() {
         return RestStatus.status(successfulShards, totalShards, shardFailures);
@@ -684,6 +742,34 @@ public class SearchResponse extends ActionResponse implements StatusToXContentOb
             this(in.readVInt(), in.readVInt(), in.readVInt());
         }
 
+        /**
+         * Returns how many total clusters the search was requested to be executed on
+         *
+         * @return the result
+         */
+        public int getTotal() {
+            return total;
+        }
+
+        /**
+         * Returns how many total clusters the search was executed successfully on
+         *
+         * @return the result
+         */
+        public int getSuccessful() {
+            return successful;
+        }
+
+        /**
+         * Returns how many total clusters were during the execution of the search request
+         *
+         * @return the result
+         */
+        public int getSkipped() {
+            return skipped;
+        }
+
+
         @Override
         public void writeTo(StreamOutput out) throws IOException {
             out.writeVInt(total);
@@ -749,6 +835,16 @@ public class SearchResponse extends ActionResponse implements StatusToXContentOb
         private PhaseTook(StreamInput in) throws IOException {
             this(in.readMap(StreamInput::readString, StreamInput::readLong));
         }
+
+        /**
+         * Returns the phase took map.
+         *
+         * @return the phase took map
+         */
+        public Map<String, Long> getPhaseTookMap() {
+            return phaseTookMap;
+        }
+
 
         @Override
         public void writeTo(StreamOutput out) throws IOException {

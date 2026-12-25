@@ -96,6 +96,100 @@ public class ReindexRequest extends AbstractBulkIndexByScrollRequest<ReindexRequ
         this.destination = destination;
     }
 
+    /**
+     * Sets the scroll size for setting how many documents are to be processed in one batch during reindex
+     *
+     * @param size the size
+     * @return the result
+     */
+    public ReindexRequest setSourceBatchSize(int size) {
+        this.getSearchRequest().source().size(size);
+        return this;
+    }
+
+    /**
+     * Set the query for selecting documents from the source indices
+     *
+     * @param queryBuilder the query builder
+     * @return the result
+     */
+    public ReindexRequest setSourceQuery(QueryBuilder queryBuilder) {
+        if (queryBuilder != null) {
+            this.getSearchRequest().source().query(queryBuilder);
+        }
+        return this;
+    }
+
+    /**
+     * Add a sort against the given field name.
+     *
+     * @param name The name of the field to sort by
+     * @param order The order in which to sort
+     * @deprecated Specifying a sort field for reindex is deprecated. If using this in combination with maxDocs, consider using a
+     * query filter instead.
+     *
+     * @return the result
+     */
+    @Deprecated
+    public ReindexRequest addSortField(String name, SortOrder order) {
+        this.getSearchRequest().source().sort(name, order);
+        return this;
+    }
+
+    /**
+     * Set the routing to decide which shard the documents need to be routed to
+     *
+     * @param routing the routing
+     * @return the result
+     */
+    public ReindexRequest setDestRouting(String routing) {
+        this.getDestination().routing(routing);
+        return this;
+    }
+
+    /**
+     * Set the version type for the target index. A {@link VersionType#EXTERNAL} helps preserve the version
+     * if the document already existed in the target index.
+     *
+     * @param versionType the version type
+     * @return the result
+     */
+    public ReindexRequest setDestVersionType(VersionType versionType) {
+        this.getDestination().versionType(versionType);
+        return this;
+    }
+
+    /**
+     * Allows to set the ingest pipeline for the target index.
+     *
+     * @param pipelineName the pipeline name
+     */
+    public void setDestPipeline(String pipelineName) {
+        this.getDestination().setPipeline(pipelineName);
+    }
+
+    /**
+     * Sets the optype on the destination index
+     * @param opType must be one of {create, index}
+     * @return the result
+     */
+    public ReindexRequest setDestOpType(String opType) {
+        this.getDestination().opType(opType);
+        return this;
+    }
+
+    /**
+     * Sets the require_alias request flag on the destination index
+     *
+     * @param requireAlias the require alias
+     * @return the result
+     */
+    public ReindexRequest setRequireAlias(boolean requireAlias) {
+        this.getDestination().setRequireAlias(requireAlias);
+        return this;
+    }
+
+
     @Override
     protected ReindexRequest self() {
         return this;

@@ -83,6 +83,104 @@ public class ClusterUpdateSettingsRequest extends AcknowledgedRequest<ClusterUpd
      */
     public ClusterUpdateSettingsRequest() {}
 
+    /**
+     * Returns the transient settings.
+     *
+     * @return the value
+     */
+    public Settings transientSettings() {
+        return transientSettings;
+    }
+
+    /**
+     * Returns the persistent settings.
+     *
+     * @return the value
+     */
+    public Settings persistentSettings() {
+        return persistentSettings;
+    }
+
+    /**
+     * Sets the transient settings to be updated. They will not survive a full cluster restart
+     *
+     * @param settings the settings
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequest transientSettings(Settings.Builder settings) {
+        this.transientSettings = settings.build();
+        return this;
+    }
+
+    /**
+     * Sets the source containing the transient settings to be updated. They will not survive a full cluster restart
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequest transientSettings(String source, final MediaType mediaType) {
+        this.transientSettings = Settings.builder().loadFromSource(source, mediaType).build();
+        return this;
+    }
+
+    /**
+     * Sets the transient settings to be updated. They will not survive a full cluster restart
+     *
+     * @param source the source
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequest transientSettings(Map<String, ?> source) {
+        this.transientSettings = Settings.builder().loadFromMap(source).build();
+        return this;
+    }
+
+    /**
+     * Sets the persistent settings to be updated. They will get applied cross restarts
+     *
+     * @param settings the settings
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequest persistentSettings(Settings settings) {
+        this.persistentSettings = settings;
+        return this;
+    }
+
+    /**
+     * Sets the persistent settings to be updated. They will get applied cross restarts
+     *
+     * @param settings the settings
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequest persistentSettings(Settings.Builder settings) {
+        this.persistentSettings = settings.build();
+        return this;
+    }
+
+    /**
+     * Sets the source containing the persistent settings to be updated. They will get applied cross restarts
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequest persistentSettings(String source, final MediaType mediaType) {
+        this.persistentSettings = Settings.builder().loadFromSource(source, mediaType).build();
+        return this;
+    }
+
+    /**
+     * Sets the persistent settings to be updated. They will get applied cross restarts
+     *
+     * @param source the source
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequest persistentSettings(Map<String, ?> source) {
+        this.persistentSettings = Settings.builder().loadFromMap(source).build();
+        return this;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;

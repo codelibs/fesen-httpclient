@@ -137,6 +137,22 @@ public class GetFieldMappingsResponse extends ActionResponse implements ToXConte
     }
 
     /**
+     * Returns the mappings of a specific field.
+     *
+     * @param field field name as specified in the {@link GetFieldMappingsRequest}
+     * @return FieldMappingMetadata for the requested field or null if not found.
+     * @param index the index
+     */
+    public FieldMappingMetadata fieldMappings(String index, String field) {
+        Map<String, FieldMappingMetadata> indexMapping = mappings.get(index);
+        if (indexMapping == null) {
+            return null;
+        }
+        return indexMapping.get(field);
+    }
+
+
+    /**
      * returns the retrieved field mapping. The return map keys are index, type, field (as specified in the request).
      *
      * @return the mappings

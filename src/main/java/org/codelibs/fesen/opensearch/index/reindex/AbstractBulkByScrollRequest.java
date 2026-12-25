@@ -162,6 +162,80 @@ public abstract class AbstractBulkByScrollRequest<Self extends AbstractBulkByScr
     }
 
     /**
+     * Maximum number of processed documents. Defaults to -1 meaning process all
+     * documents.
+     * @deprecated please use getMaxDocs() instead.
+     * @return the result
+     */
+    @Deprecated
+    public int getSize() {
+        return getMaxDocs();
+    }
+
+    /**
+     * Maximum number of processed documents. Defaults to -1 meaning process all
+     * documents.
+     *
+     * @deprecated please use setMaxDocs(int) instead.
+     * @param size the size
+     * @return the result
+     */
+    @Deprecated
+    public Self setSize(int size) {
+        return setMaxDocs(size);
+    }
+
+    /**
+     * Timeout to wait for the shards on to be available for each bulk request?
+     *
+     * @param timeout the timeout
+     * @return the result
+     */
+    public Self setTimeout(String timeout) {
+        this.timeout = TimeValue.parseTimeValue(timeout, this.timeout, getClass().getSimpleName() + ".timeout");
+        return self();
+    }
+
+    /**
+     * Initial delay after a rejection before retrying request.
+     *
+     * @return the result
+     */
+    public TimeValue getRetryBackoffInitialTime() {
+        return retryBackoffInitialTime;
+    }
+
+    /**
+     * Total number of retries attempted for rejections.
+     *
+     * @return the result
+     */
+    public int getMaxRetries() {
+        return maxRetries;
+    }
+
+    /**
+     * Set scroll timeout for {@link SearchRequest}
+     *
+     * @param keepAlive the keep alive
+     * @return the result
+     */
+    public Self setScroll(TimeValue keepAlive) {
+        searchRequest.scroll(new Scroll(keepAlive));
+        return self();
+    }
+
+    /**
+     * Get scroll timeout
+     *
+     * @return the result
+     */
+    public TimeValue getScrollTime() {
+        return searchRequest.scroll().keepAlive();
+    }
+
+
+    /**
      * `this` cast to Self. Used for building fluent methods without cast
      * warnings.
      *

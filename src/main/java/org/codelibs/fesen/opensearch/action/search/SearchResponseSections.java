@@ -146,6 +146,47 @@ public class SearchResponseSections implements ToXContentFragment {
     }
 
     /**
+     * Returns the suggest.
+     *
+     * @return the value
+     */
+    public final Suggest suggest() {
+        return suggest;
+    }
+
+    /**
+     * Returns the profile results for this search response (including all shards).
+     * An empty map is returned if profiling was not enabled
+     *
+     * @return Profile results
+     */
+    public final Map<String, ProfileShardResult> profile() {
+        if (profileResults == null) {
+            return Collections.emptyMap();
+        }
+        return profileResults.getShardResults();
+    }
+
+    /**
+     * Returns the search ext builders.
+     *
+     * @return the search ext builders
+     */
+    public List<SearchExtBuilder> getSearchExtBuilders() {
+        return Collections.unmodifiableList(this.searchExtBuilders);
+    }
+
+    /**
+     * Returns the processor result.
+     *
+     * @return the processor result
+     */
+    public List<ProcessorExecutionDetail> getProcessorResult() {
+        return processorResult;
+    }
+
+
+    /**
      * Returns the timed out.
      *
      * @return the timed out

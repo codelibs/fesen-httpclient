@@ -55,6 +55,84 @@ public class MultiGetRequestBuilder extends ActionRequestBuilder<MultiGetRequest
     }
 
     /**
+     * Runs add.
+     *
+     * @param index the index
+     * @param id the id
+     * @return the value
+     */
+    public MultiGetRequestBuilder add(String index, String id) {
+        request.add(index, id);
+        return this;
+    }
+
+    /**
+     * Runs add.
+     *
+     * @param index the index
+     * @param ids the ids
+     * @return the value
+     */
+    public MultiGetRequestBuilder add(String index, Iterable<String> ids) {
+        for (String id : ids) {
+            request.add(index, id);
+        }
+        return this;
+    }
+
+    /**
+     * Runs add.
+     *
+     * @param index the index
+     * @param ids the ids
+     * @return the value
+     */
+    public MultiGetRequestBuilder add(String index, String... ids) {
+        for (String id : ids) {
+            request.add(index, id);
+        }
+        return this;
+    }
+
+    /**
+     * Sets the preference to execute the search. Defaults to randomize across shards. Can be set to
+     * {@code _local} to prefer local shards or a custom value, which guarantees that the same order
+     * will be used across different requests.
+     *
+     * @param preference the preference
+     * @return the result
+     */
+    public MultiGetRequestBuilder setPreference(String preference) {
+        request.preference(preference);
+        return this;
+    }
+
+    /**
+     * Should a refresh be executed before this get operation causing the operation to
+     * return the latest value. Note, heavy get should not set this to {@code true}. Defaults
+     * to {@code false}.
+     *
+     * @param refresh the refresh
+     * @return the result
+     */
+    public MultiGetRequestBuilder setRefresh(boolean refresh) {
+        request.refresh(refresh);
+        return this;
+    }
+
+    /**
+     * Sets the realtime.
+     *
+     * @param realtime the realtime
+     * @return the value
+     */
+    public MultiGetRequestBuilder setRealtime(boolean realtime) {
+        request.realtime(realtime);
+        return this;
+    }
+
+
+    /**
      * Adds this instance.
      *
      * @param item the item

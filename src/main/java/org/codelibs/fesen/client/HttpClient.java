@@ -510,6 +510,13 @@ import org.codelibs.fesen.opensearch.search.aggregations.pipeline.ParsedSimpleVa
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.ParsedStatsBucket;
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.PercentilesBucketPipelineAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.StatsBucketPipelineAggregationBuilder;
+import org.codelibs.fesen.opensearch.search.suggest.Suggest;
+import org.codelibs.fesen.opensearch.search.suggest.completion.CompletionSuggestion;
+import org.codelibs.fesen.opensearch.search.suggest.completion.CompletionSuggestionBuilder;
+import org.codelibs.fesen.opensearch.search.suggest.phrase.PhraseSuggestion;
+import org.codelibs.fesen.opensearch.search.suggest.phrase.PhraseSuggestionBuilder;
+import org.codelibs.fesen.opensearch.search.suggest.term.TermSuggestion;
+import org.codelibs.fesen.opensearch.search.suggest.term.TermSuggestionBuilder;
 import org.codelibs.fesen.opensearch.threadpool.ThreadPool;
 import org.codelibs.fesen.opensearch.transport.client.AdminClient;
 
@@ -1576,14 +1583,17 @@ public class HttpClient extends HttpAbstractClient {
         map.put(TopHitsAggregationBuilder.NAME, (p, c) -> ParsedTopHits.fromXContent(p, (String) c));
         map.put(CompositeAggregationBuilder.NAME, (p, c) -> ParsedComposite.fromXContent(p, (String) c));
 
-        //        entries.add(new NamedXContentRegistry.Entry(Suggest.Suggestion.class, new ParseField(TermSuggestion.NAME),
-        //                (parser, context) -> TermSuggestion.fromXContent(parser, (String) context)));
-        //        entries.add(new NamedXContentRegistry.Entry(Suggest.Suggestion.class, new ParseField(PhraseSuggestion.NAME),
-        //                (parser, context) -> PhraseSuggestion.fromXContent(parser, (String) context)));
-        //        entries.add(new NamedXContentRegistry.Entry(Suggest.Suggestion.class, new ParseField(CompletionSuggestion.NAME),
-        //                (parser, context) -> CompletionSuggestion.fromXContent(parser, (String) context)));
-        return map.entrySet().stream()
-                .map(entry -> new NamedXContentRegistry.Entry(Aggregation.class, new ParseField(entry.getKey()), entry.getValue()))
+        return Stream.concat(
+                map.entrySet().stream()
+                        .map(entry -> new NamedXContentRegistry.Entry(Aggregation.class, new ParseField(entry.getKey()), entry.getValue())),
+                Stream.of(
+                        new NamedXContentRegistry.Entry(Suggest.Suggestion.class, new ParseField(TermSuggestionBuilder.SUGGESTION_NAME),
+                                (p, c) -> TermSuggestion.fromXContent(p, (String) c)),
+                        new NamedXContentRegistry.Entry(Suggest.Suggestion.class, new ParseField(PhraseSuggestionBuilder.SUGGESTION_NAME),
+                                (p, c) -> PhraseSuggestion.fromXContent(p, (String) c)),
+                        new NamedXContentRegistry.Entry(Suggest.Suggestion.class,
+                                new ParseField(CompletionSuggestionBuilder.SUGGESTION_NAME),
+                                (p, c) -> CompletionSuggestion.fromXContent(p, (String) c))))
                 .toList();
     }
 

@@ -77,6 +77,109 @@ public class IndexRequestBuilder extends ReplicationRequestBuilder<IndexRequest,
     }
 
     /**
+     * Controls the shard routing of the request. Using this value to hash the shard
+     * and not the id.
+     *
+     * @param routing the routing
+     * @return the result
+     */
+    public IndexRequestBuilder setRouting(String routing) {
+        request.routing(routing);
+        return this;
+    }
+
+    /**
+     * Sets the source.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public IndexRequestBuilder setSource(BytesReference source, MediaType mediaType) {
+        request.source(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the document to index in bytes form.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public IndexRequestBuilder setSource(byte[] source, MediaType mediaType) {
+        request.source(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the document to index in bytes form (assumed to be safe to be used from different
+     * threads).
+     *
+     * @param source The source to index
+     * @param offset The offset in the byte array
+     * @param length The length of the data
+     * @param mediaType The type/format of the source
+     * @return the result
+     */
+    public IndexRequestBuilder setSource(byte[] source, int offset, int length, MediaType mediaType) {
+        request.source(source, offset, length, mediaType);
+        return this;
+    }
+
+    /**
+     * Constructs a simple document with a field name and value pairs.
+     * <p>
+     * <b>Note: the number of objects passed as varargs to this method must be an even
+     * number. Also the first argument in each pair (the field name) must have a
+     * valid String representation.</b>
+     * </p>
+     *
+     * @param mediaType the media type
+     * @param source the source
+     * @return the result
+     */
+    public IndexRequestBuilder setSource(MediaType mediaType, Object... source) {
+        request.source(mediaType, source);
+        return this;
+    }
+
+    /**
+     * Sets the version, which will cause the index operation to only be performed if a matching
+     * version exists and no changes happened on the doc since then.
+     *
+     * @param version the version
+     * @return the result
+     */
+    public IndexRequestBuilder setVersion(long version) {
+        request.version(version);
+        return this;
+    }
+
+    /**
+     * Sets the versioning type. Defaults to {@link VersionType#INTERNAL}.
+     *
+     * @param versionType the version type
+     * @return the result
+     */
+    public IndexRequestBuilder setVersionType(VersionType versionType) {
+        request.versionType(versionType);
+        return this;
+    }
+
+    /**
+     * Sets the require_alias flag
+     *
+     * @param requireAlias the require alias
+     * @return the result
+     */
+    public IndexRequestBuilder setRequireAlias(boolean requireAlias) {
+        request.setRequireAlias(requireAlias);
+        return this;
+    }
+
+
+    /**
      * Sets the id to index the document under. Optional, and if not set, one will be automatically
      * generated.
      *

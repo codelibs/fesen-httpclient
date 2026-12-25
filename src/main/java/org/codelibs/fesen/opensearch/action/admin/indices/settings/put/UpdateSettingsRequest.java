@@ -88,6 +88,73 @@ public class UpdateSettingsRequest extends AcknowledgedRequest<UpdateSettingsReq
         this.indices = indices;
     }
 
+    /**
+     * Constructs a new request to update settings for one or more indices
+     *
+     * @param settings the settings
+     * @param indices the indices
+     */
+    public UpdateSettingsRequest(Settings settings, String... indices) {
+        this.indices = indices;
+        this.settings = settings;
+    }
+
+    /**
+     * Returns the settings.
+     *
+     * @return the value
+     */
+    public Settings settings() {
+        return settings;
+    }
+
+    /**
+     * Sets the settings to be updated
+     *
+     * @param settings the settings
+     * @return the result
+     */
+    public UpdateSettingsRequest settings(Settings settings) {
+        this.settings = settings;
+        return this;
+    }
+
+    /**
+     * Sets the settings to be updated (either json or yaml format)
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateSettingsRequest settings(String source, MediaType mediaType) {
+        this.settings = Settings.builder().loadFromSource(source, mediaType).build();
+        return this;
+    }
+
+    /**
+     * Iff set to <code>true</code> this settings update will only add settings not already set on an index. Existing settings remain
+     * unchanged.
+     *
+     * @param preserveExisting the preserve existing
+     * @return the result
+     */
+    public UpdateSettingsRequest setPreserveExisting(boolean preserveExisting) {
+        this.preserveExisting = preserveExisting;
+        return this;
+    }
+
+    /**
+     * Sets the settings to be updated (either json or yaml format)
+     *
+     * @param source the source
+     * @return the result
+     */
+    public UpdateSettingsRequest settings(Map<String, ?> source) {
+        this.settings = Settings.builder().loadFromMap(source).build();
+        return this;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;

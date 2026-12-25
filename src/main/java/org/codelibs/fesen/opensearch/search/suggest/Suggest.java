@@ -52,6 +52,7 @@ import org.codelibs.fesen.opensearch.core.xcontent.XContentParserUtils;
 import org.codelibs.fesen.opensearch.search.aggregations.Aggregation;
 import org.codelibs.fesen.opensearch.search.suggest.Suggest.Suggestion.Entry;
 import org.codelibs.fesen.opensearch.search.suggest.Suggest.Suggestion.Entry.Option;
+import org.codelibs.fesen.opensearch.search.suggest.completion.CompletionSuggestion;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -91,6 +92,9 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
     };
 
     private final List<Suggestion<? extends Entry<? extends Option>>> suggestions;
+    private final boolean hasScoreDocs;
+
+    private Map<String, Suggestion<? extends Entry<? extends Option>>> suggestMap;
 
     /**
      * Creates a new Suggest.
@@ -103,12 +107,13 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
         // in the same order as we enrich the suggestions with fetch results in SearchPhaseController#merge
         suggestions.sort((o1, o2) -> o1.getName().compareTo(o2.getName()));
         this.suggestions = suggestions;
+        this.hasScoreDocs = filter(CompletionSuggestion.class).stream().anyMatch(CompletionSuggestion::hasScoreDocs);
     }
 
     /**
-     * Creates a new Suggest by reading it from the given input.
+     * Creates a new Suggest.
      *
-     * @param in the input to read from
+     * @param in the in
      * @throws IOException if an I/O error occurs
      */
     public Suggest(StreamInput in) throws IOException {
@@ -117,6 +122,7 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
         for (int i = 0; i < suggestionCount; i++) {
             suggestions.add(in.readNamedWriteable(Suggestion.class));
         }
+        hasScoreDocs = filter(CompletionSuggestion.class).stream().anyMatch(CompletionSuggestion::hasScoreDocs);
     }
 
     @Override
@@ -124,6 +130,44 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
         return suggestions.iterator();
     }
 
+    /**
+     * The number of suggestions in this {@link Suggest} result
+     *
+     * @return the result
+     */
+    public int size() {
+        return suggestions.size();
+    }
+
+    /**
+     * Returns the suggestion.
+     *
+     * @param name the name
+     * @return the suggestion
+     * @param <T> the t
+     */
+    public <T extends Suggestion<? extends Entry<? extends Option>>> T getSuggestion(String name) {
+        if (suggestions.isEmpty() || name == null) {
+            return null;
+        } else if (suggestions.size() == 1) {
+            return (T) (name.equals(suggestions.get(0).name) ? suggestions.get(0) : null);
+        } else if (this.suggestMap == null) {
+            suggestMap = new HashMap<>();
+            for (Suggest.Suggestion<? extends Entry<? extends Option>> item : suggestions) {
+                suggestMap.put(item.getName(), item);
+            }
+        }
+        return (T) suggestMap.get(name);
+    }
+
+    /**
+     * Whether any suggestions had query hits
+     *
+     * @return the result
+     */
+    public boolean hasScoreDocs() {
+        return hasScoreDocs;
+    }
 
     @Override
     public void writeTo(StreamOutput out) throws IOException {
@@ -147,7 +191,7 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
      * this parsing method assumes that the leading "suggest" field name has already been parsed by the caller
      *
      * @param parser the parser
-     * @return the new XContent
+     * @return the result
      * @throws IOException if an I/O error occurs
      */
     public static Suggest fromXContent(XContentParser parser) throws IOException {
@@ -170,6 +214,48 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
         return new Suggest(suggestions);
     }
 
+    /**
+     * Sets the reduce.
+     *
+     * @param groupedSuggestions the grouped suggestions
+     * @return the value
+     */
+    public static List<Suggestion<? extends Entry<? extends Option>>> reduce(Map<String, List<Suggest.Suggestion>> groupedSuggestions) {
+        List<Suggestion<? extends Entry<? extends Option>>> reduced = new ArrayList<>(groupedSuggestions.size());
+        for (Map.Entry<String, List<Suggestion>> unmergedResults : groupedSuggestions.entrySet()) {
+            List<Suggestion> value = unmergedResults.getValue();
+            Class<? extends Suggestion> suggestionClass = null;
+            for (Suggestion suggestion : value) {
+                if (suggestionClass == null) {
+                    suggestionClass = suggestion.getClass();
+                } else if (suggestionClass != suggestion.getClass()) {
+                    throw new IllegalArgumentException(
+                        "detected mixed suggestion results, due to querying on old and new completion suggester,"
+                            + " query on a single completion suggester version"
+                    );
+                }
+            }
+            Suggestion reduce = value.get(0).reduce(value);
+            reduce.trim();
+            reduced.add(reduce);
+        }
+        return reduced;
+    }
+
+    /**
+     * Returns only suggestions of type <code>suggestionType</code> contained in this {@link Suggest} instance.
+     *
+     * @return only suggestions of type <code>suggestionType</code> contained in this {@link Suggest} instance
+     * @param <T> the t
+     * @param suggestionType the suggestion type
+     */
+    public <T extends Suggestion> List<T> filter(Class<T> suggestionType) {
+        return suggestions.stream()
+            .filter(suggestion -> suggestion.getClass() == suggestionType)
+            .map(suggestion -> (T) suggestion)
+            .collect(Collectors.toList());
+    }
+
     @Override
     public boolean equals(Object other) {
         if (this == other) {
@@ -189,8 +275,8 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
 
     /**
      * The suggestion responses corresponding with the suggestions in the request.
-     * @param <T> the element type
      * @opensearch.api
+     * @param <T> the t
      */
     @PublicApi(since = "1.0.0")
     public abstract static class Suggestion<T extends Suggestion.Entry> implements Iterable<T>, NamedWriteable, ToXContentFragment {
@@ -200,15 +286,15 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
          */
         public static final int TYPE = 0;
         /**
-         * The name.
+         * The name constant.
          */
         protected final String name;
         /**
-         * The size.
+         * The size constant.
          */
         protected final int size;
         /**
-         * The entries.
+         * The entries constant.
          */
         protected final List<T> entries = new ArrayList<>(5);
 
@@ -223,13 +309,61 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
             this.size = size; // The suggested term size specified in request, only used for merging shard responses
         }
 
+        /**
+         * Creates a new Suggestion.
+         *
+         * @param in the in
+         * @throws IOException if an I/O error occurs
+         */
+        public Suggestion(StreamInput in) throws IOException {
+            name = in.readString();
+            size = in.readVInt();
+            int entriesCount = in.readVInt();
+            entries.clear();
+            for (int i = 0; i < entriesCount; i++) {
+                T newEntry = newEntry(in);
+                entries.add(newEntry);
+            }
+        }
+
+        /**
+         * Adds the term.
+         *
+         * @param entry the entry
+         */
+        public void addTerm(T entry) {
+            entries.add(entry);
+        }
+
+        /**
+         * Returns a integer representing the type of the suggestion. This is used for
+         * internal serialization over the network.
+         * <p>
+         * This class is now serialized as a NamedWriteable and this method only remains for backwards compatibility
+         *
+         * @return the result
+         */
+        @Deprecated
+        public int getWriteableType() {
+            return TYPE;
+        }
+
         @Override
         public Iterator<T> iterator() {
             return entries.iterator();
         }
 
         /**
-         * Returns the name.
+         * Returns The entries for this suggestion.
+         *
+         * @return The entries for this suggestion.
+         */
+        public List<T> getEntries() {
+            return entries;
+        }
+
+        /**
+         * Returns The name of the suggestion as is defined in the request.
          *
          * @return The name of the suggestion as is defined in the request.
          */
@@ -238,10 +372,79 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
         }
 
         /**
-         * Creates a new entry.
+         * Returns The number of requested suggestion option size.
          *
-         * @param in the input to read from
-         * @return the new entry
+         * @return The number of requested suggestion option size
+         */
+        public int getSize() {
+            return size;
+        }
+
+        /**
+         * Merges the result of another suggestion into this suggestion.
+         * For internal usage.
+         *
+         * @param toReduce the to reduce
+         * @return the result
+         */
+        public Suggestion<T> reduce(List<Suggestion<T>> toReduce) {
+            if (toReduce.size() == 1) {
+                return toReduce.get(0);
+            } else if (toReduce.isEmpty()) {
+                return null;
+            }
+            Suggestion<T> leader = toReduce.get(0);
+            List<T> entries = leader.entries;
+            final int size = entries.size();
+            Comparator<Option> sortComparator = sortComparator();
+            List<T> currentEntries = new ArrayList<>();
+            for (int i = 0; i < size; i++) {
+                for (Suggestion<T> suggestion : toReduce) {
+                    if (suggestion.entries.size() != size) {
+                        throw new IllegalStateException(
+                            "Can't merge suggest result, this might be caused by suggest calls "
+                                + "across multiple indices with different analysis chains. Suggest entries have different sizes actual ["
+                                + suggestion.entries.size()
+                                + "] expected ["
+                                + size
+                                + "]"
+                        );
+                    }
+                    assert suggestion.name.equals(leader.name);
+                    currentEntries.add(suggestion.entries.get(i));
+                }
+                T entry = (T) entries.get(i).reduce(currentEntries);
+                entry.sort(sortComparator);
+                entries.set(i, entry);
+                currentEntries.clear();
+            }
+            return leader;
+        }
+
+        /**
+         * Returns the sort comparator.
+         *
+         * @return the value
+         */
+        protected Comparator<Option> sortComparator() {
+            return COMPARATOR;
+        }
+
+        /**
+         * Trims the number of options per suggest text term to the requested size.
+         * For internal usage.
+         */
+        public void trim() {
+            for (Entry<?> entry : entries) {
+                entry.trim(size);
+            }
+        }
+
+        /**
+         * Sets the new entry.
+         *
+         * @param in the in
+         * @return the value
          * @throws IOException if an I/O error occurs
          */
         protected abstract T newEntry(StreamInput in) throws IOException;
@@ -301,7 +504,7 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
          * Parses an instance from the given parser.
          *
          * @param parser the parser
-         * @return the new XContent
+         * @return the parsed instance
          * @throws IOException if an I/O error occurs
          */
         @SuppressWarnings("unchecked")
@@ -313,10 +516,30 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
         }
 
         /**
+         * Runs parse entries.
+         *
+         * @param parser the parser
+         * @param suggestion the suggestion
+         * @param entryParser the entry parser
+         * @throws IOException if an I/O error occurs
+         * @param <E> the e
+         */
+        protected static <E extends Suggestion.Entry<?>> void parseEntries(
+            XContentParser parser,
+            Suggestion<E> suggestion,
+            CheckedFunction<XContentParser, E, IOException> entryParser
+        ) throws IOException {
+            ensureExpectedToken(XContentParser.Token.START_ARRAY, parser.currentToken(), parser);
+            while ((parser.nextToken()) != XContentParser.Token.END_ARRAY) {
+                suggestion.addTerm(entryParser.apply(parser));
+            }
+        }
+
+        /**
          * Represents a part from the suggest text with suggested options.
          *
-         * @param <O> the o type
          * @opensearch.api
+         * @param <O> the o
          */
         @PublicApi(since = "1.0.0")
         public abstract static class Entry<O extends Option> implements Iterable<O>, Writeable, ToXContentFragment {
@@ -330,31 +553,186 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
             protected static final String OPTIONS = "options";
 
             /**
-             * The text.
+             * The text constant.
              */
             protected Text text;
             /**
-             * The offset.
+             * The offset constant.
              */
             protected int offset;
             /**
-             * The length.
+             * The length constant.
              */
             protected int length;
 
             /**
-             * The options.
+             * The options constant.
              */
             protected List<O> options = new ArrayList<>(5);
+
+            /**
+             * Creates a new Entry.
+             *
+             * @param text the text
+             * @param offset the offset
+             * @param length the length
+             */
+            public Entry(Text text, int offset, int length) {
+                this.text = text;
+                this.offset = offset;
+                this.length = length;
+            }
 
             /**
              * Creates a new Entry.
              */
             protected Entry() {}
 
+            /**
+             * Creates a new Entry.
+             *
+             * @param in the in
+             * @throws IOException if an I/O error occurs
+             */
+            public Entry(StreamInput in) throws IOException {
+                text = in.readText();
+                offset = in.readVInt();
+                length = in.readVInt();
+                int suggestedWords = in.readVInt();
+                options = new ArrayList<>(suggestedWords);
+                for (int j = 0; j < suggestedWords; j++) {
+                    O newOption = newOption(in);
+                    options.add(newOption);
+                }
+            }
+
+            /**
+             * Adds the option.
+             *
+             * @param option the option
+             */
+            public void addOption(O option) {
+                options.add(option);
+            }
+
+            /**
+             * Adds the options.
+             *
+             * @param options the options
+             */
+            protected void addOptions(List<O> options) {
+                for (O option : options) {
+                    addOption(option);
+                }
+            }
+
+            /**
+             * Sets the sort.
+             *
+             * @param comparator the comparator
+             */
+            protected void sort(Comparator<O> comparator) {
+                CollectionUtil.timSort(options, comparator);
+            }
+
+            /**
+             * Sets the reduce.
+             *
+             * @param toReduce the to reduce
+             * @return the value
+             * @param <T> the t
+             */
+            protected <T extends Entry<O>> Entry<O> reduce(List<T> toReduce) {
+                if (toReduce.size() == 1) {
+                    return toReduce.get(0);
+                }
+                final Map<O, O> entries = new HashMap<>();
+                Entry<O> leader = toReduce.get(0);
+                for (Entry<O> entry : toReduce) {
+                    if (!leader.text.equals(entry.text)) {
+                        throw new IllegalStateException(
+                            "Can't merge suggest entries, this might be caused by suggest calls "
+                                + "across multiple indices with different analysis chains. Suggest entries have different text actual ["
+                                + entry.text
+                                + "] expected ["
+                                + leader.text
+                                + "]"
+                        );
+                    }
+                    assert leader.offset == entry.offset;
+                    assert leader.length == entry.length;
+                    leader.merge(entry);
+                    for (O option : entry) {
+                        O merger = entries.get(option);
+                        if (merger == null) {
+                            entries.put(option, option);
+                        } else {
+                            merger.mergeInto(option);
+                        }
+                    }
+                }
+                leader.options.clear();
+                for (O option : entries.keySet()) {
+                    leader.addOption(option);
+                }
+                return leader;
+            }
+
+            /**
+             * Merge any extra fields for this subtype.
+             *
+             * @param other the other
+             */
+            protected void merge(Entry<O> other) {}
+
+            /**
+             * Returns the text (analyzed by suggest analyzer) originating from the suggest text. Usually this is a.
+             *
+             * @return the text (analyzed by suggest analyzer) originating from the suggest text. Usually this is a
+             *         single term.
+             */
+            public Text getText() {
+                return text;
+            }
+
+            /**
+             * Returns the start offset (not analyzed) for this entry in the suggest text.
+             *
+             * @return the start offset (not analyzed) for this entry in the suggest text.
+             */
+            public int getOffset() {
+                return offset;
+            }
+
+            /**
+             * Returns the length (not analyzed) for this entry in the suggest text.
+             *
+             * @return the length (not analyzed) for this entry in the suggest text.
+             */
+            public int getLength() {
+                return length;
+            }
+
             @Override
             public Iterator<O> iterator() {
                 return options.iterator();
+            }
+
+            /**
+             * Returns The suggested options for this particular suggest entry. If there are no suggested terms then.
+             *
+             * @return The suggested options for this particular suggest entry. If there are no suggested terms then
+             *         an empty list is returned.
+             */
+            public List<O> getOptions() {
+                return options;
+            }
+
+            void trim(int size) {
+                int optionsToRemove = Math.max(0, options.size() - size);
+                for (int i = 0; i < optionsToRemove; i++) {
+                    options.remove(options.size() - 1);
+                }
             }
 
             @Override
@@ -379,10 +757,10 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
             }
 
             /**
-             * Creates a new option.
+             * Sets the new option.
              *
-             * @param in the input to read from
-             * @return the new option
+             * @param in the in
+             * @return the value
              * @throws IOException if an I/O error occurs
              */
             protected abstract O newOption(StreamInput in) throws IOException;
@@ -414,6 +792,17 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
             }
 
             /**
+             * Sets the declare common fields.
+             *
+             * @param parser the parser
+             */
+            protected static void declareCommonFields(ObjectParser<? extends Entry<? extends Option>, Void> parser) {
+                parser.declareString((entry, text) -> entry.text = new Text(text), new ParseField(TEXT));
+                parser.declareInt((entry, offset) -> entry.offset = offset, new ParseField(OFFSET));
+                parser.declareInt((entry, length) -> entry.length = length, new ParseField(LENGTH));
+            }
+
+            /**
              * Contains the suggested text with its document frequency and score.
              *
              * @opensearch.api
@@ -422,19 +811,19 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
             public abstract static class Option implements Writeable, ToXContentFragment {
 
                 /**
-                 * The TEXT constant.
+                 * The field name of the text.
                  */
                 public static final ParseField TEXT = new ParseField("text");
                 /**
-                 * The HIGHLIGHTED constant.
+                 * The field name of the highlighted.
                  */
                 public static final ParseField HIGHLIGHTED = new ParseField("highlighted");
                 /**
-                 * The SCORE constant.
+                 * The field name of the score.
                  */
                 public static final ParseField SCORE = new ParseField("score");
                 /**
-                 * The COLLATE_MATCH constant.
+                 * The field name of the collate match.
                  */
                 public static final ParseField COLLATE_MATCH = new ParseField("collate_match");
 
@@ -480,7 +869,20 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
                 }
 
                 /**
-                 * Returns the text.
+                 * Creates a new Option.
+                 *
+                 * @param in the in
+                 * @throws IOException if an I/O error occurs
+                 */
+                public Option(StreamInput in) throws IOException {
+                    text = in.readText();
+                    score = in.readFloat();
+                    highlighted = in.readOptionalText();
+                    collateMatch = in.readOptionalBoolean();
+                }
+
+                /**
+                 * Returns The actual suggested text.
                  *
                  * @return The actual suggested text.
                  */
@@ -489,13 +891,41 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
                 }
 
                 /**
-                 * Returns the score.
+                 * Returns Copy of suggested text with changes from user supplied text highlighted.
+                 *
+                 * @return Copy of suggested text with changes from user supplied text highlighted.
+                 */
+                public Text getHighlighted() {
+                    return highlighted;
+                }
+
+                /**
+                 * Returns The score based on the edit distance difference between the suggested term and the.
                  *
                  * @return The score based on the edit distance difference between the suggested term and the
                  *         term in the suggest text.
                  */
                 public float getScore() {
                     return score;
+                }
+
+                /**
+                 * Returns true if collation has found a match for the entry.
+                 *
+                 * @return true if collation has found a match for the entry.
+                 * if collate was not set, the value defaults to <code>true</code>
+                 */
+                public boolean collateMatch() {
+                    return (collateMatch != null) ? collateMatch : true;
+                }
+
+                /**
+                 * Sets the score.
+                 *
+                 * @param score the score
+                 */
+                protected void setScore(float score) {
+                    this.score = score;
                 }
 
                 @Override
@@ -519,6 +949,22 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
                     }
 
                     return builder;
+                }
+
+                /**
+                 * Sets the merge into.
+                 *
+                 * @param otherOption the other option
+                 */
+                protected void mergeInto(Option otherOption) {
+                    score = Math.max(score, otherOption.score);
+                    if (otherOption.collateMatch != null) {
+                        if (collateMatch == null) {
+                            collateMatch = otherOption.collateMatch;
+                        } else {
+                            collateMatch |= otherOption.collateMatch;
+                        }
+                    }
                 }
 
                 /*

@@ -60,6 +60,133 @@ public class GetRequestBuilder extends SingleShardOperationRequestBuilder<GetReq
     }
 
     /**
+     * Controls the shard routing of the request. Using this value to hash the shard
+     * and not the id.
+     *
+     * @param routing the routing
+     * @return the result
+     */
+    public GetRequestBuilder setRouting(String routing) {
+        request.routing(routing);
+        return this;
+    }
+
+    /**
+     * Sets the preference to execute the search. Defaults to randomize across shards. Can be set to
+     * {@code _local} to prefer local shards, {@code _primary} to execute only on primary shards,
+     * or a custom value, which guarantees that the same order
+     * will be used across different requests.
+     *
+     * @param preference the preference
+     * @return the result
+     */
+    public GetRequestBuilder setPreference(String preference) {
+        request.preference(preference);
+        return this;
+    }
+
+    /**
+     * Explicitly specify the fields that will be returned. By default, the {@code _source}
+     * field will be returned.
+     *
+     * @param fields the fields
+     * @return the result
+     */
+    public GetRequestBuilder setStoredFields(String... fields) {
+        request.storedFields(fields);
+        return this;
+    }
+
+    /**
+     * Indicates whether the response should contain the stored _source.
+     *
+     * @return this for chaining
+     * @param fetch the fetch
+     */
+    public GetRequestBuilder setFetchSource(boolean fetch) {
+        FetchSourceContext context = request.fetchSourceContext() == null ? FetchSourceContext.FETCH_SOURCE : request.fetchSourceContext();
+        request.fetchSourceContext(new FetchSourceContext(fetch, context.includes(), context.excludes()));
+        return this;
+    }
+
+    /**
+     * Indicate that _source should be returned, with an "include" and/or "exclude" set which can include simple wildcard
+     * elements.
+     *
+     * @param include An optional include (optionally wildcarded) pattern to filter the returned _source
+     * @param exclude An optional exclude (optionally wildcarded) pattern to filter the returned _source
+     * @return the result
+     */
+    public GetRequestBuilder setFetchSource(@Nullable String include, @Nullable String exclude) {
+        return setFetchSource(
+            include == null ? Strings.EMPTY_ARRAY : new String[] { include },
+            exclude == null ? Strings.EMPTY_ARRAY : new String[] { exclude }
+        );
+    }
+
+    /**
+     * Indicate that _source should be returned, with an "include" and/or "exclude" set which can include simple wildcard
+     * elements.
+     *
+     * @param includes An optional list of include (optionally wildcarded) pattern to filter the returned _source
+     * @param excludes An optional list of exclude (optionally wildcarded) pattern to filter the returned _source
+     * @return the result
+     */
+    public GetRequestBuilder setFetchSource(@Nullable String[] includes, @Nullable String[] excludes) {
+        FetchSourceContext context = request.fetchSourceContext() == null ? FetchSourceContext.FETCH_SOURCE : request.fetchSourceContext();
+        request.fetchSourceContext(new FetchSourceContext(context.fetchSource(), includes, excludes));
+        return this;
+    }
+
+    /**
+     * Should a refresh be executed before this get operation causing the operation to
+     * return the latest value. Note, heavy get should not set this to {@code true}. Defaults
+     * to {@code false}.
+     *
+     * @param refresh the refresh
+     * @return the result
+     */
+    public GetRequestBuilder setRefresh(boolean refresh) {
+        request.refresh(refresh);
+        return this;
+    }
+
+    /**
+     * Sets the realtime.
+     *
+     * @param realtime the realtime
+     * @return the value
+     */
+    public GetRequestBuilder setRealtime(boolean realtime) {
+        request.realtime(realtime);
+        return this;
+    }
+
+    /**
+     * Sets the version, which will cause the get operation to only be performed if a matching
+     * version exists and no changes happened on the doc since then.
+     *
+     * @param version the version
+     * @return the result
+     */
+    public GetRequestBuilder setVersion(long version) {
+        request.version(version);
+        return this;
+    }
+
+    /**
+     * Sets the versioning type. Defaults to {@link org.codelibs.fesen.opensearch.index.VersionType#INTERNAL}.
+     *
+     * @param versionType the version type
+     * @return the result
+     */
+    public GetRequestBuilder setVersionType(VersionType versionType) {
+        request.versionType(versionType);
+        return this;
+    }
+
+
+    /**
      * Sets the id of the document to fetch.
      *
      * @param id the identifier

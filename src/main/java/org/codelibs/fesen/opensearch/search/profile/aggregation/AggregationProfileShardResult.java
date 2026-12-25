@@ -86,6 +86,16 @@ public final class AggregationProfileShardResult implements Writeable, ToXConten
         }
     }
 
+    /**
+     * Returns the profile results.
+     *
+     * @return the profile results
+     */
+    public List<ProfileResult> getProfileResults() {
+        return Collections.unmodifiableList(aggProfileResults);
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeVInt(aggProfileResults.size());

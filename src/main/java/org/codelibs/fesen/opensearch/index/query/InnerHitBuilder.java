@@ -233,6 +233,224 @@ public final class InnerHitBuilder implements Writeable, ToXContentObject {
         }
     }
 
+    /**
+     * Creates a new InnerHitBuilder.
+     *
+     * @param name the name
+     */
+    public InnerHitBuilder(String name) {
+        this.name = name;
+    }
+
+    /**
+     * Returns the name.
+     *
+     * @return the name
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * Whether to include inner hits in the search response hits if required mappings is missing
+     *
+     * @return the result
+     */
+    public boolean isIgnoreUnmapped() {
+        return ignoreUnmapped;
+    }
+
+    /**
+     * Returns the from.
+     *
+     * @return the from
+     */
+    public int getFrom() {
+        return from;
+    }
+
+    /**
+     * Returns the size.
+     *
+     * @return the size
+     */
+    public int getSize() {
+        return size;
+    }
+
+    /**
+     * Returns whether explain is set.
+     *
+     * @return the value
+     */
+    public boolean isExplain() {
+        return explain;
+    }
+
+    /**
+     * Returns whether version is set.
+     *
+     * @return the value
+     */
+    public boolean isVersion() {
+        return version;
+    }
+
+    /**
+     * Returns whether seq no and primary term is set.
+     *
+     * @return the value
+     */
+    public boolean isSeqNoAndPrimaryTerm() {
+        return seqNoAndPrimaryTerm;
+    }
+
+    /**
+     * Returns whether track scores is set.
+     *
+     * @return the value
+     */
+    public boolean isTrackScores() {
+        return trackScores;
+    }
+
+    /**
+     * Gets the stored fields context.
+     *
+     * @return the result
+     */
+    public StoredFieldsContext getStoredFieldsContext() {
+        return storedFieldsContext;
+    }
+
+    /**
+     * Gets the docvalue fields.
+     *
+     * @return the result
+     */
+    public List<FieldAndFormat> getDocValueFields() {
+        return docValueFields;
+    }
+
+    /**
+     * Adds a field to load from the docvalue and return.
+     *
+     * @param field the field
+     * @param format the format
+     * @return the result
+     */
+    public InnerHitBuilder addDocValueField(String field, String format) {
+        if (docValueFields == null || docValueFields.isEmpty()) {
+            docValueFields = new ArrayList<>();
+        }
+        docValueFields.add(new FieldAndFormat(field, format));
+        return this;
+    }
+
+    /**
+     * Adds a field to load from doc values and return.
+     *
+     * @param field the field
+     * @return the result
+     */
+    public InnerHitBuilder addDocValueField(String field) {
+        return addDocValueField(field, null);
+    }
+
+    /**
+     * Gets the fields to load and return as part of the search request.
+     *
+     * @return the result
+     */
+    public List<FieldAndFormat> getFetchFields() {
+        return fetchFields;
+    }
+
+    /**
+     * Adds a field to load and return as part of the search request.
+     *
+     * @param name the name
+     * @return the result
+     */
+    public InnerHitBuilder addFetchField(String name) {
+        return addFetchField(name, null);
+    }
+
+    /**
+     * Adds a field to load and return as part of the search request.
+     * @param name the field name.
+     * @param format an optional format string used when formatting values, for example a date format.
+     * @return the result
+     */
+    public InnerHitBuilder addFetchField(String name, @Nullable String format) {
+        if (fetchFields == null || fetchFields.isEmpty()) {
+            fetchFields = new ArrayList<>();
+        }
+        fetchFields.add(new FieldAndFormat(name, format));
+        return this;
+    }
+
+    /**
+     * Returns the script fields.
+     *
+     * @return the script fields
+     */
+    public Set<ScriptField> getScriptFields() {
+        return scriptFields;
+    }
+
+    /**
+     * Adds the script field.
+     *
+     * @param name the name
+     * @param script the script
+     * @return the value
+     */
+    public InnerHitBuilder addScriptField(String name, Script script) {
+        if (scriptFields == null) {
+            scriptFields = new HashSet<>();
+        }
+        scriptFields.add(new ScriptField(name, script, false));
+        return this;
+    }
+
+    /**
+     * Returns the fetch source context.
+     *
+     * @return the fetch source context
+     */
+    public FetchSourceContext getFetchSourceContext() {
+        return fetchSourceContext;
+    }
+
+    /**
+     * Returns the sorts.
+     *
+     * @return the sorts
+     */
+    public List<SortBuilder<?>> getSorts() {
+        return sorts;
+    }
+
+    /**
+     * Returns the highlight builder.
+     *
+     * @return the highlight builder
+     */
+    public HighlightBuilder getHighlightBuilder() {
+        return highlightBuilder;
+    }
+
+    /**
+     * Returns the inner collapse builder.
+     *
+     * @return the inner collapse builder
+     */
+    public CollapseBuilder getInnerCollapseBuilder() {
+        return innerCollapseBuilder;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeOptionalString(name);

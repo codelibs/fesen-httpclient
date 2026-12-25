@@ -83,6 +83,31 @@ public class BroadcastRequest<Request extends BroadcastRequest<Request>> extends
         this.indicesOptions = indicesOptions;
     }
 
+    /**
+     * Sets the timeout.
+     *
+     * @param timeout the timeout
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final Request timeout(TimeValue timeout) {
+        this.timeout = timeout;
+        return (Request) this;
+    }
+
+    /**
+     * Sets the timeout.
+     *
+     * @param timeout the timeout
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final Request timeout(String timeout) {
+        this.timeout = TimeValue.parseTimeValue(timeout, DEFAULT_TIMEOUT_SECONDS, getClass().getSimpleName() + ".timeout");
+        return (Request) this;
+    }
+
+
     @Override
     public String[] indices() {
         return indices;

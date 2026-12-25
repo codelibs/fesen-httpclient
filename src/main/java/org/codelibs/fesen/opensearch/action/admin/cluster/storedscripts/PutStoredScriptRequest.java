@@ -73,6 +73,36 @@ public class PutStoredScriptRequest extends AcknowledgedRequest<PutStoredScriptR
         super();
     }
 
+    /**
+     * Returns the context.
+     *
+     * @return the value
+     */
+    public String context() {
+        return context;
+    }
+
+    /**
+     * Sets the context.
+     *
+     * @param context the context
+     * @return the value
+     */
+    public PutStoredScriptRequest context(String context) {
+        this.context = context;
+        return this;
+    }
+
+    /**
+     * Returns the source.
+     *
+     * @return the value
+     */
+    public StoredScriptSource source() {
+        return source;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;

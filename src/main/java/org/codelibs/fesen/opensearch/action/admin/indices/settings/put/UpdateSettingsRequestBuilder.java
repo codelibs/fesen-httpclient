@@ -65,6 +65,52 @@ public class UpdateSettingsRequestBuilder extends AcknowledgedRequestBuilder<
     }
 
     /**
+     * Sets the settings to be updated
+     *
+     * @param settings the settings
+     * @return the result
+     */
+    public UpdateSettingsRequestBuilder setSettings(Settings settings) {
+        request.settings(settings);
+        return this;
+    }
+
+    /**
+     * Sets the settings to be updated (either json or yaml format)
+     *
+     * @param source the source
+     * @param xContentType the x content type
+     * @return the result
+     */
+    public UpdateSettingsRequestBuilder setSettings(String source, XContentType xContentType) {
+        request.settings(source, xContentType);
+        return this;
+    }
+
+    /**
+     * Sets the settings to be updated
+     *
+     * @param source the source
+     * @return the result
+     */
+    public UpdateSettingsRequestBuilder setSettings(Map<String, Object> source) {
+        request.settings(source);
+        return this;
+    }
+
+    /**
+     * Sets the preserve existing.
+     *
+     * @param preserveExisting the preserve existing
+     * @return the value
+     */
+    public UpdateSettingsRequestBuilder setPreserveExisting(boolean preserveExisting) {
+        request.setPreserveExisting(preserveExisting);
+        return this;
+    }
+
+
+    /**
      * Sets the indices the update settings will execute on
      *
      * @param indices the indices

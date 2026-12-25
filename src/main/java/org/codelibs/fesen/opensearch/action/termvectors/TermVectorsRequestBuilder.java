@@ -76,6 +76,136 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
     }
 
     /**
+     * Sets the index where the document is located.
+     *
+     * @param index the index
+     * @return the result
+     */
+    public TermVectorsRequestBuilder setIndex(String index) {
+        request.index(index);
+        return this;
+    }
+
+    /**
+     * Sets the id of the document.
+     *
+     * @param id the id
+     * @return the result
+     */
+    public TermVectorsRequestBuilder setId(String id) {
+        request.id(id);
+        return this;
+    }
+
+    /**
+     * Sets the artificial document from which to generate term vectors.
+     *
+     * @param xContent the x content
+     * @return the result
+     */
+    public TermVectorsRequestBuilder setDoc(XContentBuilder xContent) {
+        request.doc(xContent);
+        return this;
+    }
+
+    /**
+     * Sets the routing. Required if routing isn't id based.
+     *
+     * @param routing the routing
+     * @return the result
+     */
+    public TermVectorsRequestBuilder setRouting(String routing) {
+        request.routing(routing);
+        return this;
+    }
+
+    /**
+     * Sets the preference to execute the search. Defaults to randomize across shards. Can be set to
+     * {@code _local} to prefer local shards, {@code _primary} to execute only on primary shards,
+     * or a custom value, which guarantees that the same order
+     * will be used across different requests.
+     *
+     * @param preference the preference
+     * @return the result
+     */
+    public TermVectorsRequestBuilder setPreference(String preference) {
+        request.preference(preference);
+        return this;
+    }
+
+    /**
+     * Sets whether to return the start and stop offsets for each term if they were stored or
+     * skip offsets.
+     *
+     * @param offsets the offsets
+     * @return the result
+     */
+    public TermVectorsRequestBuilder setOffsets(boolean offsets) {
+        request.offsets(offsets);
+        return this;
+    }
+
+    /**
+     * Sets whether to return the positions for each term if stored or skip.
+     *
+     * @param positions the positions
+     * @return the result
+     */
+    public TermVectorsRequestBuilder setPositions(boolean positions) {
+        request.positions(positions);
+        return this;
+    }
+
+    /**
+     * Sets whether to return the payloads for each term or skip.
+     *
+     * @param payloads the payloads
+     * @return the result
+     */
+    public TermVectorsRequestBuilder setPayloads(boolean payloads) {
+        request.payloads(payloads);
+        return this;
+    }
+
+    /**
+     * Sets whether to return the term statistics for each term in the shard or skip.
+     *
+     * @param termStatistics the term statistics
+     * @return the result
+     */
+    public TermVectorsRequestBuilder setTermStatistics(boolean termStatistics) {
+        request.termStatistics(termStatistics);
+        return this;
+    }
+
+    /**
+     * Sets whether to return the field statistics for each term in the shard or skip.
+     *
+     * @param fieldStatistics the field statistics
+     * @return the result
+     */
+    public TermVectorsRequestBuilder setFieldStatistics(boolean fieldStatistics) {
+        request.fieldStatistics(fieldStatistics);
+        return this;
+    }
+
+    /**
+     * Sets whether term vectors are generated real-time.
+     *
+     * @param realtime the realtime
+     * @return the result
+     */
+    public TermVectorsRequestBuilder setRealtime(boolean realtime) {
+        request.realtime(realtime);
+        return this;
+    }
+
+
+
+
+
+
+    /**
      * Sets whether to return only term vectors for special selected fields. Returns the term
      * vectors for all fields if selectedFields == null
      *

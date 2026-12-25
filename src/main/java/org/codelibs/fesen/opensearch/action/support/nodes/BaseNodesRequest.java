@@ -94,6 +94,19 @@ public abstract class BaseNodesRequest<Request extends BaseNodesRequest<Request>
     }
 
     /**
+     * Sets the timeout.
+     *
+     * @param timeout the timeout
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final Request timeout(TimeValue timeout) {
+        this.timeout = timeout;
+        return (Request) this;
+    }
+
+
+    /**
      * Returns the nodes identifiers.
      *
      * @return the nodes identifiers

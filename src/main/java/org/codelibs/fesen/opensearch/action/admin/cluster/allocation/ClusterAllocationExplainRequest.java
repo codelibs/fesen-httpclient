@@ -83,6 +83,36 @@ public class ClusterAllocationExplainRequest extends ClusterManagerNodeRequest<C
         this.currentNode = null;
     }
 
+    /**
+     * Returns the node holding the replica shard to be explained.  Returns {@code null} if any replica shard
+     * can be explained.
+     *
+     * @return the result
+     */
+    @Nullable
+    public String getCurrentNode() {
+        return currentNode;
+    }
+
+    /**
+     * Set to {@code true} to include yes decisions for a particular node.
+     *
+     * @param includeYesDecisions the include yes decisions
+     */
+    public void includeYesDecisions(boolean includeYesDecisions) {
+        this.includeYesDecisions = includeYesDecisions;
+    }
+
+    /**
+     * Set to {@code true} to include information about the gathered disk information of nodes in the cluster.
+     *
+     * @param includeDiskInfo the include disk info
+     */
+    public void includeDiskInfo(boolean includeDiskInfo) {
+        this.includeDiskInfo = includeDiskInfo;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

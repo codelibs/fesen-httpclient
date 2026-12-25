@@ -68,6 +68,16 @@ public class IndexStats implements Iterable<IndexShardStats> {
     }
 
     /**
+     * Returns the shards.
+     *
+     * @return the shards
+     */
+    public ShardStats[] getShards() {
+        return this.shards;
+    }
+
+
+    /**
      * Returns the index.
      *
      * @return the index

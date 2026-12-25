@@ -2337,6 +2337,11 @@ class OpenSearch3ClientTest {
     }
 
     @Test
+    void test_request_options() {
+        RequestOptionsChecks.check(client);
+    }
+
+    @Test
     void test_reindex() throws Exception {
         final String srcIndex = "test_reindex_src";
         final String destIndex = "test_reindex_dest";

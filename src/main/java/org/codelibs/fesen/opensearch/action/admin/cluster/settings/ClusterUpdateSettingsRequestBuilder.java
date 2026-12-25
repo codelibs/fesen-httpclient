@@ -65,6 +65,86 @@ public class ClusterUpdateSettingsRequestBuilder extends AcknowledgedRequestBuil
      * Sets the transient settings to be updated. They will not survive a full cluster restart
      *
      * @param settings the settings
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequestBuilder setTransientSettings(Settings.Builder settings) {
+        request.transientSettings(settings);
+        return this;
+    }
+
+    /**
+     * Sets the source containing the transient settings to be updated. They will not survive a full cluster restart
+     *
+     * @param settings the settings
+     * @param xContentType the x content type
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequestBuilder setTransientSettings(String settings, XContentType xContentType) {
+        request.transientSettings(settings, xContentType);
+        return this;
+    }
+
+    /**
+     * Sets the transient settings to be updated. They will not survive a full cluster restart
+     *
+     * @param settings the settings
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequestBuilder setTransientSettings(Map<String, ?> settings) {
+        request.transientSettings(settings);
+        return this;
+    }
+
+    /**
+     * Sets the persistent settings to be updated. They will get applied cross restarts
+     *
+     * @param settings the settings
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequestBuilder setPersistentSettings(Settings settings) {
+        request.persistentSettings(settings);
+        return this;
+    }
+
+    /**
+     * Sets the persistent settings to be updated. They will get applied cross restarts
+     *
+     * @param settings the settings
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequestBuilder setPersistentSettings(Settings.Builder settings) {
+        request.persistentSettings(settings);
+        return this;
+    }
+
+    /**
+     * Sets the source containing the persistent settings to be updated. They will get applied cross restarts
+     *
+     * @param settings the settings
+     * @param xContentType the x content type
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequestBuilder setPersistentSettings(String settings, XContentType xContentType) {
+        request.persistentSettings(settings, xContentType);
+        return this;
+    }
+
+    /**
+     * Sets the persistent settings to be updated. They will get applied cross restarts
+     *
+     * @param settings the settings
+     * @return the result
+     */
+    public ClusterUpdateSettingsRequestBuilder setPersistentSettings(Map<String, ?> settings) {
+        request.persistentSettings(settings);
+        return this;
+    }
+
+
+    /**
+     * Sets the transient settings to be updated. They will not survive a full cluster restart
+     *
+     * @param settings the settings
      * @return this instance
      */
     public ClusterUpdateSettingsRequestBuilder setTransientSettings(Settings settings) {

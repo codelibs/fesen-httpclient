@@ -179,6 +179,34 @@ public final class IpRangeAggregationBuilder extends ValuesSourceAggregationBuil
             }
         }
 
+        /**
+         * Returns the key.
+         *
+         * @return the key
+         */
+        public String getKey() {
+            return key;
+        }
+
+        /**
+         * Returns the from.
+         *
+         * @return the from
+         */
+        public String getFrom() {
+            return from;
+        }
+
+        /**
+         * Returns the to.
+         *
+         * @return the to
+         */
+        public String getTo() {
+            return to;
+        }
+
+
         void writeTo(StreamOutput out) throws IOException {
             out.writeOptionalString(key);
             out.writeOptionalString(from);

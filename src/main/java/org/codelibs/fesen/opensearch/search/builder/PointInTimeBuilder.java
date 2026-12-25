@@ -98,6 +98,26 @@ public final class PointInTimeBuilder implements Writeable, ToXContentObject {
         keepAlive = in.readOptionalTimeValue();
     }
 
+    /**
+     * Returns the id of this point in time
+     *
+     * @return the result
+     */
+    public String getId() {
+        return id;
+    }
+
+    /**
+     * Returns the keep alive.
+     *
+     * @return the keep alive
+     */
+    @Nullable
+    public TimeValue getKeepAlive() {
+        return keepAlive;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeString(id);

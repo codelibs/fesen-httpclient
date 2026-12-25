@@ -61,6 +61,29 @@ public class GetSettingsRequestBuilder extends ClusterManagerNodeReadOperationRe
     }
 
     /**
+     * Adds the indices.
+     *
+     * @param indices the indices
+     * @return the value
+     */
+    public GetSettingsRequestBuilder addIndices(String... indices) {
+        request.indices(ArrayUtils.concat(request.indices(), indices));
+        return this;
+    }
+
+    /**
+     * Sets the names.
+     *
+     * @param names the names
+     * @return the value
+     */
+    public GetSettingsRequestBuilder setNames(String... names) {
+        request.names(names);
+        return this;
+    }
+
+
+    /**
      * Sets the indices.
      *
      * @param indices the indices

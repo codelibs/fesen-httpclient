@@ -54,6 +54,26 @@ public class DeletePitRequest extends ActionRequest implements ToXContentObject 
     public DeletePitRequest() {}
 
     /**
+     * Creates a new DeletePitRequest.
+     *
+     * @param pitIds the pit ids
+     */
+    public DeletePitRequest(List<String> pitIds) {
+        this.pitIds.addAll(pitIds);
+    }
+
+    /**
+     * Sets the clear and set pit ids.
+     *
+     * @param pitIds the pit ids
+     */
+    public void clearAndSetPitIds(List<String> pitIds) {
+        this.pitIds.clear();
+        this.pitIds.addAll(pitIds);
+    }
+
+
+    /**
      * Returns the pit identifiers.
      *
      * @return the pit identifiers

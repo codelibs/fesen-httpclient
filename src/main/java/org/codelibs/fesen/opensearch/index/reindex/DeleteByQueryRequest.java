@@ -99,6 +99,28 @@ public class DeleteByQueryRequest extends AbstractBulkByScrollRequest<DeleteByQu
     }
 
     /**
+     * The scroll size to control number of documents processed per batch
+     *
+     * @param size the size
+     * @return the result
+     */
+    public DeleteByQueryRequest setBatchSize(int size) {
+        getSearchRequest().source().size(size);
+        return this;
+    }
+
+
+    /**
+     * Gets the batch size for this request
+     *
+     * @return the result
+     */
+    public int getBatchSize() {
+        return getSearchRequest().source().size();
+    }
+
+
+    /**
      * Set the query for selective delete
      *
      * @param query the query

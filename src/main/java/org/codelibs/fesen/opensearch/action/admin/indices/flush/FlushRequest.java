@@ -72,6 +72,20 @@ public class FlushRequest extends BroadcastRequest<FlushRequest> {
     }
 
     /**
+     * if set to {@code true} the flush will block
+     * if a another flush operation is already running until the flush can be performed.
+     * The default is <code>true</code>
+     *
+     * @param waitIfOngoing the wait if ongoing
+     * @return the result
+     */
+    public FlushRequest waitIfOngoing(boolean waitIfOngoing) {
+        this.waitIfOngoing = waitIfOngoing;
+        return this;
+    }
+
+
+    /**
      * Returns {@code true} iff a flush should block
      * if a another flush operation is already running. Otherwise {@code false}
      *

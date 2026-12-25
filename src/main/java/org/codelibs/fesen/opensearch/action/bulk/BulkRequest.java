@@ -119,6 +119,111 @@ public class BulkRequest extends ActionRequest implements CompositeIndicesReques
     }
 
     /**
+     * Adds a list of requests to be executed. Either index or delete requests.
+     *
+     * @param requests the requests
+     * @return the result
+     */
+    public BulkRequest add(DocWriteRequest<?>... requests) {
+        for (DocWriteRequest<?> request : requests) {
+            add(request);
+        }
+        return this;
+    }
+
+    /**
+     * Add a request to the current BulkRequest.
+     * <p>
+     * Note for internal callers: This method does not respect all global parameters.
+     *                            Only the global index is applied to the request objects.
+     *                            Global parameters would be respected if the request was serialized for a REST call as it is
+     *                            in the high level rest client.
+     * @param request Request to add
+     * @return the current bulk request
+     */
+    public BulkRequest add(DocWriteRequest<?> request) {
+        if (request instanceof IndexRequest) {
+            add((IndexRequest) request);
+        } else if (request instanceof DeleteRequest) {
+            add((DeleteRequest) request);
+        } else if (request instanceof UpdateRequest) {
+            add((UpdateRequest) request);
+        } else {
+            throw new IllegalArgumentException("No support for request [" + request + "]");
+        }
+        indices.add(request.index());
+        return this;
+    }
+
+    /**
+     * Adds a list of requests to be executed. Either index or delete requests.
+     *
+     * @param requests the requests
+     * @return the result
+     */
+    public BulkRequest add(Iterable<DocWriteRequest<?>> requests) {
+        for (DocWriteRequest<?> request : requests) {
+            add(request);
+        }
+        return this;
+    }
+
+    /**
+     * Sets the number of shard copies that must be active before proceeding with the write.
+     * See {@link ReplicationRequest#waitForActiveShards(ActiveShardCount)} for details.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the result
+     */
+    public BulkRequest waitForActiveShards(ActiveShardCount waitForActiveShards) {
+        this.waitForActiveShards = waitForActiveShards;
+        return this;
+    }
+
+    /**
+     * A shortcut for {@link #waitForActiveShards(ActiveShardCount)} where the numerical
+     * shard count is passed in, instead of having to first call {@link ActiveShardCount#from(int)}
+     * to get the ActiveShardCount.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the result
+     */
+    public BulkRequest waitForActiveShards(final int waitForActiveShards) {
+        return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));
+    }
+
+    /**
+     * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
+     *
+     * @param timeout the timeout
+     * @return the result
+     */
+    public final BulkRequest timeout(TimeValue timeout) {
+        this.timeout = timeout;
+        return this;
+    }
+
+    /**
+     * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
+     *
+     * @param timeout the timeout
+     * @return the result
+     */
+    public final BulkRequest timeout(String timeout) {
+        return timeout(TimeValue.parseTimeValue(timeout, null, getClass().getSimpleName() + ".timeout"));
+    }
+
+    /**
+     * Returns the indices.
+     *
+     * @return the indices
+     */
+    public Set<String> getIndices() {
+        return Collections.unmodifiableSet(indices);
+    }
+
+
+    /**
      * Adds an {@link IndexRequest} to the list of actions to execute. Follows the same behavior of {@link IndexRequest}
      * (for example, if no id is provided, one will be generated, or usage of the create flag).
      *

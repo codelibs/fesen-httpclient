@@ -123,6 +123,44 @@ public class SliceBuilder implements Writeable, ToXContentObject {
         this.max = in.readVInt();
     }
 
+    /**
+     * Creates a new SliceBuilder.
+     *
+     * @param id the id
+     * @param max the max
+     */
+    public SliceBuilder(int id, int max) {
+        this("_id", id, max);
+    }
+
+    /**
+     * The name of the field to slice against
+     *
+     * @return the result
+     */
+    public String getField() {
+        return this.field;
+    }
+
+    /**
+     * The id of the slice.
+     *
+     * @return the result
+     */
+    public int getId() {
+        return id;
+    }
+
+    /**
+     * The maximum number of slices.
+     *
+     * @return the result
+     */
+    public int getMax() {
+        return max;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeString(field);

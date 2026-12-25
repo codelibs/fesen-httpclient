@@ -245,6 +245,54 @@ public class TermVectorsRequest extends SingleShardRequest<TermVectorsRequest> i
     }
 
     /**
+     * Returns the x content type.
+     *
+     * @return the value
+     */
+    public MediaType xContentType() {
+        return mediaType;
+    }
+
+    /**
+     * Sets an artificial document from which term vectors are requested for.
+     *
+     * @param documentBuilder the document builder
+     * @return the result
+     */
+    public TermVectorsRequest doc(XContentBuilder documentBuilder) {
+        return this.doc(BytesReference.bytes(documentBuilder), true, documentBuilder.contentType());
+    }
+
+    /**
+     * Sets an artificial document from which term vectors are requested for.
+     * @deprecated use {@link #doc(BytesReference, boolean, MediaType)} to avoid content auto detection
+     * @param doc the doc
+     * @param generateRandomId the generate random id
+     * @return the result
+     */
+    @Deprecated
+    public TermVectorsRequest doc(BytesReference doc, boolean generateRandomId) {
+        return this.doc(doc, generateRandomId, MediaTypeRegistry.xContentType(doc));
+    }
+
+    /**
+     * Sets the preference to execute the search. Defaults to randomize across
+     * shards. Can be set to {@code _local} to prefer local shards, {@code _primary} to execute only on primary shards,
+     * or a custom value, which guarantees that the same order will be used across different
+     * requests.
+     *
+     * @param preference the preference
+     * @return the result
+     */
+    public TermVectorsRequest preference(String preference) {
+        this.preference = preference;
+        return this;
+    }
+
+
+
+
+    /**
      * Returns the flags.
      *
      * @return the flags

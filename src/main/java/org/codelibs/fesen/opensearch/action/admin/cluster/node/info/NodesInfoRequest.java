@@ -67,6 +67,73 @@ public class NodesInfoRequest extends BaseNodesRequest<NodesInfoRequest> {
     }
 
     /**
+     * Clears all info flags.
+     *
+     * @return the result
+     */
+    public NodesInfoRequest clear() {
+        requestedMetrics.clear();
+        return this;
+    }
+
+    /**
+     * Sets to return data for all the metrics.
+     * See {@link Metric}
+     *
+     * @return the result
+     */
+    public NodesInfoRequest all() {
+        requestedMetrics.addAll(Metric.allMetrics());
+        return this;
+    }
+
+    /**
+     * Add metric
+     *
+     * @param metric the metric
+     * @return the result
+     */
+    public NodesInfoRequest addMetric(String metric) {
+        if (Metric.allMetrics().contains(metric) == false) {
+            throw new IllegalStateException("Used an illegal metric: " + metric);
+        }
+        requestedMetrics.add(metric);
+        return this;
+    }
+
+    /**
+     * Add multiple metrics
+     *
+     * @param metrics the metrics
+     * @return the result
+     */
+    public NodesInfoRequest addMetrics(String... metrics) {
+        SortedSet<String> metricsSet = new TreeSet<>(Arrays.asList(metrics));
+        if (Metric.allMetrics().containsAll(metricsSet) == false) {
+            metricsSet.removeAll(Metric.allMetrics());
+            String plural = metricsSet.size() == 1 ? "" : "s";
+            throw new IllegalStateException("Used illegal metric" + plural + ": " + metricsSet);
+        }
+        requestedMetrics.addAll(metricsSet);
+        return this;
+    }
+
+    /**
+     * Remove metric
+     *
+     * @param metric the metric
+     * @return the result
+     */
+    public NodesInfoRequest removeMetric(String metric) {
+        if (Metric.allMetrics().contains(metric) == false) {
+            throw new IllegalStateException("Used an illegal metric: " + metric);
+        }
+        requestedMetrics.remove(metric);
+        return this;
+    }
+
+
+    /**
      * Sets to return data for default metrics only.
      * See {@link Metric}
      * See {@link Metric#defaultMetrics()}.

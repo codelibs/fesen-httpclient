@@ -61,6 +61,494 @@ public final class QueryBuilders {
     private QueryBuilders() {}
 
     /**
+     * Creates a match query with type "BOOLEAN" for the provided field name and text.
+     *
+     * @param fieldNames The field names.
+     * @param text       The query text (to be analyzed).
+     * @return the result
+     */
+    public static MultiMatchQueryBuilder multiMatchQuery(Object text, String... fieldNames) {
+        return new MultiMatchQueryBuilder(text, fieldNames); // BOOLEAN is the default
+    }
+
+    /**
+     * Creates a text query with type "BOOL_PREFIX" for the provided field name and text.
+     *
+     * @param name The field name.
+     * @param text The query text (to be analyzed).
+     * @return the result
+     */
+    public static MatchBoolPrefixQueryBuilder matchBoolPrefixQuery(String name, Object text) {
+        return new MatchBoolPrefixQueryBuilder(name, text);
+    }
+
+    /**
+     * Creates a combined_fields query for the provided value across the given field names.
+     *
+     * @param value   The query value (to be analyzed).
+     * @param fields  The target field names.
+     * @return a {@link CombinedFieldsQueryBuilder} instance.
+     */
+    public static CombinedFieldsQueryBuilder combinedFieldsQuery(Object value, String... fields) {
+        return new CombinedFieldsQueryBuilder(value, fields);
+    }
+
+    /**
+     * A query to boost scores based on their proximity to the given origin for date, date_nanos and geo_point field types.
+     * @param name The field name
+     * @param origin The origin of the distance calculation. Can be a long, string or {@link GeoPoint}, depending on field type.
+     * @param pivot The distance from the origin at which relevance scores receive half of the boost value.
+     * @return the result
+     */
+    public static DistanceFeatureQueryBuilder distanceFeatureQuery(String name, Origin origin, String pivot) {
+        return new DistanceFeatureQueryBuilder(name, origin, pivot);
+    }
+
+    /**
+     * A Query that matches documents containing a term.
+     *
+     * @param name  The name of the field
+     * @param value The value of the term
+     * @return the result
+     */
+    public static TermQueryBuilder termQuery(String name, long value) {
+        return new TermQueryBuilder(name, value);
+    }
+
+    /**
+     * A Query that matches documents containing a term.
+     *
+     * @param name  The name of the field
+     * @param value The value of the term
+     * @return the result
+     */
+    public static TermQueryBuilder termQuery(String name, float value) {
+        return new TermQueryBuilder(name, value);
+    }
+
+    /**
+     * A Query that matches documents containing a term.
+     *
+     * @param name  The name of the field
+     * @param value The value of the term
+     * @return the result
+     */
+    public static TermQueryBuilder termQuery(String name, double value) {
+        return new TermQueryBuilder(name, value);
+    }
+
+    /**
+     * A Query that matches documents using fuzzy query.
+     *
+     * @param name  The name of the field
+     * @param value The value of the term
+     *
+     * @see #matchQuery(String, Object)
+     * @see #rangeQuery(String)
+     * @return the result
+     */
+    public static FuzzyQueryBuilder fuzzyQuery(String name, Object value) {
+        return new FuzzyQueryBuilder(name, value);
+    }
+
+    /**
+     * A query that acts similar to a query_string query, but won't throw
+     * exceptions for any weird string syntax. See
+     * {@link org.apache.lucene.queryparser.simple.SimpleQueryParser} for the full
+     * supported syntax.
+     *
+     * @param queryString the query string
+     * @return the result
+     */
+    public static SimpleQueryStringBuilder simpleQueryStringQuery(String queryString) {
+        return new SimpleQueryStringBuilder(queryString);
+    }
+
+    /**
+     * The BoostingQuery class can be used to effectively demote results that match a given query.
+     * Unlike the "NOT" clause, this still selects documents that contain undesirable terms,
+     * but reduces their overall score:
+     *
+     * @param positiveQuery the positive query
+     * @param negativeQuery the negative query
+     * @return the result
+     */
+    public static BoostingQueryBuilder boostingQuery(QueryBuilder positiveQuery, QueryBuilder negativeQuery) {
+        return new BoostingQueryBuilder(positiveQuery, negativeQuery);
+    }
+
+    /**
+     * Runs span term query.
+     *
+     * @param name the name
+     * @param value the value
+     * @return the value
+     */
+    public static SpanTermQueryBuilder spanTermQuery(String name, int value) {
+        return new SpanTermQueryBuilder(name, value);
+    }
+
+    /**
+     * Runs span term query.
+     *
+     * @param name the name
+     * @param value the value
+     * @return the value
+     */
+    public static SpanTermQueryBuilder spanTermQuery(String name, long value) {
+        return new SpanTermQueryBuilder(name, value);
+    }
+
+    /**
+     * Runs span term query.
+     *
+     * @param name the name
+     * @param value the value
+     * @return the value
+     */
+    public static SpanTermQueryBuilder spanTermQuery(String name, float value) {
+        return new SpanTermQueryBuilder(name, value);
+    }
+
+    /**
+     * Runs span term query.
+     *
+     * @param name the name
+     * @param value the value
+     * @return the value
+     */
+    public static SpanTermQueryBuilder spanTermQuery(String name, double value) {
+        return new SpanTermQueryBuilder(name, value);
+    }
+
+    /**
+     * Runs span first query.
+     *
+     * @param match the match
+     * @param end the end
+     * @return the value
+     */
+    public static SpanFirstQueryBuilder spanFirstQuery(SpanQueryBuilder match, int end) {
+        return new SpanFirstQueryBuilder(match, end);
+    }
+
+    /**
+     * Runs span near query.
+     *
+     * @param initialClause the initial clause
+     * @param slop the slop
+     * @return the value
+     */
+    public static SpanNearQueryBuilder spanNearQuery(SpanQueryBuilder initialClause, int slop) {
+        return new SpanNearQueryBuilder(initialClause, slop);
+    }
+
+    /**
+     * Runs span not query.
+     *
+     * @param include the include
+     * @param exclude the exclude
+     * @return the value
+     */
+    public static SpanNotQueryBuilder spanNotQuery(SpanQueryBuilder include, SpanQueryBuilder exclude) {
+        return new SpanNotQueryBuilder(include, exclude);
+    }
+
+    /**
+     * Sets the span or query.
+     *
+     * @param initialClause the initial clause
+     * @return the value
+     */
+    public static SpanOrQueryBuilder spanOrQuery(SpanQueryBuilder initialClause) {
+        return new SpanOrQueryBuilder(initialClause);
+    }
+
+    /** Creates a new {@code span_within} builder.
+    * @param big the big clause, it must enclose {@code little} for a match.
+    * @param little the little clause, it must be contained within {@code big} for a match.
+     * @return the result
+    */
+    public static SpanWithinQueryBuilder spanWithinQuery(SpanQueryBuilder big, SpanQueryBuilder little) {
+        return new SpanWithinQueryBuilder(big, little);
+    }
+
+    /**
+     * Creates a new {@code span_containing} builder.
+     * @param big the big clause, it must enclose {@code little} for a match.
+     * @param little the little clause, it must be contained within {@code big} for a match.
+     * @return the result
+     */
+    public static SpanContainingQueryBuilder spanContainingQuery(SpanQueryBuilder big, SpanQueryBuilder little) {
+        return new SpanContainingQueryBuilder(big, little);
+    }
+
+    /**
+     * Creates a {@link SpanQueryBuilder} which allows having a sub query
+     * which implements {@link MultiTermQueryBuilder}. This is useful for
+     * having e.g. wildcard or fuzzy queries inside spans.
+     *
+     * @param multiTermQueryBuilder The {@link MultiTermQueryBuilder} that
+     *                              backs the created builder.
+     *
+     * @return the result
+     */
+
+    public static SpanMultiTermQueryBuilder spanMultiTermQueryBuilder(MultiTermQueryBuilder multiTermQueryBuilder) {
+        return new SpanMultiTermQueryBuilder(multiTermQueryBuilder);
+    }
+
+    /**
+     * Runs field masking span query.
+     *
+     * @param query the query
+     * @param field the field
+     * @return the value
+     */
+    public static FieldMaskingSpanQueryBuilder fieldMaskingSpanQuery(SpanQueryBuilder query, String field) {
+        return new FieldMaskingSpanQueryBuilder(query, field);
+    }
+
+    /**
+     * A query that wraps another query and simply returns a constant score equal to the
+     * query boost for every document in the query.
+     *
+     * @param queryBuilder The query to wrap in a constant score query
+     * @return the result
+     */
+    public static ConstantScoreQueryBuilder constantScoreQuery(QueryBuilder queryBuilder) {
+        return new ConstantScoreQueryBuilder(queryBuilder);
+    }
+
+    /**
+     * A query that allows to define a custom scoring function
+     *
+     * @param filterFunctionBuilders the filters and functions to execute
+     * @return the function score query
+     */
+    public static FunctionScoreQueryBuilder functionScoreQuery(FunctionScoreQueryBuilder.FilterFunctionBuilder[] filterFunctionBuilders) {
+        return new FunctionScoreQueryBuilder(filterFunctionBuilders);
+    }
+
+    /**
+     * A more like this query that finds documents that are "like" the provided texts or documents
+     * which is checked against the "_all" field.
+     * @param likeTexts the text to use when generating the 'More Like This' query.
+     * @param likeItems the documents to use when generating the 'More Like This' query.
+     * @return the result
+     */
+    public static MoreLikeThisQueryBuilder moreLikeThisQuery(String[] likeTexts, Item[] likeItems) {
+        return moreLikeThisQuery(null, likeTexts, likeItems);
+    }
+
+    /**
+     * A more like this query that finds documents that are "like" the provided texts
+     * which is checked against the "_all" field.
+     * @param likeTexts the text to use when generating the 'More Like This' query.
+     * @return the result
+     */
+    public static MoreLikeThisQueryBuilder moreLikeThisQuery(String[] likeTexts) {
+        return moreLikeThisQuery(null, likeTexts, null);
+    }
+
+    /**
+     * A more like this query that finds documents that are "like" the provided documents
+     * which is checked against the "_all" field.
+     * @param likeItems the documents to use when generating the 'More Like This' query.
+     * @return the result
+     */
+    public static MoreLikeThisQueryBuilder moreLikeThisQuery(Item[] likeItems) {
+        return moreLikeThisQuery(null, null, likeItems);
+    }
+
+    /**
+     * A Query builder which allows building a query thanks to a JSON string or binary data.
+     *
+     * @param source the source
+     * @return the result
+     */
+    public static WrapperQueryBuilder wrapperQuery(String source) {
+        return new WrapperQueryBuilder(source);
+    }
+
+    /**
+     * A Query builder which allows building a query thanks to a JSON string or binary data.
+     *
+     * @param source the source
+     * @return the result
+     */
+    public static WrapperQueryBuilder wrapperQuery(BytesReference source) {
+        return new WrapperQueryBuilder(source);
+    }
+
+    /**
+     * A Query builder which allows building a query thanks to a JSON string or binary data.
+     *
+     * @param source the source
+     * @return the result
+     */
+    public static WrapperQueryBuilder wrapperQuery(byte[] source) {
+        return new WrapperQueryBuilder(source);
+    }
+
+    /**
+     * A terms query that can extract the terms from another doc in an index.
+     *
+     * @param name the name
+     * @param termsLookup the terms lookup
+     * @return the result
+     */
+    public static TermsQueryBuilder termsLookupQuery(String name, TermsLookup termsLookup) {
+        return new TermsQueryBuilder(name, termsLookup);
+    }
+
+    /**
+     * A builder for filter based on a script.
+     *
+     * @param script The script to filter by.
+     * @return the result
+     */
+    public static ScriptQueryBuilder scriptQuery(Script script) {
+        return new ScriptQueryBuilder(script);
+    }
+
+    /**
+     * A filter to filter based on a bounding box defined by top left and bottom right locations / points
+     *
+     * @param name The location field name.
+     * @return the result
+     */
+    public static GeoBoundingBoxQueryBuilder geoBoundingBoxQuery(String name) {
+        return new GeoBoundingBoxQueryBuilder(name);
+    }
+
+    /**
+     * A filter to filter based on a polygon defined by a set of locations  / points.
+     *
+     * @param name The location field name.
+     * @param points the points
+     * @return the result
+     */
+    public static GeoPolygonQueryBuilder geoPolygonQuery(String name, List<GeoPoint> points) {
+        return new GeoPolygonQueryBuilder(name, points);
+    }
+
+    /**
+     * A filter based on the relationship of a shape and indexed shapes
+     *
+     * @param name  The shape field name
+     * @param shape Shape to use in the filter
+     * @return the result
+     * @throws IOException if an I/O error occurs
+     */
+    public static GeoShapeQueryBuilder geoShapeQuery(String name, Geometry shape) throws IOException {
+        return new GeoShapeQueryBuilder(name, shape);
+    }
+
+    /**
+     * Runs geo shape query.
+     *
+     * @param name the name
+     * @param indexedShapeId the indexed shape id
+     * @return the value
+     */
+    public static GeoShapeQueryBuilder geoShapeQuery(String name, String indexedShapeId) {
+        return new GeoShapeQueryBuilder(name, indexedShapeId);
+    }
+
+    /**
+     * A filter to filter indexed shapes intersecting with shapes
+     *
+     * @param name  The shape field name
+     * @param shape Shape to use in the filter
+     * @return the result
+     * @throws IOException if an I/O error occurs
+     */
+    public static GeoShapeQueryBuilder geoIntersectionQuery(String name, Geometry shape) throws IOException {
+        GeoShapeQueryBuilder builder = geoShapeQuery(name, shape);
+        builder.relation(ShapeRelation.INTERSECTS);
+        return builder;
+    }
+
+    /**
+     * Runs geo intersection query.
+     *
+     * @param name the name
+     * @param indexedShapeId the indexed shape id
+     * @return the value
+     */
+    public static GeoShapeQueryBuilder geoIntersectionQuery(String name, String indexedShapeId) {
+        GeoShapeQueryBuilder builder = geoShapeQuery(name, indexedShapeId);
+        builder.relation(ShapeRelation.INTERSECTS);
+        return builder;
+    }
+
+    /**
+     * A filter to filter indexed shapes that are contained by a shape
+     *
+     * @param name  The shape field name
+     * @param shape Shape to use in the filter
+     * @return the result
+     * @throws IOException if an I/O error occurs
+     */
+    public static GeoShapeQueryBuilder geoWithinQuery(String name, Geometry shape) throws IOException {
+        GeoShapeQueryBuilder builder = geoShapeQuery(name, shape);
+        builder.relation(ShapeRelation.WITHIN);
+        return builder;
+    }
+
+    /**
+     * Runs geo within query.
+     *
+     * @param name the name
+     * @param indexedShapeId the indexed shape id
+     * @return the value
+     */
+    public static GeoShapeQueryBuilder geoWithinQuery(String name, String indexedShapeId) {
+        GeoShapeQueryBuilder builder = geoShapeQuery(name, indexedShapeId);
+        builder.relation(ShapeRelation.WITHIN);
+        return builder;
+    }
+
+    /**
+     * A filter to filter indexed shapes that are not intersection with the query shape
+     *
+     * @param name  The shape field name
+     * @param shape Shape to use in the filter
+     * @return the result
+     * @throws IOException if an I/O error occurs
+     */
+    public static GeoShapeQueryBuilder geoDisjointQuery(String name, Geometry shape) throws IOException {
+        GeoShapeQueryBuilder builder = geoShapeQuery(name, shape);
+        builder.relation(ShapeRelation.DISJOINT);
+        return builder;
+    }
+
+    /**
+     * Runs geo disjoint query.
+     *
+     * @param name the name
+     * @param indexedShapeId the indexed shape id
+     * @return the value
+     */
+    public static GeoShapeQueryBuilder geoDisjointQuery(String name, String indexedShapeId) {
+        GeoShapeQueryBuilder builder = geoShapeQuery(name, indexedShapeId);
+        builder.relation(ShapeRelation.DISJOINT);
+        return builder;
+    }
+
+    /**
+     *  A query that contains a template with holder that should be resolved by search processors
+     *
+     * @param content The content of the template
+     * @return the result
+     */
+    public static TemplateQueryBuilder templateQuery(Map<String, Object> content) {
+        return new TemplateQueryBuilder(content);
+    }
+
+
+    /**
      * A query that matches on all documents.
      *
      * @return this instance

@@ -87,6 +87,132 @@ public class PutRepositoryRequest extends AcknowledgedRequest<PutRepositoryReque
         this.name = name;
     }
 
+    /**
+     * Sets the name of the repository.
+     *
+     * @param name repository name
+     * @return the result
+     */
+    public PutRepositoryRequest name(String name) {
+        this.name = name;
+        return this;
+    }
+
+    /**
+     * Returns repository type
+     *
+     * @return repository type
+     */
+    public String type() {
+        return this.type;
+    }
+
+    /**
+     * Sets the repository settings
+     *
+     * @param settings repository settings
+     * @return this request
+     */
+    public PutRepositoryRequest settings(Settings.Builder settings) {
+        this.settings = settings.build();
+        return this;
+    }
+
+    /**
+     * Sets the repository settings.
+     *
+     * @param source repository settings in json or yaml format
+     * @param mediaType the content type of the source
+     * @return this request
+     */
+    public PutRepositoryRequest settings(String source, final MediaType mediaType) {
+        this.settings = Settings.builder().loadFromSource(source, mediaType).build();
+        return this;
+    }
+
+    /**
+     * Sets the repository settings.
+     *
+     * @param source repository settings
+     * @return this request
+     */
+    public PutRepositoryRequest settings(Map<String, Object> source) {
+        this.settings = Settings.builder().loadFromMap(source).build();
+        return this;
+    }
+
+    /**
+     * Returns repository settings
+     *
+     * @return repository settings
+     */
+    public Settings settings() {
+        return this.settings;
+    }
+
+    /**
+     * Sets whether or not the repository should be verified after creation
+     *
+     * @param verify the verify
+     * @return the result
+     */
+    public PutRepositoryRequest verify(boolean verify) {
+        this.verify = verify;
+        return this;
+    }
+
+    /**
+     * Sets the repository crypto settings
+     *
+     * @param cryptoSettings repository crypto settings
+     * @return this request
+     */
+    public PutRepositoryRequest cryptoSettings(CryptoSettings cryptoSettings) {
+        this.cryptoSettings = cryptoSettings;
+        return this;
+    }
+
+    /**
+     * Returns repository encryption settings
+     *
+     * @return repository encryption settings
+     */
+    public CryptoSettings cryptoSettings() {
+        return cryptoSettings;
+    }
+
+    /**
+     * Parses repository definition.
+     *
+     * @param repositoryDefinition repository definition
+     * @return the result
+     */
+    public PutRepositoryRequest source(Map<String, Object> repositoryDefinition) {
+        for (Map.Entry<String, Object> entry : repositoryDefinition.entrySet()) {
+            String name = entry.getKey();
+            if (name.equals("type")) {
+                type(entry.getValue().toString());
+            } else if (name.equals("settings")) {
+                if (!(entry.getValue() instanceof Map)) {
+                    throw new IllegalArgumentException("Malformed settings section, should include an inner object");
+                }
+                @SuppressWarnings("unchecked")
+                Map<String, Object> sub = (Map<String, Object>) entry.getValue();
+                settings(sub);
+            } else if (name.equals("crypto_settings")) {
+                if (!(entry.getValue() instanceof Map)) {
+                    throw new IllegalArgumentException("Malformed encryption_settings section, should include an inner object");
+                }
+                @SuppressWarnings("unchecked")
+                Map<String, Object> sub = (Map<String, Object>) entry.getValue();
+                CryptoSettings cryptoSettings = new CryptoSettings(sub);
+                cryptoSettings(cryptoSettings);
+            }
+        }
+        return this;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;

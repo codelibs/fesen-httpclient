@@ -104,6 +104,43 @@ public class MultiGetResponse extends ActionResponse implements Iterable<MultiGe
             exception = in.readException();
         }
 
+        /**
+         * The index name of the action.
+         *
+         * @return the result
+         */
+        public String getIndex() {
+            return this.index;
+        }
+
+        /**
+         * The id of the action.
+         *
+         * @return the result
+         */
+        public String getId() {
+            return id;
+        }
+
+        /**
+         * The failure message.
+         *
+         * @return the result
+         */
+        public String getMessage() {
+            return exception != null ? exception.getMessage() : null;
+        }
+
+        /**
+         * Returns the failure.
+         *
+         * @return the failure
+         */
+        public Exception getFailure() {
+            return exception;
+        }
+
+
         @Override
         public void writeTo(StreamOutput out) throws IOException {
             out.writeString(index);

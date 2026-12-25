@@ -53,4 +53,26 @@ public class RecoveryRequestBuilder extends BroadcastOperationRequestBuilder<Rec
     public RecoveryRequestBuilder(OpenSearchClient client, RecoveryAction action) {
         super(client, action, new RecoveryRequest());
     }
+
+    /**
+     * Sets the detailed.
+     *
+     * @param detailed the detailed
+     * @return the value
+     */
+    public RecoveryRequestBuilder setDetailed(boolean detailed) {
+        request.detailed(detailed);
+        return this;
+    }
+
+    /**
+     * Sets the active only.
+     *
+     * @param activeOnly the active only
+     * @return the value
+     */
+    public RecoveryRequestBuilder setActiveOnly(boolean activeOnly) {
+        request.activeOnly(activeOnly);
+        return this;
+    }
 }

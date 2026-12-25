@@ -83,6 +83,25 @@ public class ValidateQueryRequest extends BroadcastRequest<ValidateQueryRequest>
         indicesOptions(IndicesOptions.fromOptions(false, false, true, false));
     }
 
+    /**
+     * Indicates whether the query should be rewritten into primitive queries
+     *
+     * @param rewrite the rewrite
+     */
+    public void rewrite(boolean rewrite) {
+        this.rewrite = rewrite;
+    }
+
+    /**
+     * Indicates whether the query should be validated on all shards instead of one random shard
+     *
+     * @param allShards the all shards
+     */
+    public void allShards(boolean allShards) {
+        this.allShards = allShards;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = super.validate();

@@ -56,6 +56,17 @@ public class DeleteStoredScriptRequest extends AcknowledgedRequest<DeleteStoredS
         super();
     }
 
+    /**
+     * Creates a new DeleteStoredScriptRequest.
+     *
+     * @param id the id
+     */
+    public DeleteStoredScriptRequest(String id) {
+        super();
+
+        this.id = id;
+    }
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;

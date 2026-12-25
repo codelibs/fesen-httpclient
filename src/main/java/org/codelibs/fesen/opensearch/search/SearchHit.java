@@ -253,6 +253,137 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
 
     private static final Text SINGLE_MAPPING_TYPE = new Text(MapperService.SINGLE_MAPPING_NAME);
 
+    /**
+     * Returns the doc id.
+     *
+     * @return the value
+     */
+    public int docId() {
+        return this.docId;
+    }
+
+    /**
+     * If this is a nested hit then nested reference information is returned otherwise <code>null</code> is returned.
+     *
+     * @return the result
+     */
+    public NestedIdentity getNestedIdentity() {
+        return nestedIdentity;
+    }
+
+    /**
+     * Is the source available or not. A source with no fields will return true. This will return false if {@code fields} doesn't contain
+     * {@code _source} or if source is disabled in the mapping.
+     *
+     * @return the result
+     */
+    public boolean hasSource() {
+        return source != null;
+    }
+
+    /*
+     * Adds a new DocumentField to the map in case both parameters are not null.
+     * */
+    /**
+     * Sets the document field.
+     *
+     * @param fieldName the field name
+     * @param field the field
+     */
+    public void setDocumentField(String fieldName, DocumentField field) {
+        if (fieldName == null || field == null) return;
+        if (documentFields.isEmpty()) this.documentFields = new HashMap<>();
+        this.documentFields.put(fieldName, field);
+    }
+
+    /**
+     * Sets the remove document field.
+     *
+     * @param fieldName the field name
+     * @return the value
+     */
+    public DocumentField removeDocumentField(String fieldName) {
+        return documentFields.remove(fieldName);
+    }
+
+    /**
+     * A map of hit fields (from field name to hit fields) if additional fields
+     * were required to be loaded.
+     *
+     * @return the result
+     */
+    public Map<String, DocumentField> getMetaFields() {
+        if (!metaFields.isEmpty()) {
+            final Map<String, DocumentField> fields = new HashMap<>();
+            fields.putAll(metaFields);
+            return fields;
+        } else {
+            return emptyMap();
+        }
+    }
+
+    /**
+     * A map of hit fields (from field name to hit fields) if additional fields
+     * were required to be loaded.
+     *
+     * @return the result
+     */
+    public Map<String, DocumentField> getDocumentFields() {
+        if (!documentFields.isEmpty()) {
+            final Map<String, DocumentField> fields = new HashMap<>();
+            fields.putAll(documentFields);
+            return fields;
+        } else {
+            return emptyMap();
+        }
+    }
+
+    /**
+     * The shard of the search hit.
+     *
+     * @return the result
+     */
+    public SearchShardTarget getShard() {
+        return shard;
+    }
+
+    /**
+     * Returns the cluster alias this hit comes from or null if it comes from a local cluster
+     *
+     * @return the result
+     */
+    public String getClusterAlias() {
+        return clusterAlias;
+    }
+
+    /**
+     * Sets the matched queries.
+     *
+     * @param matchedQueries the matched queries
+     */
+    public void matchedQueries(String[] matchedQueries) {
+        if (matchedQueries != null) {
+            for (String query : matchedQueries) {
+                this.matchedQueries.put(query, Float.NaN);
+            }
+        }
+    }
+
+    /**
+     * Returns the score of the provided named query if it matches.
+     * <p>
+     * If the 'include_named_queries_score' is not set, this method will return {@link Float#NaN}
+     * for each named query instead of a numerical score.
+     * </p>
+     *
+     * @param name The name of the query to retrieve the score for.
+     * @return The score of the named query, or {@link Float#NaN} if 'include_named_queries_score' is not set.
+     */
+    public Float getMatchedQueryScore(String name) {
+        return getMatchedQueriesAndScores().get(name);
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeFloat(score);
@@ -1128,6 +1259,36 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
             offset = in.readInt();
             child = in.readOptionalWriteable(NestedIdentity::new);
         }
+
+        /**
+         * Returns the nested field in the source this hit originates from
+         *
+         * @return the result
+         */
+        public Text getField() {
+            return field;
+        }
+
+        /**
+         * Returns the offset in the nested array of objects in the source this hit
+         *
+         * @return the result
+         */
+        public int getOffset() {
+            return offset;
+        }
+
+        /**
+         * Returns the next child nested level if there is any, otherwise <code>null</code> is returned.
+         * <p>
+         * In the case of mappings with multiple levels of nested object fields
+         *
+         * @return the result
+         */
+        public NestedIdentity getChild() {
+            return child;
+        }
+
 
         @Override
         public void writeTo(StreamOutput out) throws IOException {

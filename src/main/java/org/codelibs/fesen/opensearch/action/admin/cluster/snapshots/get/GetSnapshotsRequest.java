@@ -78,6 +78,68 @@ public class GetSnapshotsRequest extends ClusterManagerNodeRequest<GetSnapshotsR
         this.repository = repository;
     }
 
+    /**
+     * Constructs a new get snapshots request with given repository name and list of snapshots
+     *
+     * @param repository repository name
+     * @param snapshots  list of snapshots
+     */
+    public GetSnapshotsRequest(String repository, String[] snapshots) {
+        this.repository = repository;
+        this.snapshots = snapshots;
+    }
+
+    /**
+     * Sets repository name
+     *
+     * @param repository repository name
+     * @return this request
+     */
+    public GetSnapshotsRequest repository(String repository) {
+        this.repository = repository;
+        return this;
+    }
+
+    /**
+     * Sets the list of snapshots to be returned
+     *
+     * @return this request
+     * @param snapshots the snapshots
+     */
+    public GetSnapshotsRequest snapshots(String[] snapshots) {
+        this.snapshots = snapshots;
+        return this;
+    }
+
+    /**
+     * Set to true to ignore unavailable snapshots
+     *
+     * @return this request
+     * @param ignoreUnavailable the ignore unavailable
+     */
+    public GetSnapshotsRequest ignoreUnavailable(boolean ignoreUnavailable) {
+        this.ignoreUnavailable = ignoreUnavailable;
+        return this;
+    }
+
+    /**
+     * Set to {@code false} to only show the snapshot names and the indices they contain.
+     * This is useful when the snapshots belong to a cloud-based repository where each
+     * blob read is a concern (cost wise and performance wise), as the snapshot names and
+     * indices they contain can be retrieved from a single index blob in the repository,
+     * whereas the rest of the information requires reading a snapshot metadata file for
+     * each snapshot requested.  Defaults to {@code true}, which returns all information
+     * about each requested snapshot.
+     *
+     * @param verbose the verbose
+     * @return the result
+     */
+    public GetSnapshotsRequest verbose(boolean verbose) {
+        this.verbose = verbose;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

@@ -106,6 +106,43 @@ public class QueryRescorerBuilder extends RescorerBuilder<QueryRescorerBuilder> 
         this.queryBuilder = builder;
     }
 
+    /**
+     * Returns the query used for this rescore query.
+     *
+     * @return the query used for this rescore query
+     */
+    public QueryBuilder getRescoreQuery() {
+        return this.queryBuilder;
+    }
+
+    /**
+     * Gets the original query weight for rescoring. The default is {@code 1.0}
+     *
+     * @return the result
+     */
+    public float getQueryWeight() {
+        return this.queryWeight;
+    }
+
+    /**
+     * Gets the original query weight for rescoring. The default is {@code 1.0}
+     *
+     * @return the result
+     */
+    public float getRescoreQueryWeight() {
+        return this.rescoreQueryWeight;
+    }
+
+    /**
+     * Gets the original query score mode. The default is {@code total}
+     *
+     * @return the result
+     */
+    public QueryRescoreMode getScoreMode() {
+        return this.scoreMode;
+    }
+
+
     @Override
     public void doWriteTo(StreamOutput out) throws IOException {
         out.writeNamedWriteable(queryBuilder);

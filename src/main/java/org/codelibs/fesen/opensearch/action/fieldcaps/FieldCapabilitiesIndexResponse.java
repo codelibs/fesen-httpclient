@@ -58,6 +58,45 @@ public class FieldCapabilitiesIndexResponse extends ActionResponse implements Wr
         this.canMatch = in.readBoolean();
     }
 
+    /**
+     * Get the index name
+     *
+     * @return the result
+     */
+    public String getIndexName() {
+        return indexName;
+    }
+
+    /**
+     * Returns the can match.
+     *
+     * @return the value
+     */
+    public boolean canMatch() {
+        return canMatch;
+    }
+
+    /**
+     * Get the field capabilities map
+     *
+     * @return the result
+     */
+    public Map<String, IndexFieldCapabilities> get() {
+        return responseMap;
+    }
+
+    /**
+     *
+     * Get the field capabilities for the provided {@code field}
+     *
+     * @param field the field
+     * @return the result
+     */
+    public IndexFieldCapabilities getField(String field) {
+        return responseMap.get(field);
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeString(indexName);

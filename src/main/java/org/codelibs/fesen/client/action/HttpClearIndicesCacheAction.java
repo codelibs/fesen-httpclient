@@ -69,6 +69,9 @@ public class HttpClearIndicesCacheAction extends HttpAction {
     protected CurlRequest getCurlRequest(final ClearIndicesCacheRequest request) {
         // RestClearIndicesCacheAction
         final CurlRequest curlRequest = client.getCurlRequest(POST, "/_cache/clear", request.indices());
+        if (request.fileCache()) {
+            curlRequest.param("file", "true");
+        }
         if (request.fields() != null && request.fields().length > 0) {
             curlRequest.param("fields", String.join(",", request.fields()));
         }

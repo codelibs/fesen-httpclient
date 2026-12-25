@@ -55,6 +55,29 @@ public class ListTasksRequest extends BaseTasksRequest<ListTasksRequest> {
      */
     public ListTasksRequest() {}
 
+    /**
+     * Should the detailed task information be returned.
+     *
+     * @param detailed the detailed
+     * @return the result
+     */
+    public ListTasksRequest setDetailed(boolean detailed) {
+        this.detailed = detailed;
+        return this;
+    }
+
+    /**
+     * Should this request wait for all found tasks to complete?
+     *
+     * @param waitForCompletion the wait for completion
+     * @return the result
+     */
+    public ListTasksRequest setWaitForCompletion(boolean waitForCompletion) {
+        this.waitForCompletion = waitForCompletion;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

@@ -63,4 +63,255 @@ public class IndicesStatsRequestBuilder extends BroadcastOperationRequestBuilder
     public IndicesStatsRequestBuilder(OpenSearchClient client, IndicesStatsAction action) {
         super(client, action, new IndicesStatsRequest());
     }
+
+    /**
+     * Sets all flags to return all stats.
+     *
+     * @return the result
+     */
+    public IndicesStatsRequestBuilder all() {
+        request.all();
+        return this;
+    }
+
+    /**
+     * Clears all stats.
+     *
+     * @return the result
+     */
+    public IndicesStatsRequestBuilder clear() {
+        request.clear();
+        return this;
+    }
+
+    /**
+     * Sets timeout of request.
+     *
+     * @param timeout the timeout
+     * @return the result
+     */
+    public final IndicesStatsRequestBuilder setTimeout(TimeValue timeout) {
+        request.timeout(timeout);
+        return this;
+    }
+
+    /**
+     * Sets the groups.
+     *
+     * @param groups the groups
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setGroups(String... groups) {
+        request.groups(groups);
+        return this;
+    }
+
+    /**
+     * Sets the docs.
+     *
+     * @param docs the docs
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setDocs(boolean docs) {
+        request.docs(docs);
+        return this;
+    }
+
+    /**
+     * Sets the store.
+     *
+     * @param store the store
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setStore(boolean store) {
+        request.store(store);
+        return this;
+    }
+
+    /**
+     * Sets the indexing.
+     *
+     * @param indexing the indexing
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setIndexing(boolean indexing) {
+        request.indexing(indexing);
+        return this;
+    }
+
+    /**
+     * Sets the get.
+     *
+     * @param get the get
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setGet(boolean get) {
+        request.get(get);
+        return this;
+    }
+
+    /**
+     * Sets the search.
+     *
+     * @param search the search
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setSearch(boolean search) {
+        request.search(search);
+        return this;
+    }
+
+    /**
+     * Sets the merge.
+     *
+     * @param merge the merge
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setMerge(boolean merge) {
+        request.merge(merge);
+        return this;
+    }
+
+    /**
+     * Sets the refresh.
+     *
+     * @param refresh the refresh
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setRefresh(boolean refresh) {
+        request.refresh(refresh);
+        return this;
+    }
+
+    /**
+     * Sets the flush.
+     *
+     * @param flush the flush
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setFlush(boolean flush) {
+        request.flush(flush);
+        return this;
+    }
+
+    /**
+     * Sets the warmer.
+     *
+     * @param warmer the warmer
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setWarmer(boolean warmer) {
+        request.warmer(warmer);
+        return this;
+    }
+
+    /**
+     * Sets the query cache.
+     *
+     * @param queryCache the query cache
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setQueryCache(boolean queryCache) {
+        request.queryCache(queryCache);
+        return this;
+    }
+
+    /**
+     * Sets the field data.
+     *
+     * @param fieldData the field data
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setFieldData(boolean fieldData) {
+        request.fieldData(fieldData);
+        return this;
+    }
+
+    /**
+     * Sets the field data fields.
+     *
+     * @param fields the fields
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setFieldDataFields(String... fields) {
+        request.fieldDataFields(fields);
+        return this;
+    }
+
+    /**
+     * Sets the segments.
+     *
+     * @param segments the segments
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setSegments(boolean segments) {
+        request.segments(segments);
+        return this;
+    }
+
+    /**
+     * Sets the completion.
+     *
+     * @param completion the completion
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setCompletion(boolean completion) {
+        request.completion(completion);
+        return this;
+    }
+
+    /**
+     * Sets the completion fields.
+     *
+     * @param fields the fields
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setCompletionFields(String... fields) {
+        request.completionFields(fields);
+        return this;
+    }
+
+    /**
+     * Sets the translog.
+     *
+     * @param translog the translog
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setTranslog(boolean translog) {
+        request.translog(translog);
+        return this;
+    }
+
+    /**
+     * Sets the request cache.
+     *
+     * @param requestCache the request cache
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setRequestCache(boolean requestCache) {
+        request.requestCache(requestCache);
+        return this;
+    }
+
+    /**
+     * Sets the recovery.
+     *
+     * @param recovery the recovery
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setRecovery(boolean recovery) {
+        request.recovery(recovery);
+        return this;
+    }
+
+    /**
+     * Sets the include segment file sizes.
+     *
+     * @param includeSegmentFileSizes the include segment file sizes
+     * @return the value
+     */
+    public IndicesStatsRequestBuilder setIncludeSegmentFileSizes(boolean includeSegmentFileSizes) {
+        request.includeSegmentFileSizes(includeSegmentFileSizes);
+        return this;
+    }
 }

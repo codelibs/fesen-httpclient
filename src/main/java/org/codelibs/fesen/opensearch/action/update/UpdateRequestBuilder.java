@@ -70,6 +70,351 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
     }
 
     /**
+     * Controls the shard routing of the request. Using this value to hash the shard
+     * and not the id.
+     *
+     * @param routing the routing
+     * @return the result
+     */
+    public UpdateRequestBuilder setRouting(String routing) {
+        request.routing(routing);
+        return this;
+    }
+
+    /**
+     * Indicate that _source should be returned with every hit, with an
+     * "include" and/or "exclude" set which can include simple wildcard
+     * elements.
+     *
+     * @param include
+     *            An optional include (optionally wildcarded) pattern to filter
+     *            the returned _source
+     * @param exclude
+     *            An optional exclude (optionally wildcarded) pattern to filter
+     *            the returned _source
+     *
+     * @return the result
+     */
+    public UpdateRequestBuilder setFetchSource(@Nullable String include, @Nullable String exclude) {
+        request.fetchSource(include, exclude);
+        return this;
+    }
+
+    /**
+     * Indicate that _source should be returned, with an
+     * "include" and/or "exclude" set which can include simple wildcard
+     * elements.
+     *
+     * @param includes
+     *            An optional list of include (optionally wildcarded) pattern to
+     *            filter the returned _source
+     * @param excludes
+     *            An optional list of exclude (optionally wildcarded) pattern to
+     *            filter the returned _source
+     *
+     * @return the result
+     */
+    public UpdateRequestBuilder setFetchSource(@Nullable String[] includes, @Nullable String[] excludes) {
+        request.fetchSource(includes, excludes);
+        return this;
+    }
+
+    /**
+     * Indicates whether the response should contain the updated _source.
+     *
+     * @param fetchSource the fetch source
+     * @return the result
+     */
+    public UpdateRequestBuilder setFetchSource(boolean fetchSource) {
+        request.fetchSource(fetchSource);
+        return this;
+    }
+
+    /**
+     * Sets the version, which will cause the index operation to only be performed if a matching
+     * version exists and no changes happened on the doc since then.
+     *
+     * @param version the version
+     * @return the result
+     */
+    public UpdateRequestBuilder setVersion(long version) {
+        request.version(version);
+        return this;
+    }
+
+    /**
+     * Sets the versioning type. Defaults to {@link org.codelibs.fesen.opensearch.index.VersionType#INTERNAL}.
+     *
+     * @param versionType the version type
+     * @return the result
+     */
+    public UpdateRequestBuilder setVersionType(VersionType versionType) {
+        request.versionType(versionType);
+        return this;
+    }
+
+    /**
+     * only perform this update request if the document was last modification was assigned the given
+     * sequence number. Must be used in combination with {@link #setIfPrimaryTerm(long)}
+     *
+     * If the document last modification was assigned a different sequence number a
+     * {@link org.codelibs.fesen.opensearch.index.engine.VersionConflictEngineException} will be thrown.
+     *
+     * @param seqNo the seq no
+     * @return the result
+     */
+    public UpdateRequestBuilder setIfSeqNo(long seqNo) {
+        request.setIfSeqNo(seqNo);
+        return this;
+    }
+
+    /**
+     * only perform this update request if the document was last modification was assigned the given
+     * primary term. Must be used in combination with {@link #setIfSeqNo(long)}
+     *
+     * If the document last modification was assigned a different term a
+     * {@link org.codelibs.fesen.opensearch.index.engine.VersionConflictEngineException} will be thrown.
+     *
+     * @param term the term
+     * @return the result
+     */
+    public UpdateRequestBuilder setIfPrimaryTerm(long term) {
+        request.setIfPrimaryTerm(term);
+        return this;
+    }
+
+    /**
+     * Sets the number of shard copies that must be active before proceeding with the write.
+     * See {@link ReplicationRequest#waitForActiveShards(ActiveShardCount)} for details.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the result
+     */
+    public UpdateRequestBuilder setWaitForActiveShards(ActiveShardCount waitForActiveShards) {
+        request.waitForActiveShards(waitForActiveShards);
+        return this;
+    }
+
+    /**
+     * A shortcut for {@link #setWaitForActiveShards(ActiveShardCount)} where the numerical
+     * shard count is passed in, instead of having to first call {@link ActiveShardCount#from(int)}
+     * to get the ActiveShardCount.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the result
+     */
+    public UpdateRequestBuilder setWaitForActiveShards(final int waitForActiveShards) {
+        return setWaitForActiveShards(ActiveShardCount.from(waitForActiveShards));
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param indexRequest the index request
+     * @return the result
+     */
+    public UpdateRequestBuilder setDoc(IndexRequest indexRequest) {
+        request.doc(indexRequest);
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param source the source
+     * @return the result
+     */
+    public UpdateRequestBuilder setDoc(Map<String, Object> source) {
+        request.doc(source);
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param source the source
+     * @param contentType the content type
+     * @return the result
+     */
+    public UpdateRequestBuilder setDoc(Map<String, Object> source, MediaType contentType) {
+        request.doc(source, contentType);
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequestBuilder setDoc(String source, MediaType mediaType) {
+        request.doc(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequestBuilder setDoc(byte[] source, MediaType mediaType) {
+        request.doc(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param source the source
+     * @param offset the offset
+     * @param length the length
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequestBuilder setDoc(byte[] source, int offset, int length, MediaType mediaType) {
+        request.doc(source, offset, length, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified, the doc provided
+     * is a field and value pairs.
+     *
+     * @param mediaType the media type
+     * @param source the source
+     * @return the result
+     */
+    public UpdateRequestBuilder setDoc(MediaType mediaType, Object... source) {
+        request.doc(mediaType, source);
+        return this;
+    }
+
+    /**
+     * Sets the index request to be used if the document does not exists. Otherwise, a
+     * DocumentMissingException is thrown.
+     *
+     * @param indexRequest the index request
+     * @return the result
+     */
+    public UpdateRequestBuilder setUpsert(IndexRequest indexRequest) {
+        request.upsert(indexRequest);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists.
+     *
+     * @param source the source
+     * @return the result
+     */
+    public UpdateRequestBuilder setUpsert(XContentBuilder source) {
+        request.upsert(source);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequestBuilder setUpsert(Map<String, Object> source, MediaType mediaType) {
+        request.upsert(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequestBuilder setUpsert(String source, MediaType mediaType) {
+        request.upsert(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequestBuilder setUpsert(byte[] source, MediaType mediaType) {
+        request.upsert(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists.
+     *
+     * @param source the source
+     * @param offset the offset
+     * @param length the length
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequestBuilder setUpsert(byte[] source, int offset, int length, MediaType mediaType) {
+        request.upsert(source, offset, length, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists. The doc
+     * includes field and value pairs.
+     *
+     * @param source the source
+     * @return the result
+     */
+    public UpdateRequestBuilder setUpsert(Object... source) {
+        request.upsert(source);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists. The doc
+     * includes field and value pairs.
+     *
+     * @param mediaType the media type
+     * @param source the source
+     * @return the result
+     */
+    public UpdateRequestBuilder setUpsert(MediaType mediaType, Object... source) {
+        request.upsert(mediaType, source);
+        return this;
+    }
+
+    /**
+     * Sets whether to perform extra effort to detect noop updates via docAsUpsert.
+     * Defaults to true.
+     *
+     * @param detectNoop the detect noop
+     * @return the result
+     */
+    public UpdateRequestBuilder setDetectNoop(boolean detectNoop) {
+        request.detectNoop(detectNoop);
+        return this;
+    }
+
+    /**
+     * Sets whether the script should be run in the case of an insert
+     *
+     * @param scriptedUpsert the scripted upsert
+     * @return the result
+     */
+    public UpdateRequestBuilder setScriptedUpsert(boolean scriptedUpsert) {
+        request.scriptedUpsert(scriptedUpsert);
+        return this;
+    }
+
+
+    /**
      * Sets the id of the indexed document.
      *
      * @param id the identifier

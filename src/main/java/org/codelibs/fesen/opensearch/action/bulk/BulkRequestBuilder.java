@@ -84,6 +84,87 @@ public class BulkRequestBuilder extends ActionRequestBuilder<BulkRequest, BulkRe
      * (for example, if no id is provided, one will be generated, or usage of the create flag).
      *
      * @param request the request
+     * @return the result
+     */
+    public BulkRequestBuilder add(IndexRequest request) {
+        super.request.add(request);
+        return this;
+    }
+
+    /**
+     * Sets the number of shard copies that must be active before proceeding with the write.
+     * See {@link ReplicationRequest#waitForActiveShards(ActiveShardCount)} for details.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the result
+     */
+    public BulkRequestBuilder setWaitForActiveShards(ActiveShardCount waitForActiveShards) {
+        request.waitForActiveShards(waitForActiveShards);
+        return this;
+    }
+
+    /**
+     * A shortcut for {@link #setWaitForActiveShards(ActiveShardCount)} where the numerical
+     * shard count is passed in, instead of having to first call {@link ActiveShardCount#from(int)}
+     * to get the ActiveShardCount.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the result
+     */
+    public BulkRequestBuilder setWaitForActiveShards(final int waitForActiveShards) {
+        return setWaitForActiveShards(ActiveShardCount.from(waitForActiveShards));
+    }
+
+    /**
+     * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
+     *
+     * @param timeout the timeout
+     * @return the result
+     */
+    public final BulkRequestBuilder setTimeout(TimeValue timeout) {
+        request.timeout(timeout);
+        return this;
+    }
+
+    /**
+     * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
+     *
+     * @param timeout the timeout
+     * @return the result
+     */
+    public final BulkRequestBuilder setTimeout(String timeout) {
+        request.timeout(timeout);
+        return this;
+    }
+
+    /**
+     * Sets the pipeline.
+     *
+     * @param globalPipeline the global pipeline
+     * @return the value
+     */
+    public BulkRequestBuilder pipeline(String globalPipeline) {
+        request.pipeline(globalPipeline);
+        return this;
+    }
+
+    /**
+     * Sets the routing.
+     *
+     * @param globalRouting the global routing
+     * @return the value
+     */
+    public BulkRequestBuilder routing(String globalRouting) {
+        request.routing(globalRouting);
+        return this;
+    }
+
+
+    /**
+     * Adds an {@link IndexRequest} to the list of actions to execute. Follows the same behavior of {@link IndexRequest}
+     * (for example, if no id is provided, one will be generated, or usage of the create flag).
+     *
+     * @param request the request
      * @return this instance
      */
     public BulkRequestBuilder add(IndexRequestBuilder request) {

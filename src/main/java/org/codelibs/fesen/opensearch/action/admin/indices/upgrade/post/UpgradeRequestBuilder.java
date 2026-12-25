@@ -54,4 +54,15 @@ public class UpgradeRequestBuilder extends BroadcastOperationRequestBuilder<Upgr
     public UpgradeRequestBuilder(OpenSearchClient client, UpgradeAction action) {
         super(client, action, new UpgradeRequest());
     }
+
+    /**
+     *  Should the upgrade only the ancient (older major version of Lucene) segments?
+     *
+     * @param upgradeOnlyAncientSegments the upgrade only ancient segments
+     * @return the result
+     */
+    public UpgradeRequestBuilder setUpgradeOnlyAncientSegments(boolean upgradeOnlyAncientSegments) {
+        request.upgradeOnlyAncientSegments(upgradeOnlyAncientSegments);
+        return this;
+    }
 }

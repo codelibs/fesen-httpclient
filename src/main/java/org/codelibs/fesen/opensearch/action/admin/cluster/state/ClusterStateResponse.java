@@ -82,6 +82,26 @@ public class ClusterStateResponse extends ActionResponse {
     }
 
     /**
+     * The name of the cluster.
+     *
+     * @return the result
+     */
+    public ClusterName getClusterName() {
+        return this.clusterName;
+    }
+
+    /**
+     * Returns whether the request timed out waiting for a cluster state with a metadata version equal or
+     * higher than the specified metadata.
+     *
+     * @return the result
+     */
+    public boolean isWaitForTimedOut() {
+        return waitForTimedOut;
+    }
+
+
+    /**
      * The requested cluster state.  Only the parts of the cluster state that were
      * requested are included in the returned {@link ClusterState} instance.
      *

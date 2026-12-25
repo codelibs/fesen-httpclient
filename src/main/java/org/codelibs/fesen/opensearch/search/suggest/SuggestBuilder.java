@@ -88,6 +88,27 @@ public class SuggestBuilder implements Writeable, ToXContentObject {
         }
     }
 
+    /**
+     * Gets the global suggest text
+     *
+     * @return the result
+     */
+    @Nullable
+    public String getGlobalText() {
+        return globalText;
+    }
+
+    /**
+     * Get all the <code>Suggestions</code> that were added to the global {@link SuggestBuilder},
+     * together with their names
+     *
+     * @return the result
+     */
+    public Map<String, SuggestionBuilder<?>> getSuggestions() {
+        return suggestions;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeOptionalString(globalText);

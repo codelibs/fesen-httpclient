@@ -60,4 +60,51 @@ public class ForceMergeRequestBuilder extends BroadcastOperationRequestBuilder<
     public ForceMergeRequestBuilder(OpenSearchClient client, ForceMergeAction action) {
         super(client, action, new ForceMergeRequest());
     }
+
+    /**
+     * Will force merge the index down to &lt;= maxNumSegments. By default, will
+     * cause the merge process to merge down to half the configured number of
+     * segments.
+     *
+     * @param maxNumSegments the max num segments
+     * @return the result
+     */
+    public ForceMergeRequestBuilder setMaxNumSegments(int maxNumSegments) {
+        request.maxNumSegments(maxNumSegments);
+        return this;
+    }
+
+    /**
+     * Should the merge only expunge deletes from the index, without full merging.
+     * Defaults to full merging ({@code false}).
+     *
+     * @param onlyExpungeDeletes the only expunge deletes
+     * @return the result
+     */
+    public ForceMergeRequestBuilder setOnlyExpungeDeletes(boolean onlyExpungeDeletes) {
+        request.onlyExpungeDeletes(onlyExpungeDeletes);
+        return this;
+    }
+
+    /**
+     * Should flush be performed after the merge. Defaults to {@code true}.
+     *
+     * @param flush the flush
+     * @return the result
+     */
+    public ForceMergeRequestBuilder setFlush(boolean flush) {
+        request.flush(flush);
+        return this;
+    }
+
+    /**
+     * Should force merge only performed on primary shards. Defaults to {@code false}.
+     *
+     * @param primaryOnly the primary only
+     * @return the result
+     */
+    public ForceMergeRequestBuilder setPrimaryOnly(boolean primaryOnly) {
+        request.primaryOnly(primaryOnly);
+        return this;
+    }
 }

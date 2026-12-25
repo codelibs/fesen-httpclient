@@ -147,6 +147,25 @@ public class TermVectorsResponse extends ActionResponse implements ToXContentObj
         }
     }
 
+    /**
+     * Returns the took.
+     *
+     * @return the took
+     */
+    public TimeValue getTook() {
+        return new TimeValue(tookInMillis);
+    }
+
+    /**
+     * Returns the version.
+     *
+     * @return the version
+     */
+    public Long getVersion() {
+        return docVersion;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeString(index);

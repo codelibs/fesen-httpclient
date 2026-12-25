@@ -126,6 +126,56 @@ public class GetIndexRequest extends ClusterInfoRequest<GetIndexRequest> {
 
     }
 
+    /**
+     * Sets the features.
+     *
+     * @param features the features
+     * @return the value
+     */
+    public GetIndexRequest features(Feature... features) {
+        if (features == null) {
+            throw new IllegalArgumentException("features cannot be null");
+        } else {
+            this.features = features;
+        }
+        return this;
+    }
+
+    /**
+     * Adds the features.
+     *
+     * @param features the features
+     * @return the value
+     */
+    public GetIndexRequest addFeatures(Feature... features) {
+        if (this.features == DEFAULT_FEATURES) {
+            return features(features);
+        } else {
+            return features(ArrayUtils.concat(features(), features, Feature.class));
+        }
+    }
+
+    /**
+     * Returns the features.
+     *
+     * @return the value
+     */
+    public Feature[] features() {
+        return features;
+    }
+
+    /**
+     * Sets the value of "include_defaults".
+     *
+     * @param includeDefaults value of "include_defaults" to be set.
+     * @return this request
+     */
+    public GetIndexRequest includeDefaults(boolean includeDefaults) {
+        this.includeDefaults = includeDefaults;
+        return this;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         return null;

@@ -104,6 +104,15 @@ public class HttpSearchAction extends HttpAction {
         final boolean hasPointInTime = request.source() != null && request.source().pointInTimeBuilder() != null;
         final CurlRequest curlRequest =
                 hasPointInTime ? client.getCurlRequest(POST, "/_search") : client.getCurlRequest(POST, "/_search", request.indices());
+        if (request.pipeline() != null) {
+            curlRequest.param("search_pipeline", request.pipeline());
+        }
+        if (request.getCancelAfterTimeInterval() != null) {
+            curlRequest.param("cancel_after_time_interval", request.getCancelAfterTimeInterval().getStringRep());
+        }
+        if (request.isPhaseTook() != null) {
+            curlRequest.param("phase_took", request.isPhaseTook().toString());
+        }
         curlRequest.param("typed_keys", "true");
         curlRequest.param("batched_reduce_size", Integer.toString(request.getBatchedReduceSize()));
         if (request.getPreFilterShardSize() != null) {

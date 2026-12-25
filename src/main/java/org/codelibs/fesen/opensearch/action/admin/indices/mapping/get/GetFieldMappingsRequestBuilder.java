@@ -58,6 +58,29 @@ public class GetFieldMappingsRequestBuilder extends ActionRequestBuilder<GetFiel
     }
 
     /**
+     * Adds the indices.
+     *
+     * @param indices the indices
+     * @return the value
+     */
+    public GetFieldMappingsRequestBuilder addIndices(String... indices) {
+        request.indices(ArrayUtils.concat(request.indices(), indices));
+        return this;
+    }
+
+    /**
+     * Indicates whether default mapping settings should be returned
+     *
+     * @param includeDefaults the include defaults
+     * @return the result
+     */
+    public GetFieldMappingsRequestBuilder includeDefaults(boolean includeDefaults) {
+        request.includeDefaults(includeDefaults);
+        return this;
+    }
+
+
+    /**
      * Sets the indices.
      *
      * @param indices the indices

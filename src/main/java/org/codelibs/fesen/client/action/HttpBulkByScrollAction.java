@@ -96,6 +96,9 @@ public abstract class HttpBulkByScrollAction extends HttpAction {
         if (!Float.isInfinite(requestsPerSecond)) {
             curlRequest.param("requests_per_second", Float.toString(requestsPerSecond));
         }
+        if (!AbstractBulkByScrollRequest.DEFAULT_SCROLL_TIMEOUT.equals(request.getScrollTime())) {
+            curlRequest.param("scroll", request.getScrollTime().getStringRep());
+        }
         final int slices = request.getSlices();
         if (slices != 1) {
             curlRequest.param("slices", slices == AbstractBulkByScrollRequest.AUTO_SLICES ? AbstractBulkByScrollRequest.AUTO_SLICES_VALUE

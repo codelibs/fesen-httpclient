@@ -143,6 +143,52 @@ public final class RolloverResponse extends ShardsAcknowledgedResponse implement
         this.shardsAcknowledged = shardsAcknowledged;
     }
 
+    /**
+     * Returns the name of the index that the request alias was pointing to
+     *
+     * @return the result
+     */
+    public String getOldIndex() {
+        return oldIndex;
+    }
+
+    /**
+     * Returns the name of the index that the request alias currently points to
+     *
+     * @return the result
+     */
+    public String getNewIndex() {
+        return newIndex;
+    }
+
+    /**
+     * Returns the statuses of all the request conditions
+     *
+     * @return the result
+     */
+    public Map<String, Boolean> getConditionStatus() {
+        return conditionStatus;
+    }
+
+    /**
+     * Returns if the rollover execution was skipped even when conditions were met
+     *
+     * @return the result
+     */
+    public boolean isDryRun() {
+        return dryRun;
+    }
+
+    /**
+     * Returns true if the rollover was not simulated and the conditions were met
+     *
+     * @return the result
+     */
+    public boolean isRolledOver() {
+        return rolledOver;
+    }
+
+
     @Override
     public boolean isShardsAcknowledged() {
         return shardsAcknowledged;

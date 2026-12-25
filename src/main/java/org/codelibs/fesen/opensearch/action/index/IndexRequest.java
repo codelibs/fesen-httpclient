@@ -201,6 +201,41 @@ public class IndexRequest extends ReplicatedWriteRequest<IndexRequest> implement
         this.index = index;
     }
 
+    /**
+     * Returns the source as map.
+     *
+     * @return the value
+     */
+    public Map<String, Object> sourceAsMap() {
+        return XContentHelper.convertToMap(source, false, contentType).v2();
+    }
+
+    /**
+     * Sets the document to index in bytes form.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public IndexRequest source(byte[] source, MediaType mediaType) {
+        return source(source, 0, source.length, mediaType);
+    }
+
+    /**
+     * Sets the document to index in bytes form (assumed to be safe to be used from different
+     * threads).
+     *
+     * @param source    The source to index
+     * @param offset    The offset in the byte array
+     * @param length    The length of the data
+     * @param mediaType The data format over the wire
+     * @return the result
+     */
+    public IndexRequest source(byte[] source, int offset, int length, MediaType mediaType) {
+        return source(new BytesArray(source, offset, length), mediaType);
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = super.validate();

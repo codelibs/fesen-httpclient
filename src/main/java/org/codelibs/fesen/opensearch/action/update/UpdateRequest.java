@@ -210,6 +210,350 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
         this.id = id;
     }
 
+    /**
+     * @deprecated Use {@link #script()} instead
+     * @return the result
+     */
+    @Deprecated
+    public String scriptString() {
+        return this.script == null ? null : this.script.getIdOrCode();
+    }
+
+    /**
+     * The script to execute. Note, make sure not to send different script each
+     * times and instead use script params if possible with the same
+     * (automatically compiled) script.
+     *
+     * @deprecated Use {@link #script(Script)} instead
+     * @param script the script
+     * @param scriptType the script type
+     * @param scriptParams the script params
+     * @return the result
+     */
+    @Deprecated
+    public UpdateRequest script(String script, ScriptType scriptType, @Nullable Map<String, Object> scriptParams) {
+        this.script = new Script(scriptType, Script.DEFAULT_SCRIPT_LANG, script, scriptParams);
+        return this;
+    }
+
+    /**
+     * The script to execute. Note, make sure not to send different script each
+     * times and instead use script params if possible with the same
+     * (automatically compiled) script.
+     *
+     * @param script
+     *            The script to execute
+     * @param scriptLang
+     *            The script language
+     * @param scriptType
+     *            The script type
+     * @param scriptParams
+     *            The script parameters
+     *
+     * @deprecated Use {@link #script(Script)} instead
+     * @return the result
+     */
+    @Deprecated
+    public UpdateRequest script(
+        String script,
+        @Nullable String scriptLang,
+        ScriptType scriptType,
+        @Nullable Map<String, Object> scriptParams
+    ) {
+        this.script = new Script(scriptType, scriptLang, script, scriptParams);
+        return this;
+    }
+
+    /**
+     * Indicate that _source should be returned with every hit, with an
+     * "include" and/or "exclude" set which can include simple wildcard
+     * elements.
+     *
+     * @param include
+     *            An optional include (optionally wildcarded) pattern to filter
+     *            the returned _source
+     * @param exclude
+     *            An optional exclude (optionally wildcarded) pattern to filter
+     *            the returned _source
+     *
+     * @return the result
+     */
+    public UpdateRequest fetchSource(@Nullable String include, @Nullable String exclude) {
+        FetchSourceContext context = this.fetchSourceContext == null ? FetchSourceContext.FETCH_SOURCE : this.fetchSourceContext;
+        String[] includes = include == null ? Strings.EMPTY_ARRAY : new String[] { include };
+        String[] excludes = exclude == null ? Strings.EMPTY_ARRAY : new String[] { exclude };
+        this.fetchSourceContext = new FetchSourceContext(context.fetchSource(), includes, excludes);
+        return this;
+    }
+
+    /**
+     * Indicate that _source should be returned, with an
+     * "include" and/or "exclude" set which can include simple wildcard
+     * elements.
+     *
+     * @param includes
+     *            An optional list of include (optionally wildcarded) pattern to
+     *            filter the returned _source
+     * @param excludes
+     *            An optional list of exclude (optionally wildcarded) pattern to
+     *            filter the returned _source
+     *
+     * @return the result
+     */
+    public UpdateRequest fetchSource(@Nullable String[] includes, @Nullable String[] excludes) {
+        FetchSourceContext context = this.fetchSourceContext == null ? FetchSourceContext.FETCH_SOURCE : this.fetchSourceContext;
+        this.fetchSourceContext = new FetchSourceContext(context.fetchSource(), includes, excludes);
+        return this;
+    }
+
+    /**
+     * Indicates whether the response should contain the updated _source.
+     *
+     * @param fetchSource the fetch source
+     * @return the result
+     */
+    public UpdateRequest fetchSource(boolean fetchSource) {
+        FetchSourceContext context = this.fetchSourceContext == null ? FetchSourceContext.FETCH_SOURCE : this.fetchSourceContext;
+        this.fetchSourceContext = new FetchSourceContext(fetchSource, context.includes(), context.excludes());
+        return this;
+    }
+
+    /**
+     * Gets the {@link FetchSourceContext} which defines how the _source should
+     * be fetched.
+     *
+     * @return the result
+     */
+    public FetchSourceContext fetchSource() {
+        return fetchSourceContext;
+    }
+
+    /**
+     * Sets the number of shard copies that must be active before proceeding with the write.
+     * See {@link ReplicationRequest#waitForActiveShards(ActiveShardCount)} for details.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the result
+     */
+    public UpdateRequest waitForActiveShards(ActiveShardCount waitForActiveShards) {
+        this.waitForActiveShards = waitForActiveShards;
+        return this;
+    }
+
+    /**
+     * A shortcut for {@link #waitForActiveShards(ActiveShardCount)} where the numerical
+     * shard count is passed in, instead of having to first call {@link ActiveShardCount#from(int)}
+     * to get the ActiveShardCount.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the result
+     */
+    public UpdateRequest waitForActiveShards(final int waitForActiveShards) {
+        return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param doc the doc
+     * @return the result
+     */
+    public UpdateRequest doc(IndexRequest doc) {
+        this.doc = doc;
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param source the source
+     * @return the result
+     */
+    public UpdateRequest doc(Map<String, Object> source) {
+        safeDoc().source(source);
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequest doc(Map<String, Object> source, MediaType mediaType) {
+        safeDoc().source(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequest doc(String source, MediaType mediaType) {
+        safeDoc().source(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequest doc(byte[] source, MediaType mediaType) {
+        safeDoc().source(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified.
+     *
+     * @param source the source
+     * @param offset the offset
+     * @param length the length
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequest doc(byte[] source, int offset, int length, MediaType mediaType) {
+        safeDoc().source(source, offset, length, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc to use for updates when a script is not specified, the doc provided
+     * is a field and value pairs.
+     *
+     * @param mediaType the media type
+     * @param source the source
+     * @return the result
+     */
+    public UpdateRequest doc(MediaType mediaType, Object... source) {
+        safeDoc().source(mediaType, source);
+        return this;
+    }
+
+    /**
+     * Sets the index request to be used if the document does not exists. Otherwise, a
+     * DocumentMissingException is thrown.
+     *
+     * @param upsertRequest the upsert request
+     * @return the result
+     */
+    public UpdateRequest upsert(IndexRequest upsertRequest) {
+        this.upsertRequest = upsertRequest;
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists.
+     *
+     * @param source the source
+     * @return the result
+     */
+    public UpdateRequest upsert(XContentBuilder source) {
+        safeUpsertRequest().source(source);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequest upsert(Map<String, Object> source, MediaType mediaType) {
+        safeUpsertRequest().source(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequest upsert(String source, MediaType mediaType) {
+        safeUpsertRequest().source(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists.
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequest upsert(byte[] source, MediaType mediaType) {
+        safeUpsertRequest().source(source, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists.
+     *
+     * @param source the source
+     * @param offset the offset
+     * @param length the length
+     * @param mediaType the media type
+     * @return the result
+     */
+    public UpdateRequest upsert(byte[] source, int offset, int length, MediaType mediaType) {
+        safeUpsertRequest().source(source, offset, length, mediaType);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists. The doc
+     * includes field and value pairs.
+     *
+     * @param source the source
+     * @return the result
+     */
+    public UpdateRequest upsert(Object... source) {
+        safeUpsertRequest().source(source);
+        return this;
+    }
+
+    /**
+     * Sets the doc source of the update request to be used when the document does not exists. The doc
+     * includes field and value pairs.
+     *
+     * @param mediaType the media type
+     * @param source the source
+     * @return the result
+     */
+    public UpdateRequest upsert(MediaType mediaType, Object... source) {
+        safeUpsertRequest().source(mediaType, source);
+        return this;
+    }
+
+    /**
+     * Should this update attempt to detect if it is a noop? Defaults to true.
+     *
+     * @return the result
+     */
+    public boolean detectNoop() {
+        return detectNoop;
+    }
+
+    /**
+     * Returns the scripted upsert.
+     *
+     * @return the value
+     */
+    public boolean scriptedUpsert() {
+        return this.scriptedUpsert;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = super.validate();

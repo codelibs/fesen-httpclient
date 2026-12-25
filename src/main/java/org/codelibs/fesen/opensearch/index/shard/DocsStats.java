@@ -100,6 +100,45 @@ public class DocsStats implements Writeable, ToXContentFragment {
     }
 
     /**
+     * Returns the count.
+     *
+     * @return the count
+     */
+    public long getCount() {
+        return this.count;
+    }
+
+    /**
+     * Returns the deleted.
+     *
+     * @return the deleted
+     */
+    public long getDeleted() {
+        return this.deleted;
+    }
+
+    /**
+     * Returns the total size in bytes of all documents in this stats.
+     * This value may be more reliable than the size of the store in estimating the index size.
+     *
+     * @return the result
+     */
+    public long getTotalSizeInBytes() {
+        return totalSizeInBytes;
+    }
+
+    /**
+     * Returns the average size in bytes of all documents in this stats.
+     *
+     * @return the result
+     */
+    public long getAverageSizeInBytes() {
+        long totalDocs = count + deleted;
+        return totalDocs == 0 ? 0 : totalSizeInBytes / totalDocs;
+    }
+
+
+    /**
      * Adds this instance.
      *
      * @param other the other instance

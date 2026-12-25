@@ -63,4 +63,26 @@ public class SimulatePipelineRequestBuilder extends ActionRequestBuilder<Simulat
         super(client, action, new SimulatePipelineRequest(source, mediaType));
     }
 
+
+    /**
+     * Set the id for the pipeline to simulate
+     *
+     * @param id the id
+     * @return the result
+     */
+    public SimulatePipelineRequestBuilder setId(String id) {
+        request.setId(id);
+        return this;
+    }
+
+    /**
+     * Enable or disable verbose mode
+     *
+     * @param verbose the verbose
+     * @return the result
+     */
+    public SimulatePipelineRequestBuilder setVerbose(boolean verbose) {
+        request.setVerbose(verbose);
+        return this;
+    }
 }

@@ -69,6 +69,9 @@ public class HttpCancelTasksAction extends HttpAction {
     protected CurlRequest getCurlRequest(final CancelTasksRequest request) {
         // RestCancelTasksAction
         final CurlRequest curlRequest = client.getCurlRequest(POST, "/_tasks/_cancel");
+        if (request.waitForCompletion()) {
+            curlRequest.param("wait_for_completion", "true");
+        }
         curlRequest.param("task_id", String.valueOf(request.getTaskId()));
         curlRequest.param("parent_task_id", String.valueOf(request.getParentTaskId()));
         if (request.getNodes() != null) {
