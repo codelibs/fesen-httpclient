@@ -18,6 +18,8 @@ package org.codelibs.fesen.client;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -27,6 +29,7 @@ import org.codelibs.fesen.client.EngineInfo.EngineType;
 import org.codelibs.fesen.opensearch.OpenSearchException;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndicesStatsResponse;
+import org.codelibs.fesen.opensearch.action.search.MultiSearchResponse;
 import org.codelibs.fesen.opensearch.action.search.SearchRequestBuilder;
 import org.codelibs.fesen.opensearch.action.search.SearchResponse;
 import org.codelibs.fesen.opensearch.action.search.SearchType;
@@ -117,6 +120,13 @@ final class RequestOptionsChecks {
             final SearchRequestBuilder builder = client.prepareSearch(INDEX).setCancelAfterTimeInterval(TimeValue.timeValueSeconds(30));
             builder.request().pipeline("_none").setPhaseTook(true);
             assertEquals(3, get(builder).getHits().getHits().length);
+
+            final SearchRequestBuilder without = client.prepareSearch(INDEX);
+            without.request().setPhaseTook(false);
+            final MultiSearchResponse.Item[] items =
+                    client.prepareMultiSearch().add(builder).add(without).execute().actionGet(TIMEOUT).getResponses();
+            assertNotNull(items[0].getResponse().getPhaseTook());
+            assertNull(items[1].getResponse().getPhaseTook());
         }
     }
 
