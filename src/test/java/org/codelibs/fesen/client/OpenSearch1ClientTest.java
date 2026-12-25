@@ -482,6 +482,11 @@ class OpenSearch1ClientTest {
     }
 
     @Test
+    void test_aggregation_types() {
+        AggregationChecks.check(client, false, false);
+    }
+
+    @Test
     void test_indices_aliases() throws Exception {
         final String index = "test_indices_aliases";
         final String alias1 = "test_alias1";
@@ -1453,10 +1458,5 @@ class OpenSearch1ClientTest {
                         "test_pit_unsupported");
         assertThrows(UnsupportedOperationException.class,
                 () -> client.execute(org.codelibs.fesen.opensearch.action.search.CreatePitAction.INSTANCE, createPitRequest).actionGet());
-    }
-
-    @Test
-    void test_aggregation_types() {
-        AggregationChecks.check(client, false, false);
     }
 }

@@ -480,6 +480,11 @@ class Elasticsearch7ClientTest {
     }
 
     @Test
+    void test_aggregation_types() {
+        AggregationChecks.check(client, true, false);
+    }
+
+    @Test
     void test_indices_aliases() throws Exception {
         final String index = "test_indices_aliases";
         final String alias1 = "test_alias1";
@@ -1482,10 +1487,5 @@ class Elasticsearch7ClientTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> client.execute(org.codelibs.fesen.opensearch.action.search.DeletePitAction.INSTANCE,
                         new org.codelibs.fesen.opensearch.action.search.DeletePitRequest("_all")).actionGet());
-    }
-
-    @Test
-    void test_aggregation_types() {
-        AggregationChecks.check(client, true, false);
     }
 }
