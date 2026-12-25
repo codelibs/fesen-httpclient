@@ -14,8 +14,12 @@ The same applies to the names of pipelines and stored scripts. The names of indi
 
 Earlier versions did not check the HTTP status of a response, and many requests returned an empty or wrong result for an error. From 3.11.0 a status of 400 or higher is passed to the listener as an `OpenSearchException` with that status, or thrown by `actionGet()`. For example, `prepareGetIndex()` for a missing index returned an index named `error`, and `prepareGetSettings()` returned no settings. Both now fail with `NOT_FOUND`.
 
-Responses that are not errors are read as before: a missing document, alias, pipeline or template is an empty result, and a search with failed shards returns the hits of the other shards.
+Responses that are not errors are read as before: a missing document, alias, pipeline or legacy index template is an empty result, and a search with failed shards returns the hits of the other shards.
 
 ### TLS settings
 
 The client is no longer created when the file of `http.ssl.certificate_authorities` cannot be loaded. Earlier versions logged a warning and used the default certificates of the JVM. Correct the path, or remove the setting to use the default certificates. The file must contain only certificates; one that also has a private key is rejected.
+
+### JSON of range queries
+
+Range queries are written with `gt`, `gte`, `lt` and `lte` instead of `from`, `to`, `include_lower` and `include_upper`, which Elasticsearch 9 rejects. The meaning is the same. Update code that compares the JSON of a query.

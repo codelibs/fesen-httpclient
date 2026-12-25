@@ -254,15 +254,6 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
     private static final Text SINGLE_MAPPING_TYPE = new Text(MapperService.SINGLE_MAPPING_NAME);
 
     /**
-     * Returns the doc id.
-     *
-     * @return the value
-     */
-    public int docId() {
-        return this.docId;
-    }
-
-    /**
      * If this is a nested hit then nested reference information is returned otherwise <code>null</code> is returned.
      *
      * @return the nested identity

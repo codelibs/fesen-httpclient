@@ -57,7 +57,7 @@ public class HttpGetComponentTemplateAction extends HttpAction {
     public void execute(final GetComponentTemplateAction.Request request,
             final ActionListener<GetComponentTemplateAction.Response> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 listener.onResponse(fromXContent(parser));
             } catch (final Exception e) {
                 listener.onFailure(toOpenSearchException(response, e));

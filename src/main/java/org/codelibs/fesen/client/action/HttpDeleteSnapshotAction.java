@@ -79,6 +79,7 @@ public class HttpDeleteSnapshotAction extends HttpAction {
             pathBuf.append('/').append(UrlUtils.encode(Arrays.stream(request.snapshots()).collect(Collectors.joining(","))));
         }
         final CurlRequest curlRequest = client.getCurlRequest(DELETE, pathBuf.toString());
+        client.extendReadTimeout(curlRequest, null); // the server answers when it is done
         if (request.masterNodeTimeout() != null) {
             setClusterManagerTimeout(curlRequest, request.masterNodeTimeout());
         }

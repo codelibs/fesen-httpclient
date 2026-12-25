@@ -69,6 +69,7 @@ public class HttpCloneSnapshotAction extends HttpAction {
     protected CurlRequest getCurlRequest(final CloneSnapshotRequest request) {
         final CurlRequest curlRequest = client.getCurlRequest(PUT, "/_snapshot/" + UrlUtils.encode(request.repository()) + "/"
                 + UrlUtils.encode(request.source()) + "/_clone/" + UrlUtils.encode(request.target()));
+        client.extendReadTimeout(curlRequest, null); // the server answers when it is done
         if (request.clusterManagerNodeTimeout() != null) {
             setClusterManagerTimeout(curlRequest, request.clusterManagerNodeTimeout());
         }

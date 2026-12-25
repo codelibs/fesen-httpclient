@@ -803,10 +803,11 @@ public class HttpClient extends HttpAbstractClient {
         sslSocketFactory = createSSLSocketFactory(settings);
         proxy = createProxy(settings);
         proxyAuth = createProxyAuthentication(settings);
+        final long heartbeatInterval = settings.getAsLong("http.heartbeat_interval", 10000L);
+        this.threadPool = createThreadPool(settings);
         // it starts a timer, so create it after the settings that may be rejected
         nodeManager = new NodeManager(hosts, this);
-        nodeManager.setHeartbeatInterval(settings.getAsLong("http.heartbeat_interval", 10000L));
-        this.threadPool = createThreadPool(settings);
+        nodeManager.setHeartbeatInterval(heartbeatInterval);
 
         namedXContentRegistry = new NamedXContentRegistry(
                 Stream.of(getDefaultNamedXContents().stream(), getProvidedNamedXContents().stream(), namedXContentEntries.stream())

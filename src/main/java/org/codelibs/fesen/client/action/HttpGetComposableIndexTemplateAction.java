@@ -57,7 +57,7 @@ public class HttpGetComposableIndexTemplateAction extends HttpAction {
     public void execute(final GetComposableIndexTemplateAction.Request request,
             final ActionListener<GetComposableIndexTemplateAction.Response> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 listener.onResponse(fromXContent(parser));
             } catch (final Exception e) {
                 listener.onFailure(toOpenSearchException(response, e));

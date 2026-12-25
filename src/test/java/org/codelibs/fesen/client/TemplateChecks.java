@@ -16,6 +16,7 @@
 package org.codelibs.fesen.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -23,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.codelibs.fesen.client.EngineInfo.EngineType;
+import org.codelibs.fesen.opensearch.OpenSearchException;
 import org.codelibs.fesen.opensearch.action.admin.indices.datastream.CreateDataStreamAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.datastream.DataStreamAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.datastream.DeleteDataStreamAction;
@@ -79,6 +81,13 @@ final class TemplateChecks {
         assertTrue(componentTemplate.template().mappings().string().contains("keyword"));
         assertTrue(client.execute(GetComponentTemplateAction.INSTANCE, new GetComponentTemplateAction.Request()).actionGet(TIMEOUT)
                 .getComponentTemplates().containsKey(COMPONENT));
+
+        assertTrue(client.execute(GetComponentTemplateAction.INSTANCE, new GetComponentTemplateAction.Request("test_missing*"))
+                .actionGet(TIMEOUT).getComponentTemplates().isEmpty());
+        assertTrue(client.execute(GetComposableIndexTemplateAction.INSTANCE, new GetComposableIndexTemplateAction.Request("test_missing*"))
+                .actionGet(TIMEOUT).indexTemplates().isEmpty());
+        assertThrows(OpenSearchException.class, () -> client
+                .execute(GetComponentTemplateAction.INSTANCE, new GetComponentTemplateAction.Request("test_missing")).actionGet(TIMEOUT));
 
         final PutComposableIndexTemplateAction.Request request =
                 new PutComposableIndexTemplateAction.Request(TEMPLATE).indexTemplate(new ComposableIndexTemplate(List.of(STREAM + "*"),

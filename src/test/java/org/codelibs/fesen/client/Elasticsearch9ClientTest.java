@@ -141,6 +141,7 @@ class Elasticsearch9ClientTest {
     static void startServer() {
         server = new GenericContainer<>(DockerImageName.parse(imageTag))//
                 .withEnv("discovery.type", "single-node")//
+                .withEnv("path.repo", "/tmp/repo")//
                 .withEnv("xpack.security.enabled", "false")//
                 .withExposedPorts(9200)//
                 .withStartupAttempts(3);
@@ -184,6 +185,46 @@ class Elasticsearch9ClientTest {
     @AfterAll
     static void tearDownAll() {
         server.stop();
+    }
+
+    @Test
+    void test_aggregation_types() {
+        AggregationChecks.check(client, true, false);
+    }
+
+    @Test
+    void test_cluster_apis() throws Exception {
+        ClusterApiChecks.check(client);
+    }
+
+    @Test
+    void test_indices_options() {
+        IndicesChecks.checkIndicesOptions(client);
+    }
+
+    @Test
+    void test_get_field_mappings_of_several_fields() {
+        IndicesChecks.checkFieldMappings(client);
+    }
+
+    @Test
+    void test_composable_templates() throws Exception {
+        TemplateChecks.check(client);
+    }
+
+    @Test
+    void test_request_options() {
+        RequestOptionsChecks.check(client);
+    }
+
+    @Test
+    void test_document_ids() {
+        RequestEncodingChecks.checkDocumentIds(client);
+    }
+
+    @Test
+    void test_long_scroll_id() {
+        RequestEncodingChecks.checkLongScrollId(client);
     }
 
     @Test

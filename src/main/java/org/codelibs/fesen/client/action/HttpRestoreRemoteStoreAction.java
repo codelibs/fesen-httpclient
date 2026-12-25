@@ -72,6 +72,7 @@ public class HttpRestoreRemoteStoreAction extends HttpAction {
         }
         if (request.waitForCompletion()) {
             curlRequest.param("wait_for_completion", "true");
+            client.extendReadTimeout(curlRequest, null);
         }
         if (request.restoreAllShards()) {
             curlRequest.param("restore_all_shards", "true");
