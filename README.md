@@ -93,7 +93,7 @@ The second constructor argument is a `ThreadPool`. Passing `null` is fine; `Http
 |---|---|
 | `fesen.username` | HTTP Basic authentication username |
 | `fesen.password` | HTTP Basic authentication password |
-| `http.ssl.certificate_authorities` | Path to a PEM file with the CA certificates to trust. The client is not created if the file cannot be loaded |
+| `http.ssl.certificate_authorities` | Path to a PEM file with the CA certificates to trust. The default certificates of the JVM are used if the file cannot be loaded |
 | `http.ssl.keystore.path` | Path to a PKCS#12 or JKS file with the client certificate |
 | `http.ssl.keystore.password` | Password of the key store and its key |
 

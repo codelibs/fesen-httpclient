@@ -17,6 +17,7 @@ package org.codelibs.fesen.client;
 
 import static java.util.stream.Collectors.toList;
 
+import java.io.ByteArrayInputStream;
 import java.io.FileInputStream;
 import java.io.File;
 import java.io.IOException;
@@ -34,6 +35,7 @@ import java.security.KeyStore;
 import java.security.cert.Certificate;
 import java.security.cert.CertificateFactory;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -1653,10 +1655,11 @@ public class HttpClient extends HttpAbstractClient {
      * Creates an SSL socket factory from the http.ssl settings.
      * http.ssl.certificate_authorities is a PEM file with the certificates to trust, and http.ssl.keystore.path
      * is a PKCS#12 or JKS file with the client certificate.
+     * The default certificates of the JVM are trusted if the PEM file cannot be loaded.
      *
      * @param settings the client settings
-     * @return the SSL socket factory, or null if none of the settings is given
-     * @throws OpenSearchException if a file cannot be loaded
+     * @return the SSL socket factory, or null to use the default one of the JVM
+     * @throws OpenSearchException if the key store cannot be loaded
      */
     protected SSLSocketFactory createSSLSocketFactory(final Settings settings) {
         final String certificateAuthorities = settings.get("http.ssl.certificate_authorities");
@@ -1664,12 +1667,19 @@ public class HttpClient extends HttpAbstractClient {
         if (logger.isDebugEnabled()) {
             logger.debug("http.ssl.certificate_authorities: {}, http.ssl.keystore.path: {}", certificateAuthorities, keyStorePath);
         }
-        if (certificateAuthorities == null && keyStorePath == null) {
+        // null means the default of the JVM
+        TrustManager[] trustManagers = null;
+        if (certificateAuthorities != null) {
+            try {
+                trustManagers = createTrustManagers(certificateAuthorities);
+            } catch (final Exception e) {
+                logger.warn("Failed to load {}. The default certificates of the JVM are used.", certificateAuthorities, e);
+            }
+        }
+        if (trustManagers == null && keyStorePath == null) {
             return null;
         }
         try {
-            // null means the default of the JVM
-            final TrustManager[] trustManagers = certificateAuthorities != null ? createTrustManagers(certificateAuthorities) : null;
             final KeyManager[] keyManagers =
                     keyStorePath != null ? createKeyManagers(keyStorePath, settings.get("http.ssl.keystore.password", "")) : null;
             final SSLContext sslContext = SSLContext.getInstance("TLS");
@@ -1683,13 +1693,9 @@ public class HttpClient extends HttpAbstractClient {
     private TrustManager[] createTrustManagers(final String path) throws IOException, GeneralSecurityException {
         final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
         keyStore.load(null, null);
-        try (final InputStream in = new FileInputStream(path)) {
-            int index = 0;
-            for (final Certificate certificate : CertificateFactory.getInstance("X.509").generateCertificates(in)) {
-                keyStore.setCertificateEntry("ca" + index++, certificate);
-            }
-        } catch (final IOException | GeneralSecurityException e) {
-            throw new CertificateException("Failed to read the certificates of " + path, e);
+        int index = 0;
+        for (final Certificate certificate : readCertificates(path)) {
+            keyStore.setCertificateEntry("ca" + index++, certificate);
         }
         if (keyStore.size() == 0) {
             throw new CertificateException("No certificate in " + path);
@@ -1697,6 +1703,32 @@ public class HttpClient extends HttpAbstractClient {
         final TrustManagerFactory factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
         factory.init(keyStore);
         return factory.getTrustManagers();
+    }
+
+    private Collection<? extends Certificate> readCertificates(final String path) throws IOException, GeneralSecurityException {
+        final CertificateFactory factory = CertificateFactory.getInstance("X.509");
+        final byte[] content;
+        try (final InputStream in = new FileInputStream(path)) {
+            content = in.readAllBytes();
+        }
+        try {
+            return factory.generateCertificates(new ByteArrayInputStream(content));
+        } catch (final CertificateException e) {
+            // the file has something else, such as a private key: use the certificates before it
+            final List<Certificate> certificates = new ArrayList<>();
+            final InputStream in = new ByteArrayInputStream(content);
+            try {
+                while (true) {
+                    certificates.add(factory.generateCertificate(in));
+                }
+            } catch (final CertificateException ignored) {
+                if (certificates.isEmpty()) {
+                    throw e;
+                }
+            }
+            logger.warn("{} has data other than certificates. Only the first {} certificate(s) are used.", path, certificates.size());
+            return certificates;
+        }
     }
 
     private KeyManager[] createKeyManagers(final String path, final String password) throws IOException, GeneralSecurityException {

@@ -16,6 +16,7 @@
 package org.codelibs.fesen.client;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
@@ -67,6 +68,8 @@ class HttpClientSslTest {
         createKeyStore("other");
         // the certificate of the server is not the first one
         Files.writeString(dir.resolve("bundle.pem"), pem("other") + pem("server"));
+        Files.writeString(dir.resolve("with-key.pem"),
+                pem("other") + pem("server") + toPem("PRIVATE KEY", load("server").getKey("server", PASSWORD.toCharArray()).getEncoded()));
         Files.writeString(dir.resolve("other.pem"), pem("other"));
         Files.writeString(dir.resolve("empty.pem"), "");
 
@@ -120,9 +123,12 @@ class HttpClientSslTest {
     }
 
     private static String pem(final String name) throws Exception {
-        return "-----BEGIN CERTIFICATE-----\n"
-                + java.util.Base64.getMimeEncoder(64, new byte[] { '\n' }).encodeToString(load(name).getCertificate(name).getEncoded())
-                + "\n-----END CERTIFICATE-----\n";
+        return toPem("CERTIFICATE", load(name).getCertificate(name).getEncoded());
+    }
+
+    private static String toPem(final String type, final byte[] content) {
+        return "-----BEGIN " + type + "-----\n" + java.util.Base64.getMimeEncoder(64, new byte[] { '\n' }).encodeToString(content)
+                + "\n-----END " + type + "-----\n";
     }
 
     private static HttpClient createClient(final String authorities, final String keyStore, final String password) {
@@ -149,6 +155,23 @@ class HttpClientSslTest {
     }
 
     @Test
+    void test_bundleWithPrivateKey() throws Exception {
+        assertEquals(200, send(createClient("with-key.pem", "client.p12", PASSWORD)));
+    }
+
+    @Test
+    void test_unreadableAuthorities() throws Exception {
+        for (final String name : new String[] { "missing.pem", "empty.pem" }) {
+            final Settings settings = Settings.builder().put("http.ssl.certificate_authorities", dir.resolve(name).toString()).build();
+            try (HttpClient client = createClient(name, null, null)) {
+                assertNull(client.createSSLSocketFactory(settings), name);
+            }
+            // the server is verified with the default certificates of the JVM
+            assertThrows(CurlException.class, () -> send(createClient(name, "client.p12", PASSWORD)), name);
+        }
+    }
+
+    @Test
     void test_missingOrUntrustedCertificate() {
         assertThrows(CurlException.class, () -> send(createClient("bundle.pem", null, null)));
         assertThrows(CurlException.class, () -> send(createClient("other.pem", "client.p12", PASSWORD)));
@@ -156,10 +179,8 @@ class HttpClientSslTest {
     }
 
     @Test
-    void test_unreadableFiles() {
+    void test_unreadableKeyStore() {
         final Set<Thread> timers = getTimers();
-        assertThrows(OpenSearchException.class, () -> createClient("missing.pem", null, null));
-        assertThrows(OpenSearchException.class, () -> createClient("empty.pem", null, null));
         assertThrows(OpenSearchException.class, () -> createClient(null, "missing.p12", PASSWORD));
         assertThrows(OpenSearchException.class, () -> createClient(null, "client.p12", "wrong"));
         final Set<Thread> newTimers = getTimers();
