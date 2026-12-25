@@ -83,6 +83,7 @@ public abstract class HttpBulkByScrollAction extends HttpAction {
     protected void setCommonParams(final CurlRequest curlRequest, final AbstractBulkByScrollRequest<?> request) {
         // AbstractBaseReindexRestHandler#setCommonOptions
         curlRequest.param("wait_for_completion", "true");
+        client.extendReadTimeout(curlRequest, null);
         if (request.isRefresh()) {
             curlRequest.param("refresh", "true");
         }
