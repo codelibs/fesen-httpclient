@@ -103,6 +103,9 @@ public class EngineInfo {
             if (number.startsWith("8.")) {
                 return EngineType.ELASTICSEARCH8;
             }
+            if (number.startsWith("9.")) {
+                return EngineType.ELASTICSEARCH9;
+            }
         } else if (distribution.startsWith("opensearch")) {
             if (number.startsWith("1.")) {
                 return EngineType.OPENSEARCH1;
@@ -150,6 +153,8 @@ public class EngineInfo {
         ELASTICSEARCH7,
         /** Elasticsearch 8.x. */
         ELASTICSEARCH8,
+        /** Elasticsearch 9.x. */
+        ELASTICSEARCH9,
         /** OpenSearch 1.x. */
         OPENSEARCH1,
         /** OpenSearch 2.x. */

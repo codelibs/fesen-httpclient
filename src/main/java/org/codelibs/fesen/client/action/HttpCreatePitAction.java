@@ -78,7 +78,8 @@ public class HttpCreatePitAction extends HttpAction {
                     "Point-In-Time is not supported on " + type + " over HTTP (requires OpenSearch 2.x+ or Elasticsearch 7.10+)"));
             return;
         }
-        final boolean elasticsearch = type == EngineType.ELASTICSEARCH7 || type == EngineType.ELASTICSEARCH8;
+        final boolean elasticsearch =
+                type == EngineType.ELASTICSEARCH7 || type == EngineType.ELASTICSEARCH8 || type == EngineType.ELASTICSEARCH9;
         getCurlRequest(request).execute(response -> {
             try (final XContentParser parser = createParser(response)) {
                 final CreatePitResponse pitResponse = elasticsearch ? parseEsCreate(parser) : fromXContent(parser);
@@ -150,7 +151,7 @@ public class HttpCreatePitAction extends HttpAction {
      */
     protected CurlRequest getCurlRequest(final CreatePitRequest request) {
         final EngineType type = client.getEngineInfo().getType();
-        if (type == EngineType.ELASTICSEARCH7 || type == EngineType.ELASTICSEARCH8) {
+        if (type == EngineType.ELASTICSEARCH7 || type == EngineType.ELASTICSEARCH8 || type == EngineType.ELASTICSEARCH9) {
             // Elasticsearch Open PIT API: POST /{index}/_pit
             // Note: the Elasticsearch _pit endpoint does not accept allow_partial_pit_creation /
             // allow_partial_search_results (unrecognized parameter -> HTTP 400), so it is not sent.

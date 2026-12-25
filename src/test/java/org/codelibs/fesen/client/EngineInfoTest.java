@@ -219,4 +219,10 @@ class EngineInfoTest {
         org.junit.jupiter.api.Assertions.assertFalse(info.apply("elasticsearch", "8.11.0").isOpenSearchAtLeast(3, 10));
         org.junit.jupiter.api.Assertions.assertFalse(info.apply("opensearch", "unknown").isOpenSearchAtLeast(3, 10));
     }
+
+    @Test
+    void test_getType_elasticsearch9() {
+        // Elasticsearch does not report a distribution
+        assertEquals(EngineType.ELASTICSEARCH9, new EngineInfo(java.util.Map.of("version", java.util.Map.of("number", "9.5.9"))).getType());
+    }
 }

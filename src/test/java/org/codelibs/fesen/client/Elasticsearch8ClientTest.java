@@ -187,6 +187,11 @@ class Elasticsearch8ClientTest {
     }
 
     @Test
+    void test_query_types() {
+        QueryChecks.check(client);
+    }
+
+    @Test
     void test_refresh() throws Exception {
         final String index = "test_refresh";
         final CountDownLatch latch = new CountDownLatch(1);
@@ -976,6 +981,13 @@ class Elasticsearch8ClientTest {
                     client.admin().cluster().prepareUpdateSettings().setTransientSettings(transientSettings).execute().actionGet();
             assertTrue(clusterUpdateSettingsResponse.isAcknowledged());
         }
+    }
+
+    @Test
+    void test_segments() {
+        final String index = "test_segments";
+        client.admin().indices().prepareCreate(index).execute().actionGet();
+        assertEquals(2, client.admin().indices().prepareSegments(index).execute().actionGet().getTotalShards());
     }
 
     @Test
