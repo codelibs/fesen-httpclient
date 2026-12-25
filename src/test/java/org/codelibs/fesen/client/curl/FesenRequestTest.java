@@ -22,6 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
 import java.net.InetAddress;
 import java.net.ServerSocket;
@@ -249,6 +251,24 @@ class FesenRequestTest {
                 assertEquals("200", outcome(new FesenRequest(Curl.post(null), nodeManager, "/_bulk").body("x")));
                 assertEquals(List.of("x"), other.bodies);
             }
+        }
+    }
+
+    @Test
+    void test_execute_bodyWrittenOnConnect() throws Exception {
+        try (RawServer server = new RawServer(OK)) {
+            final NodeManager nodeManager = nodes(server.url());
+            for (final String path : new String[] { "/_bulk", "/_search" }) {
+                assertEquals("200", outcome(new FesenRequest(Curl.post(null), nodeManager, path).onConnect((req, con) -> {
+                    con.setDoOutput(true);
+                    try (OutputStream out = con.getOutputStream()) {
+                        out.write("body".getBytes(StandardCharsets.UTF_8));
+                    } catch (final IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                })), path);
+            }
+            assertEquals(List.of("body", "body"), server.bodies);
         }
     }
 

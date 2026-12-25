@@ -24,6 +24,7 @@ import java.net.URL;
 import java.net.UnknownHostException;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
@@ -62,6 +63,8 @@ public class FesenRequest extends CurlRequest {
 
     /** The iterator over the nodes used for failover. */
     protected final NodeIterator nodeIter;
+
+    private boolean hasConnectionBuilder;
 
     /**
      * Creates a new request for the given path using nodes from the node manager.
@@ -209,15 +212,22 @@ public class FesenRequest extends CurlRequest {
         return false;
     }
 
+    @Override
+    public CurlRequest onConnect(final BiConsumer<CurlRequest, HttpURLConnection> connectionBuilder) {
+        hasConnectionBuilder = connectionBuilder != null;
+        return super.onConnect(connectionBuilder);
+    }
+
     /**
      * Opens a connection to the given URL. The JDK silently sends a POST request again when the
      * connection is closed before a response arrives, unless the length of the body is fixed. In
-     * that mode it checks a pooled connection before it is used instead.
+     * that mode it checks a pooled connection before it is used instead. The length is not known if
+     * the callback of {@link #onConnect(BiConsumer)} may write the body; it can fix the length itself.
      */
     @Override
     protected HttpURLConnection open(final URL u) throws IOException {
         final HttpURLConnection connection = super.open(u);
-        if (method == Method.POST && !isReadOnly() && bodyStream == null) {
+        if (method == Method.POST && !isReadOnly() && bodyStream == null && (body != null || !hasConnectionBuilder)) {
             connection.setDoOutput(true);
             connection.setFixedLengthStreamingMode(body == null ? 0 : body.getBytes(encoding).length);
         }
