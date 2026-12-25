@@ -75,4 +75,16 @@ public abstract class ClusterManagerNodeReadRequest<Request extends ClusterManag
     public final boolean local() {
         return local;
     }
+
+    /**
+     * Sets the local.
+     *
+     * @param local the local
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final Request local(boolean local) {
+        this.local = local;
+        return (Request) this;
+    }
 }

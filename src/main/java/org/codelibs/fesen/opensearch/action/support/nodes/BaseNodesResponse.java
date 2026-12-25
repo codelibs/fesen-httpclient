@@ -151,4 +151,12 @@ public abstract class BaseNodesResponse<TNodeResponse extends BaseNodeResponse> 
      */
     protected abstract void writeNodesTo(StreamOutput out, List<TNodeResponse> nodes) throws IOException;
 
+    /**
+     * Determine if there are any node failures in {@link #failures}.
+     *
+     * @return {@code true} if {@link #failures} contains at least 1 {@link FailedNodeException}.
+     */
+    public boolean hasFailures() {
+        return failures.isEmpty() == false;
+    }
 }

@@ -190,4 +190,13 @@ public class RestoreInfo implements ToXContentObject, Writeable {
     public String toString() {
         return Strings.toString(MediaTypeRegistry.JSON, this);
     }
+
+    /**
+     * REST status of the operation
+     *
+     * @return REST status
+     */
+    public RestStatus status() {
+        return RestStatus.OK;
+    }
 }

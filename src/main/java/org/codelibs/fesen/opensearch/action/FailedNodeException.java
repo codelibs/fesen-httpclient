@@ -52,6 +52,18 @@ public class FailedNodeException extends OpenSearchException {
     private final String nodeId;
 
     /**
+     * Creates a new FailedNodeException.
+     *
+     * @param nodeId the node identifier
+     * @param msg the message
+     * @param cause the cause
+     */
+    public FailedNodeException(String nodeId, String msg, Throwable cause) {
+        super(msg, cause);
+        this.nodeId = nodeId;
+    }
+
+    /**
      * Creates a new FailedNodeException by reading it from the given input.
      *
      * @param in the input to read from
@@ -71,5 +83,14 @@ public class FailedNodeException extends OpenSearchException {
     @Override
     protected void metadataToXContent(XContentBuilder builder, Params params) throws IOException {
         builder.field("node_id", nodeId);
+    }
+
+    /**
+     * Returns the node id.
+     *
+     * @return the value
+     */
+    public String nodeId() {
+        return this.nodeId;
     }
 }

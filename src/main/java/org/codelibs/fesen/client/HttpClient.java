@@ -18,6 +18,8 @@ package org.codelibs.fesen.client;
 import static java.util.stream.Collectors.toList;
 
 import java.io.FileInputStream;
+import org.codelibs.fesen.client.action.HttpAddIndexBlockAction;
+import org.codelibs.fesen.client.action.HttpAddVotingConfigExclusionsAction;
 import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
@@ -50,23 +52,32 @@ import org.codelibs.curl.CurlResponse;
 import org.codelibs.fesen.client.action.HttpAnalyzeAction;
 import org.codelibs.fesen.client.action.HttpBulkAction;
 import org.codelibs.fesen.client.action.HttpCancelTasksAction;
+import org.codelibs.fesen.client.action.HttpCancelTieringAction;
+import org.codelibs.fesen.client.action.HttpCleanupRepositoryAction;
 import org.codelibs.fesen.client.action.HttpClearIndicesCacheAction;
 import org.codelibs.fesen.client.action.HttpClearScrollAction;
+import org.codelibs.fesen.client.action.HttpClearVotingConfigExclusionsAction;
+import org.codelibs.fesen.client.action.HttpCloneSnapshotAction;
 import org.codelibs.fesen.client.action.HttpCloseIndexAction;
 import org.codelibs.fesen.client.action.HttpClusterHealthAction;
+import org.codelibs.fesen.client.action.HttpClusterPutWeightedRoutingAction;
 import org.codelibs.fesen.client.action.HttpClusterRerouteAction;
 import org.codelibs.fesen.client.action.HttpClusterDescribeSettingsAction;
+import org.codelibs.fesen.client.action.HttpClusterGetWeightedRoutingAction;
 import org.codelibs.fesen.client.action.HttpClusterUpdateSettingsAction;
 import org.codelibs.fesen.client.action.HttpCreateIndexAction;
 import org.codelibs.fesen.client.action.HttpCreatePitAction;
 import org.codelibs.fesen.client.action.HttpCreateSnapshotAction;
 import org.codelibs.fesen.client.action.HttpDeleteAction;
 import org.codelibs.fesen.client.action.HttpDeleteByQueryAction;
+import org.codelibs.fesen.client.action.HttpDeleteDanglingIndexAction;
+import org.codelibs.fesen.client.action.HttpDeleteDecommissionStateAction;
 import org.codelibs.fesen.client.action.HttpDeleteIndexAction;
 import org.codelibs.fesen.client.action.HttpDeleteIndexTemplateAction;
 import org.codelibs.fesen.client.action.HttpDeletePipelineAction;
 import org.codelibs.fesen.client.action.HttpDeletePitAction;
 import org.codelibs.fesen.client.action.HttpDeleteRepositoryAction;
+import org.codelibs.fesen.client.action.HttpDeleteSearchPipelineAction;
 import org.codelibs.fesen.client.action.HttpDeleteSnapshotAction;
 import org.codelibs.fesen.client.action.HttpDeleteStoredScriptAction;
 import org.codelibs.fesen.client.action.HttpDeleteTaskAction;
@@ -77,12 +88,17 @@ import org.codelibs.fesen.client.action.HttpForceMergeAction;
 import org.codelibs.fesen.client.action.HttpGetAction;
 import org.codelibs.fesen.client.action.HttpGetAliasesAction;
 import org.codelibs.fesen.client.action.HttpGetAllPitsAction;
+import org.codelibs.fesen.client.action.HttpGetDecommissionStateAction;
+import org.codelibs.fesen.client.action.HttpGetDeploymentAction;
 import org.codelibs.fesen.client.action.HttpGetFieldMappingsAction;
 import org.codelibs.fesen.client.action.HttpGetIndexAction;
 import org.codelibs.fesen.client.action.HttpGetIndexTemplatesAction;
 import org.codelibs.fesen.client.action.HttpGetMappingsAction;
 import org.codelibs.fesen.client.action.HttpGetPipelineAction;
 import org.codelibs.fesen.client.action.HttpGetRepositoriesAction;
+import org.codelibs.fesen.client.action.HttpGetScriptContextAction;
+import org.codelibs.fesen.client.action.HttpGetScriptLanguageAction;
+import org.codelibs.fesen.client.action.HttpGetSearchPipelineAction;
 import org.codelibs.fesen.client.action.HttpGetSettingsAction;
 import org.codelibs.fesen.client.action.HttpGetSnapshotsAction;
 import org.codelibs.fesen.client.action.HttpGetStoredScriptAction;
@@ -90,12 +106,15 @@ import org.codelibs.fesen.client.action.HttpIndexAction;
 import org.codelibs.fesen.client.action.HttpIndicesAliasesAction;
 import org.codelibs.fesen.client.action.HttpIndicesExistsAction;
 import org.codelibs.fesen.client.action.HttpListTasksAction;
+import org.codelibs.fesen.client.action.HttpListTieringStatusAction;
 import org.codelibs.fesen.client.action.HttpMainAction;
 import org.codelibs.fesen.client.action.HttpMultiGetAction;
 import org.codelibs.fesen.client.action.HttpMultiSearchAction;
 import org.codelibs.fesen.client.action.HttpClusterStatsAction;
 import org.codelibs.fesen.client.action.HttpDataStreamsStatsAction;
+import org.codelibs.fesen.client.action.HttpDecommissionAction;
 import org.codelibs.fesen.client.action.HttpIndicesStatsAction;
+import org.codelibs.fesen.client.action.HttpListDanglingIndicesAction;
 import org.codelibs.fesen.client.action.HttpNodesHotThreadsAction;
 import org.codelibs.fesen.client.action.HttpNodesStatsAction;
 import org.codelibs.fesen.client.action.HttpOpenIndexAction;
@@ -103,16 +122,21 @@ import org.codelibs.fesen.client.action.HttpRemoteStoreStatsAction;
 import org.codelibs.fesen.client.action.HttpSegmentReplicationStatsAction;
 import org.codelibs.fesen.client.action.HttpWlmStatsAction;
 import org.codelibs.fesen.client.action.HttpClusterAllocationExplainAction;
+import org.codelibs.fesen.client.action.HttpClusterDeleteWeightedRoutingAction;
 import org.codelibs.fesen.client.action.HttpClusterSearchShardsAction;
 import org.codelibs.fesen.client.action.HttpClusterStateAction;
 import org.codelibs.fesen.client.action.HttpGetTaskAction;
+import org.codelibs.fesen.client.action.HttpGetTieringStatusAction;
 import org.codelibs.fesen.client.action.HttpIndicesSegmentsAction;
 import org.codelibs.fesen.client.action.HttpIndicesShardStoresAction;
 import org.codelibs.fesen.client.action.HttpMultiTermVectorsAction;
 import org.codelibs.fesen.client.action.HttpNodesInfoAction;
+import org.codelibs.fesen.client.action.HttpNodesReloadSecureSettingsAction;
 import org.codelibs.fesen.client.action.HttpNodesUsageAction;
 import org.codelibs.fesen.client.action.HttpCreateViewAction;
 import org.codelibs.fesen.client.action.HttpGetViewAction;
+import org.codelibs.fesen.client.action.HttpHotToWarmTierAction;
+import org.codelibs.fesen.client.action.HttpImportDanglingIndexAction;
 import org.codelibs.fesen.client.action.HttpDeleteViewAction;
 import org.codelibs.fesen.client.action.HttpUpdateViewAction;
 import org.codelibs.fesen.client.action.HttpSearchViewAction;
@@ -125,18 +149,23 @@ import org.codelibs.fesen.client.action.HttpRemoteStoreMetadataAction;
 import org.codelibs.fesen.client.action.HttpRecoveryAction;
 import org.codelibs.fesen.client.action.HttpRemoteInfoAction;
 import org.codelibs.fesen.client.action.HttpTermVectorsAction;
+import org.codelibs.fesen.client.action.HttpTransitionDeploymentAction;
 import org.codelibs.fesen.client.action.HttpUpgradeAction;
 import org.codelibs.fesen.client.action.HttpUpgradeStatusAction;
 import org.codelibs.fesen.client.action.HttpPendingClusterTasksAction;
+import org.codelibs.fesen.client.action.HttpPruneBlockCacheAction;
+import org.codelibs.fesen.client.action.HttpPruneFileCacheAction;
 import org.codelibs.fesen.client.action.HttpPutIndexTemplateAction;
 import org.codelibs.fesen.client.action.HttpPutMappingAction;
 import org.codelibs.fesen.client.action.HttpPutPipelineAction;
 import org.codelibs.fesen.client.action.HttpPutRepositoryAction;
+import org.codelibs.fesen.client.action.HttpPutSearchPipelineAction;
 import org.codelibs.fesen.client.action.HttpPutStoredScriptAction;
 import org.codelibs.fesen.client.action.HttpRefreshAction;
 import org.codelibs.fesen.client.action.HttpReindexAction;
 import org.codelibs.fesen.client.action.HttpResizeAction;
 import org.codelibs.fesen.client.action.HttpResolveIndexAction;
+import org.codelibs.fesen.client.action.HttpRestoreRemoteStoreAction;
 import org.codelibs.fesen.client.action.HttpRestoreSnapshotAction;
 import org.codelibs.fesen.client.action.HttpRolloverAction;
 import org.codelibs.fesen.client.action.HttpSearchAction;
@@ -148,6 +177,7 @@ import org.codelibs.fesen.client.action.HttpUpdateByQueryAction;
 import org.codelibs.fesen.client.action.HttpUpdateSettingsAction;
 import org.codelibs.fesen.client.action.HttpValidateQueryAction;
 import org.codelibs.fesen.client.action.HttpVerifyRepositoryAction;
+import org.codelibs.fesen.client.action.HttpWarmToHotTierAction;
 import org.codelibs.fesen.client.curl.FesenRequest;
 import org.codelibs.fesen.client.node.NodeManager;
 import org.codelibs.fesen.client.util.UrlUtils;
@@ -163,6 +193,9 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.node.hotthreads.NodesH
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.info.NodesInfoAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.info.NodesInfoRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.info.NodesInfoResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.node.reload.NodesReloadSecureSettingsAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.node.reload.NodesReloadSecureSettingsRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.node.reload.NodesReloadSecureSettingsResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsResponse;
@@ -183,12 +216,49 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.node.usage.NodesUsageR
 import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllocationExplainAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllocationExplainRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllocationExplainResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.blockcache.PruneBlockCacheAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.blockcache.PruneBlockCacheRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.blockcache.PruneBlockCacheResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.configuration.AddVotingConfigExclusionsAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.configuration.AddVotingConfigExclusionsRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.configuration.AddVotingConfigExclusionsResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.configuration.ClearVotingConfigExclusionsAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.configuration.ClearVotingConfigExclusionsRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.configuration.ClearVotingConfigExclusionsResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.delete.DeleteDecommissionStateAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.delete.DeleteDecommissionStateRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.delete.DeleteDecommissionStateResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.get.GetDecommissionStateAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.get.GetDecommissionStateRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.get.GetDecommissionStateResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.put.DecommissionAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.put.DecommissionRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.decommission.awareness.put.DecommissionResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.deployment.GetDeploymentAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.deployment.GetDeploymentRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.deployment.GetDeploymentResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.deployment.TransitionDeploymentAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.deployment.TransitionDeploymentRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.filecache.PruneFileCacheAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.filecache.PruneFileCacheRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.filecache.PruneFileCacheResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remote.RemoteInfoAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remote.RemoteInfoRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remote.RemoteInfoResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchShardsAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchShardsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchShardsResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.delete.ClusterDeleteWeightedRoutingAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.delete.ClusterDeleteWeightedRoutingRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.delete.ClusterDeleteWeightedRoutingResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.get.ClusterGetWeightedRoutingAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.get.ClusterGetWeightedRoutingRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.get.ClusterGetWeightedRoutingResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.put.ClusterAddWeightedRoutingAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.put.ClusterPutWeightedRoutingRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.shards.routing.weighted.put.ClusterPutWeightedRoutingResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.clone.CloneSnapshotAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.clone.CloneSnapshotRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.state.ClusterStateAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.state.ClusterStateRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.state.ClusterStateResponse;
@@ -226,6 +296,12 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.status.Snaps
 import org.codelibs.fesen.opensearch.action.admin.cluster.snapshots.status.SnapshotsStatusResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.DeleteStoredScriptAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.DeleteStoredScriptRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.GetScriptContextAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.GetScriptContextRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.GetScriptContextResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.GetScriptLanguageAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.GetScriptLanguageRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.GetScriptLanguageResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.GetStoredScriptAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.GetStoredScriptRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.GetStoredScriptResponse;
@@ -234,6 +310,9 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.PutStore
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.cleanup.CleanupRepositoryAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.cleanup.CleanupRepositoryRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.repositories.cleanup.CleanupRepositoryResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.stats.ClusterStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.stats.ClusterStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.stats.ClusterStatsResponse;
@@ -262,6 +341,9 @@ import org.codelibs.fesen.opensearch.action.admin.indices.scale.searchonly.Scale
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataResponse;
+import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.restore.RestoreRemoteStoreAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.restore.RestoreRemoteStoreRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.restore.RestoreRemoteStoreResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.alias.IndicesAliasesAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.alias.IndicesAliasesRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.alias.get.GetAliasesAction;
@@ -277,6 +359,13 @@ import org.codelibs.fesen.opensearch.action.admin.indices.close.CloseIndexRespon
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.delete.DeleteDanglingIndexAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.delete.DeleteDanglingIndexRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.import_index.ImportDanglingIndexAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.import_index.ImportDanglingIndexRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.list.ListDanglingIndicesAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.list.ListDanglingIndicesRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.dangling.list.ListDanglingIndicesResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsAction;
@@ -302,6 +391,9 @@ import org.codelibs.fesen.opensearch.action.admin.indices.mapping.put.PutMapping
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.refresh.RefreshAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.refresh.RefreshRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.refresh.RefreshResponse;
@@ -392,12 +484,19 @@ import org.codelibs.fesen.opensearch.action.search.CreatePitResponse;
 import org.codelibs.fesen.opensearch.action.search.DeletePitAction;
 import org.codelibs.fesen.opensearch.action.search.DeletePitRequest;
 import org.codelibs.fesen.opensearch.action.search.DeletePitResponse;
+import org.codelibs.fesen.opensearch.action.search.DeleteSearchPipelineAction;
+import org.codelibs.fesen.opensearch.action.search.DeleteSearchPipelineRequest;
 import org.codelibs.fesen.opensearch.action.search.GetAllPitNodesRequest;
 import org.codelibs.fesen.opensearch.action.search.GetAllPitNodesResponse;
 import org.codelibs.fesen.opensearch.action.search.GetAllPitsAction;
+import org.codelibs.fesen.opensearch.action.search.GetSearchPipelineAction;
+import org.codelibs.fesen.opensearch.action.search.GetSearchPipelineRequest;
+import org.codelibs.fesen.opensearch.action.search.GetSearchPipelineResponse;
 import org.codelibs.fesen.opensearch.action.search.MultiSearchAction;
 import org.codelibs.fesen.opensearch.action.search.MultiSearchRequest;
 import org.codelibs.fesen.opensearch.action.search.MultiSearchResponse;
+import org.codelibs.fesen.opensearch.action.search.PutSearchPipelineAction;
+import org.codelibs.fesen.opensearch.action.search.PutSearchPipelineRequest;
 import org.codelibs.fesen.opensearch.action.search.SearchAction;
 import org.codelibs.fesen.opensearch.action.search.SearchRequest;
 import org.codelibs.fesen.opensearch.action.search.SearchRequestBuilder;
@@ -510,6 +609,17 @@ import org.codelibs.fesen.opensearch.search.aggregations.pipeline.ParsedSimpleVa
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.ParsedStatsBucket;
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.PercentilesBucketPipelineAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.StatsBucketPipelineAggregationBuilder;
+import org.codelibs.fesen.opensearch.storage.action.tiering.CancelTieringAction;
+import org.codelibs.fesen.opensearch.storage.action.tiering.CancelTieringRequest;
+import org.codelibs.fesen.opensearch.storage.action.tiering.HotToWarmTierAction;
+import org.codelibs.fesen.opensearch.storage.action.tiering.IndexTieringRequest;
+import org.codelibs.fesen.opensearch.storage.action.tiering.WarmToHotTierAction;
+import org.codelibs.fesen.opensearch.storage.action.tiering.status.GetTieringStatusAction;
+import org.codelibs.fesen.opensearch.storage.action.tiering.status.ListTieringStatusAction;
+import org.codelibs.fesen.opensearch.storage.action.tiering.status.model.GetTieringStatusRequest;
+import org.codelibs.fesen.opensearch.storage.action.tiering.status.model.GetTieringStatusResponse;
+import org.codelibs.fesen.opensearch.storage.action.tiering.status.model.ListTieringStatusRequest;
+import org.codelibs.fesen.opensearch.storage.action.tiering.status.model.ListTieringStatusResponse;
 import org.codelibs.fesen.opensearch.threadpool.ThreadPool;
 import org.codelibs.fesen.opensearch.transport.client.AdminClient;
 
@@ -884,6 +994,126 @@ public class HttpClient extends HttpAbstractClient {
             @SuppressWarnings("unchecked")
             final ActionListener<GetPipelineResponse> actionListener = (ActionListener<GetPipelineResponse>) listener;
             new HttpGetPipelineAction(this, GetPipelineAction.INSTANCE).execute((GetPipelineRequest) request, actionListener);
+        });
+        actions.put(PutSearchPipelineAction.INSTANCE, (request, listener) -> {
+            new HttpPutSearchPipelineAction(this, PutSearchPipelineAction.INSTANCE).execute((PutSearchPipelineRequest) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(GetSearchPipelineAction.INSTANCE, (request, listener) -> {
+            new HttpGetSearchPipelineAction(this, GetSearchPipelineAction.INSTANCE).execute((GetSearchPipelineRequest) request,
+                    (ActionListener<GetSearchPipelineResponse>) listener);
+        });
+        actions.put(DeleteSearchPipelineAction.INSTANCE, (request, listener) -> {
+            new HttpDeleteSearchPipelineAction(this, DeleteSearchPipelineAction.INSTANCE).execute((DeleteSearchPipelineRequest) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(AddIndexBlockAction.INSTANCE, (request, listener) -> {
+            new HttpAddIndexBlockAction(this, AddIndexBlockAction.INSTANCE).execute((AddIndexBlockRequest) request,
+                    (ActionListener<AddIndexBlockResponse>) listener);
+        });
+        actions.put(CloneSnapshotAction.INSTANCE, (request, listener) -> {
+            new HttpCloneSnapshotAction(this, CloneSnapshotAction.INSTANCE).execute((CloneSnapshotRequest) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(CleanupRepositoryAction.INSTANCE, (request, listener) -> {
+            new HttpCleanupRepositoryAction(this, CleanupRepositoryAction.INSTANCE).execute((CleanupRepositoryRequest) request,
+                    (ActionListener<CleanupRepositoryResponse>) listener);
+        });
+        actions.put(RestoreRemoteStoreAction.INSTANCE, (request, listener) -> {
+            new HttpRestoreRemoteStoreAction(this, RestoreRemoteStoreAction.INSTANCE).execute((RestoreRemoteStoreRequest) request,
+                    (ActionListener<RestoreRemoteStoreResponse>) listener);
+        });
+        actions.put(ListDanglingIndicesAction.INSTANCE, (request, listener) -> {
+            new HttpListDanglingIndicesAction(this, ListDanglingIndicesAction.INSTANCE).execute((ListDanglingIndicesRequest) request,
+                    (ActionListener<ListDanglingIndicesResponse>) listener);
+        });
+        actions.put(ImportDanglingIndexAction.INSTANCE, (request, listener) -> {
+            new HttpImportDanglingIndexAction(this, ImportDanglingIndexAction.INSTANCE).execute((ImportDanglingIndexRequest) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(DeleteDanglingIndexAction.INSTANCE, (request, listener) -> {
+            new HttpDeleteDanglingIndexAction(this, DeleteDanglingIndexAction.INSTANCE).execute((DeleteDanglingIndexRequest) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(GetScriptContextAction.INSTANCE, (request, listener) -> {
+            new HttpGetScriptContextAction(this, GetScriptContextAction.INSTANCE).execute((GetScriptContextRequest) request,
+                    (ActionListener<GetScriptContextResponse>) listener);
+        });
+        actions.put(GetScriptLanguageAction.INSTANCE, (request, listener) -> {
+            new HttpGetScriptLanguageAction(this, GetScriptLanguageAction.INSTANCE).execute((GetScriptLanguageRequest) request,
+                    (ActionListener<GetScriptLanguageResponse>) listener);
+        });
+        actions.put(AddVotingConfigExclusionsAction.INSTANCE, (request, listener) -> {
+            new HttpAddVotingConfigExclusionsAction(this, AddVotingConfigExclusionsAction.INSTANCE)
+                    .execute((AddVotingConfigExclusionsRequest) request, (ActionListener<AddVotingConfigExclusionsResponse>) listener);
+        });
+        actions.put(ClearVotingConfigExclusionsAction.INSTANCE, (request, listener) -> {
+            new HttpClearVotingConfigExclusionsAction(this, ClearVotingConfigExclusionsAction.INSTANCE)
+                    .execute((ClearVotingConfigExclusionsRequest) request, (ActionListener<ClearVotingConfigExclusionsResponse>) listener);
+        });
+        actions.put(NodesReloadSecureSettingsAction.INSTANCE, (request, listener) -> {
+            new HttpNodesReloadSecureSettingsAction(this, NodesReloadSecureSettingsAction.INSTANCE)
+                    .execute((NodesReloadSecureSettingsRequest) request, (ActionListener<NodesReloadSecureSettingsResponse>) listener);
+        });
+        actions.put(PruneFileCacheAction.INSTANCE, (request, listener) -> {
+            new HttpPruneFileCacheAction(this, PruneFileCacheAction.INSTANCE).execute((PruneFileCacheRequest) request,
+                    (ActionListener<PruneFileCacheResponse>) listener);
+        });
+        actions.put(PruneBlockCacheAction.INSTANCE, (request, listener) -> {
+            new HttpPruneBlockCacheAction(this, PruneBlockCacheAction.INSTANCE).execute((PruneBlockCacheRequest) request,
+                    (ActionListener<PruneBlockCacheResponse>) listener);
+        });
+        actions.put(ClusterAddWeightedRoutingAction.INSTANCE, (request, listener) -> {
+            new HttpClusterPutWeightedRoutingAction(this, ClusterAddWeightedRoutingAction.INSTANCE)
+                    .execute((ClusterPutWeightedRoutingRequest) request, (ActionListener<ClusterPutWeightedRoutingResponse>) listener);
+        });
+        actions.put(ClusterGetWeightedRoutingAction.INSTANCE, (request, listener) -> {
+            new HttpClusterGetWeightedRoutingAction(this, ClusterGetWeightedRoutingAction.INSTANCE)
+                    .execute((ClusterGetWeightedRoutingRequest) request, (ActionListener<ClusterGetWeightedRoutingResponse>) listener);
+        });
+        actions.put(ClusterDeleteWeightedRoutingAction.INSTANCE, (request, listener) -> {
+            new HttpClusterDeleteWeightedRoutingAction(this, ClusterDeleteWeightedRoutingAction.INSTANCE).execute(
+                    (ClusterDeleteWeightedRoutingRequest) request, (ActionListener<ClusterDeleteWeightedRoutingResponse>) listener);
+        });
+        actions.put(DecommissionAction.INSTANCE, (request, listener) -> {
+            new HttpDecommissionAction(this, DecommissionAction.INSTANCE).execute((DecommissionRequest) request,
+                    (ActionListener<DecommissionResponse>) listener);
+        });
+        actions.put(GetDecommissionStateAction.INSTANCE, (request, listener) -> {
+            new HttpGetDecommissionStateAction(this, GetDecommissionStateAction.INSTANCE).execute((GetDecommissionStateRequest) request,
+                    (ActionListener<GetDecommissionStateResponse>) listener);
+        });
+        actions.put(DeleteDecommissionStateAction.INSTANCE, (request, listener) -> {
+            new HttpDeleteDecommissionStateAction(this, DeleteDecommissionStateAction.INSTANCE)
+                    .execute((DeleteDecommissionStateRequest) request, (ActionListener<DeleteDecommissionStateResponse>) listener);
+        });
+        actions.put(GetDeploymentAction.INSTANCE, (request, listener) -> {
+            new HttpGetDeploymentAction(this, GetDeploymentAction.INSTANCE).execute((GetDeploymentRequest) request,
+                    (ActionListener<GetDeploymentResponse>) listener);
+        });
+        actions.put(TransitionDeploymentAction.INSTANCE, (request, listener) -> {
+            new HttpTransitionDeploymentAction(this, TransitionDeploymentAction.INSTANCE).execute((TransitionDeploymentRequest) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(HotToWarmTierAction.INSTANCE, (request, listener) -> {
+            new HttpHotToWarmTierAction(this, HotToWarmTierAction.INSTANCE).execute((IndexTieringRequest) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(WarmToHotTierAction.INSTANCE, (request, listener) -> {
+            new HttpWarmToHotTierAction(this, WarmToHotTierAction.INSTANCE).execute((IndexTieringRequest) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(CancelTieringAction.INSTANCE, (request, listener) -> {
+            new HttpCancelTieringAction(this, CancelTieringAction.INSTANCE).execute((CancelTieringRequest) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(GetTieringStatusAction.INSTANCE, (request, listener) -> {
+            new HttpGetTieringStatusAction(this, GetTieringStatusAction.INSTANCE).execute((GetTieringStatusRequest) request,
+                    (ActionListener<GetTieringStatusResponse>) listener);
+        });
+        actions.put(ListTieringStatusAction.INSTANCE, (request, listener) -> {
+            new HttpListTieringStatusAction(this, ListTieringStatusAction.INSTANCE).execute((ListTieringStatusRequest) request,
+                    (ActionListener<ListTieringStatusResponse>) listener);
         });
         actions.put(DeletePipelineAction.INSTANCE, (request, listener) -> {
             // org.codelibs.fesen.action.ingest.DeletePipelineAction

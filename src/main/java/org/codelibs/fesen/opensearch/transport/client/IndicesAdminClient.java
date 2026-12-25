@@ -73,6 +73,9 @@ import org.codelibs.fesen.opensearch.action.admin.indices.mapping.put.PutMapping
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.open.OpenIndexResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockRequestBuilder;
+import org.codelibs.fesen.opensearch.action.admin.indices.readonly.AddIndexBlockResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.recovery.RecoveryRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.recovery.RecoveryRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.recovery.RecoveryResponse;
@@ -130,6 +133,7 @@ import org.codelibs.fesen.opensearch.action.admin.indices.view.CreateViewAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.view.DeleteViewAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.view.GetViewAction;
 import org.codelibs.fesen.opensearch.action.support.clustermanager.AcknowledgedResponse;
+import org.codelibs.fesen.opensearch.cluster.metadata.IndexMetadata.APIBlock;
 import org.codelibs.fesen.opensearch.common.Nullable;
 import org.codelibs.fesen.opensearch.common.action.ActionFuture;
 import org.codelibs.fesen.opensearch.common.annotation.PublicApi;
@@ -371,6 +375,43 @@ public interface IndicesAdminClient extends OpenSearchClient {
      * @return The result future
      */
     ActionFuture<OpenIndexResponse> open(OpenIndexRequest request);
+
+    /**
+     * Adds a block to indices.
+     *
+     * @param block the block
+     * @param indices the names of the indices
+     * @return the request builder
+     */
+    AddIndexBlockRequestBuilder prepareAddBlock(APIBlock block, String... indices);
+
+    /**
+     * Adds a block to indices.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void addBlock(AddIndexBlockRequest request, ActionListener<AddIndexBlockResponse> listener);
+
+    /**
+     * Adds a block to indices.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<AddIndexBlockResponse> addBlock(AddIndexBlockRequest request);
+
+    /**
+     * Adds a block to indices.
+     *
+     * @param request the request
+     * @return the completion stage of the response
+     */
+    default CompletionStage<AddIndexBlockResponse> addBlockAsync(AddIndexBlockRequest request) {
+        CompletableFuture<AddIndexBlockResponse> future = new CompletableFuture<>();
+        addBlock(request, ActionListener.wrap(future::complete, future::completeExceptionally));
+        return future;
+    }
 
     /**
      * Open an index based on the index name.

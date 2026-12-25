@@ -8,6 +8,7 @@
 
 package org.codelibs.fesen.opensearch.cluster.routing;
 
+import org.codelibs.fesen.opensearch.core.common.io.stream.StreamInput;
 import org.codelibs.fesen.opensearch.common.annotation.PublicApi;
 import org.codelibs.fesen.opensearch.core.common.io.stream.StreamInput;
 import org.codelibs.fesen.opensearch.core.common.io.stream.StreamOutput;
@@ -29,6 +30,17 @@ public class WeightedRouting implements Writeable {
     private final String attributeName;
     private final Map<String, Double> weights;
     private final int hashCode;
+
+    /**
+     * Creates a new WeightedRouting by reading it from the given input.
+     *
+     * @param in the input to read from
+     * @throws IOException if an I/O error occurs
+     */
+    @SuppressWarnings("unchecked")
+    public WeightedRouting(StreamInput in) throws IOException {
+        this(in.readString(), (Map<String, Double>) in.readGenericValue());
+    }
 
     /**
      * Creates a new WeightedRouting.
