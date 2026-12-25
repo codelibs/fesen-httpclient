@@ -57,4 +57,26 @@ public class IndicesExistsRequestBuilder extends ClusterManagerNodeReadOperation
     public IndicesExistsRequestBuilder(OpenSearchClient client, IndicesExistsAction action, String... indices) {
         super(client, action, new IndicesExistsRequest(indices));
     }
+
+    /**
+     * Controls whether wildcard expressions will be expanded to existing open indices
+     *
+     * @param expandWildcardsOpen the expand wildcards open
+     * @return the result
+     */
+    public IndicesExistsRequestBuilder setExpandWildcardsOpen(boolean expandWildcardsOpen) {
+        request.expandWilcardsOpen(expandWildcardsOpen);
+        return this;
+    }
+
+    /**
+     * Controls whether wildcard expressions will be expanded to existing closed indices
+     *
+     * @param expandWildcardsClosed the expand wildcards closed
+     * @return the result
+     */
+    public IndicesExistsRequestBuilder setExpandWildcardsClosed(boolean expandWildcardsClosed) {
+        request.expandWilcardsClosed(expandWildcardsClosed);
+        return this;
+    }
 }

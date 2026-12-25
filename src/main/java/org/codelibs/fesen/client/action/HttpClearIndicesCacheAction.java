@@ -75,6 +75,7 @@ public class HttpClearIndicesCacheAction extends HttpAction {
         curlRequest.param("fielddata", String.valueOf(request.fieldDataCache()));
         curlRequest.param("query", String.valueOf(request.queryCache()));
         curlRequest.param("request", String.valueOf(request.requestCache()));
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new ClearIndicesCacheRequest().indicesOptions());
         return curlRequest;
     }
 }

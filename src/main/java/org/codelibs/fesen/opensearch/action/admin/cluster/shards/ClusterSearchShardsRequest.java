@@ -141,4 +141,15 @@ public class ClusterSearchShardsRequest extends ClusterManagerNodeReadRequest<Cl
     public String preference() {
         return this.preference;
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public ClusterSearchShardsRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
 }

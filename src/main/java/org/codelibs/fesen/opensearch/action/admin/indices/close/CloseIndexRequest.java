@@ -139,4 +139,16 @@ public class CloseIndexRequest extends AcknowledgedRequest<CloseIndexRequest> im
         indicesOptions.writeIndicesOptions(out);
         waitForActiveShards.writeTo(out);
     }
+
+    /**
+     * Specifies what type of requested indices to ignore and how to deal wild wildcard expressions.
+     * For example indices that don't exist.
+     *
+     * @param indicesOptions the desired behaviour regarding indices to ignore and wildcard indices expressions
+     * @return the request itself
+     */
+    public CloseIndexRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
 }

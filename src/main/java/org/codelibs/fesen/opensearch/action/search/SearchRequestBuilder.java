@@ -404,4 +404,17 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
         }
         return request.source();
     }
+
+    /**
+     * Specifies what type of requested indices to ignore and wildcard indices expressions.
+     * <p>
+     * For example indices that don't exist.
+     *
+     * @param indicesOptions the indices options
+     * @return the result
+     */
+    public SearchRequestBuilder setIndicesOptions(IndicesOptions indicesOptions) {
+        request().indicesOptions(indicesOptions);
+        return this;
+    }
 }

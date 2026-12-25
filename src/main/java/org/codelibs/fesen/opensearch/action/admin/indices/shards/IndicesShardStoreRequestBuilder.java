@@ -60,4 +60,16 @@ public class IndicesShardStoreRequestBuilder extends ClusterManagerNodeReadOpera
     public IndicesShardStoreRequestBuilder(OpenSearchClient client, ActionType<IndicesShardStoresResponse> action, String... indices) {
         super(client, action, new IndicesShardStoresRequest(indices));
     }
+
+    /**
+     * Specifies what type of requested indices to ignore and wildcard indices expressions
+     * By default, expands wildcards to both open and closed indices
+     *
+     * @param indicesOptions the indices options
+     * @return the result
+     */
+    public IndicesShardStoreRequestBuilder setIndicesOptions(IndicesOptions indicesOptions) {
+        request.indicesOptions(indicesOptions);
+        return this;
+    }
 }

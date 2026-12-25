@@ -124,6 +124,7 @@ public class HttpClusterSearchShardsAction extends HttpAction {
         if (request.preference() != null) {
             curlRequest.param("preference", request.preference());
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new ClusterSearchShardsRequest().indicesOptions());
         return curlRequest;
     }
 }

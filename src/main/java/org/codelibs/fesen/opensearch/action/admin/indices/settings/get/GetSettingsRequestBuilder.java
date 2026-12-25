@@ -70,4 +70,17 @@ public class GetSettingsRequestBuilder extends ClusterManagerNodeReadOperationRe
         request.indices(indices);
         return this;
     }
+
+    /**
+     * Specifies what type of requested indices to ignore and wildcard indices expressions.
+     * <p>
+     * For example indices that don't exist.
+     *
+     * @param options the options
+     * @return the result
+     */
+    public GetSettingsRequestBuilder setIndicesOptions(IndicesOptions options) {
+        request.indicesOptions(options);
+        return this;
+    }
 }

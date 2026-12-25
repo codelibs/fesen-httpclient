@@ -322,4 +322,15 @@ public class PutMappingRequest extends AcknowledgedRequest<PutMappingRequest> im
         }
         return builder;
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public PutMappingRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
 }

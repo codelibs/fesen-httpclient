@@ -98,4 +98,16 @@ public class PutMappingRequestBuilder extends AcknowledgedRequestBuilder<
         return this;
     }
 
+    /**
+     * Specifies what type of requested indices to ignore and wildcard indices expressions.
+     * <p>
+     * For example indices that don't exist.
+     *
+     * @param options the options
+     * @return the result
+     */
+    public PutMappingRequestBuilder setIndicesOptions(IndicesOptions options) {
+        request.indicesOptions(options);
+        return this;
+    }
 }

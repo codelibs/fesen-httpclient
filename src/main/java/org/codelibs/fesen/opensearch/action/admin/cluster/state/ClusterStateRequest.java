@@ -175,4 +175,14 @@ public class ClusterStateRequest extends ClusterManagerNodeReadRequest<ClusterSt
         return waitForMetadataVersion;
     }
 
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public final ClusterStateRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
 }

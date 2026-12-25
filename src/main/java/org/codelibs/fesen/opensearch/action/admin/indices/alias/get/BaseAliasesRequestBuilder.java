@@ -88,4 +88,17 @@ public abstract class BaseAliasesRequestBuilder<
         return (Builder) this;
     }
 
+    /**
+     * Specifies what type of requested indices to ignore and wildcard indices expressions.
+     * <p>
+     * For example indices that don't exist.
+     *
+     * @param options the options
+     * @return the result
+     */
+    @SuppressWarnings("unchecked")
+    public Builder setIndicesOptions(IndicesOptions options) {
+        request.indicesOptions(options);
+        return (Builder) this;
+    }
 }

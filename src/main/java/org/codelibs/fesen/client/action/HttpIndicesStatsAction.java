@@ -181,6 +181,7 @@ public class HttpIndicesStatsAction extends HttpAction {
         if (request.flags().includeUnloadedSegments()) {
             curlRequest.param("include_unloaded_segments", "true");
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new IndicesStatsRequest().indicesOptions());
 
         return curlRequest;
     }

@@ -151,4 +151,15 @@ public class GetSettingsRequest extends ClusterManagerNodeReadRequest<GetSetting
         result = 31 * result + Arrays.hashCode(names);
         return result;
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public GetSettingsRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
 }

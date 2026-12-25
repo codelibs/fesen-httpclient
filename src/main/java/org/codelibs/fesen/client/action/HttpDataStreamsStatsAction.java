@@ -225,6 +225,8 @@ public class HttpDataStreamsStatsAction extends HttpAction {
             buf.append('/').append(UrlUtils.joinAndEncode(",", request.indices()));
         }
         buf.append("/_stats");
-        return client.getCurlRequest(GET, buf.toString());
+        final CurlRequest curlRequest = client.getCurlRequest(GET, buf.toString());
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new DataStreamsStatsAction.Request().indicesOptions());
+        return curlRequest;
     }
 }

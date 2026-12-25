@@ -76,4 +76,16 @@ public abstract class ClusterInfoRequestBuilder<
         request.indices(ArrayUtils.concat(request.indices(), indices));
         return (Builder) this;
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public Builder setIndicesOptions(IndicesOptions indicesOptions) {
+        request.indicesOptions(indicesOptions);
+        return (Builder) this;
+    }
 }

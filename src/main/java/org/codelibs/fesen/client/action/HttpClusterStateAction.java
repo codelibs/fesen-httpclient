@@ -172,6 +172,7 @@ public class HttpClusterStateAction extends HttpAction {
         if (request.masterNodeTimeout() != null) {
             setClusterManagerTimeout(curlRequest, request.masterNodeTimeout());
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new ClusterStateRequest().indicesOptions());
         return curlRequest;
     }
 }

@@ -175,6 +175,17 @@ public class UpdateByQueryRequest extends AbstractBulkIndexByScrollRequest<Updat
         return getSearchRequest().indices();
     }
 
+    /**
+     * Sets the indices options for the search of the documents.
+     *
+     * @param indicesOptions the indices options
+     * @return this instance
+     */
+    public UpdateByQueryRequest setIndicesOptions(IndicesOptions indicesOptions) {
+        getSearchRequest().indicesOptions(indicesOptions);
+        return this;
+    }
+
     @Override
     public IndicesOptions indicesOptions() {
         assert getSearchRequest() != null;

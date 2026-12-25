@@ -120,4 +120,16 @@ public class IndicesShardStoresRequest extends ClusterManagerNodeReadRequest<Ind
     public ActionRequestValidationException validate() {
         return null;
     }
+
+    /**
+     * Specifies what type of requested indices to ignore and wildcard indices expressions
+     * By default, expands wildcards to both open and closed indices
+     *
+     * @param indicesOptions the indices options
+     * @return the result
+     */
+    public IndicesShardStoresRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
 }

@@ -82,4 +82,15 @@ public class ClusterHealthRequestBuilder extends ClusterManagerNodeReadOperation
         request.waitForYellowStatus();
         return this;
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public ClusterHealthRequestBuilder setIndicesOptions(final IndicesOptions indicesOptions) {
+        request.indicesOptions(indicesOptions);
+        return this;
+    }
 }

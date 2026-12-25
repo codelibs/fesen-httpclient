@@ -472,6 +472,21 @@ public class HttpAction {
     }
 
     /**
+     * Appends the indices options to the request if the caller changed them. The defaults of a request
+     * class and of its REST API differ for some APIs, so they are left to the server.
+     *
+     * @param curlRequest the request to append the parameters to
+     * @param indicesOptions the indices options of the request
+     * @param defaultOptions the indices options of a new request of the same class
+     */
+    protected void appendIndicesOptions(final CurlRequest curlRequest, final IndicesOptions indicesOptions,
+            final IndicesOptions defaultOptions) {
+        if (indicesOptions != null && !indicesOptions.equals(defaultOptions)) {
+            appendIndicesOptions(curlRequest, indicesOptions);
+        }
+    }
+
+    /**
      * Serializes the wildcard expansion flags of the given indices options into the
      * comma-separated {@code expand_wildcards} query parameter value.
      *

@@ -71,4 +71,18 @@ public class MultiSearchRequestBuilder extends ActionRequestBuilder<MultiSearchR
         super.request.add(request);
         return this;
     }
+
+    /**
+     * Specifies what type of requested indices to ignore and how to deal with wildcard indices expressions.
+     * For example indices that don't exist.
+     * <p>
+     * Invoke this method before invoking {@link #add(SearchRequestBuilder)}.
+     *
+     * @param indicesOptions the indices options
+     * @return the result
+     */
+    public MultiSearchRequestBuilder setIndicesOptions(IndicesOptions indicesOptions) {
+        request().indicesOptions(indicesOptions);
+        return this;
+    }
 }

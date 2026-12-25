@@ -157,6 +157,7 @@ public class HttpRecoveryAction extends HttpAction {
         final CurlRequest curlRequest = client.getCurlRequest(GET, buf.toString());
         curlRequest.param("detailed", Boolean.toString(request.detailed()));
         curlRequest.param("active_only", Boolean.toString(request.activeOnly()));
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new RecoveryRequest().indicesOptions());
         return curlRequest;
     }
 }

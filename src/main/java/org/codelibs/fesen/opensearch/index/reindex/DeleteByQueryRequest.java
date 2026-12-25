@@ -180,6 +180,17 @@ public class DeleteByQueryRequest extends AbstractBulkByScrollRequest<DeleteByQu
         return getSearchRequest().indices();
     }
 
+    /**
+     * Sets the indices options for the search of the documents.
+     *
+     * @param indicesOptions the indices options
+     * @return this instance
+     */
+    public DeleteByQueryRequest setIndicesOptions(IndicesOptions indicesOptions) {
+        getSearchRequest().indicesOptions(indicesOptions);
+        return this;
+    }
+
     @Override
     public IndicesOptions indicesOptions() {
         assert getSearchRequest() != null;

@@ -268,6 +268,7 @@ public class HttpUpgradeStatusAction extends HttpAction {
         buf.append("/_upgrade");
 
         final CurlRequest curlRequest = client.getCurlRequest(GET, buf.toString());
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new UpgradeStatusRequest().indicesOptions());
         return curlRequest;
     }
 }
