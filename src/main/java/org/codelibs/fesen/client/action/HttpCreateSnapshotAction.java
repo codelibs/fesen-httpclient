@@ -94,6 +94,9 @@ public class HttpCreateSnapshotAction extends HttpAction {
             setClusterManagerTimeout(curlRequest, request.masterNodeTimeout());
         }
         curlRequest.param("wait_for_completion", String.valueOf(request.waitForCompletion()));
+        if (request.waitForCompletion()) {
+            client.extendReadTimeout(curlRequest, null);
+        }
         return curlRequest;
     }
 }

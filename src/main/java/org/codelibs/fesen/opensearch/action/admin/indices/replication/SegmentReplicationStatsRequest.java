@@ -45,6 +45,17 @@ public class SegmentReplicationStatsRequest extends BroadcastRequest<SegmentRepl
     }
 
     /**
+     * Set value of the shards. If shard id's are passed, this request will only respond with
+     * given specific shard's segment replication event information, instead of all shards.
+     *
+     * @param shards    contains list of shard id's.
+     */
+    public void shards(String[] shards) {
+        this.shards = shards;
+    }
+
+
+    /**
      * True if detailed flag is set, false otherwise. This value if false by default.
      *
      * @return  True if detailed flag is set, false otherwise

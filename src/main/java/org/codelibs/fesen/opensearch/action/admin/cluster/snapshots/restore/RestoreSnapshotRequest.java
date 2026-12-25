@@ -146,7 +146,24 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
          * The STRIP_WRITE_INDEX value.
          */
         STRIP_WRITE_INDEX;
-    }
+    
+
+        /**
+         * Sets the from string.
+         *
+         * @param value the value
+         * @return the value
+         */
+        public static AliasWriteIndexPolicy fromString(String value) {
+            try {
+                return valueOf(value.toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException e) {
+                throw new IllegalArgumentException(
+                    "Unknown alias_write_index_policy [" + value + "]. Valid values are: " + Arrays.toString(values())
+                );
+            }
+        }
+}
 
     private AliasWriteIndexPolicy aliasWriteIndexPolicy = AliasWriteIndexPolicy.PRESERVE;
 
@@ -167,6 +184,432 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
         this.snapshot = snapshot;
         this.repository = repository;
     }
+
+    /**
+     * Sets the name of the snapshot.
+     *
+     * @param snapshot snapshot name
+     * @return this request
+     */
+    public RestoreSnapshotRequest snapshot(String snapshot) {
+        this.snapshot = snapshot;
+        return this;
+    }
+
+    /**
+     * Sets repository name
+     *
+     * @param repository repository name
+     * @return this request
+     */
+    public RestoreSnapshotRequest repository(String repository) {
+        this.repository = repository;
+        return this;
+    }
+
+    /**
+     * Sets the list of indices that should be restored from snapshot
+     * <p>
+     * The list of indices supports multi-index syntax. For example: "+test*" ,"-test42" will index all indices with
+     * prefix "test" except index "test42". Aliases are not supported. An empty list or {"_all"} will restore all open
+     * indices in the snapshot.
+     *
+     * @param indices list of indices
+     * @return this request
+     */
+    public RestoreSnapshotRequest indices(String... indices) {
+        this.indices = indices;
+        return this;
+    }
+
+    /**
+     * Sets the list of indices that should be restored from snapshot
+     * <p>
+     * The list of indices supports multi-index syntax. For example: "+test*" ,"-test42" will index all indices with
+     * prefix "test" except index "test42". Aliases are not supported. An empty list or {"_all"} will restore all open
+     * indices in the snapshot.
+     *
+     * @param indices list of indices
+     * @return this request
+     */
+    public RestoreSnapshotRequest indices(List<String> indices) {
+        this.indices = indices.toArray(new String[0]);
+        return this;
+    }
+
+    /**
+     * Returns list of indices that should be restored from snapshot
+     *
+     * @return the indices
+     */
+    public String[] indices() {
+        return indices;
+    }
+
+    /**
+     * Specifies what type of requested indices to ignore and how to deal with wildcard expressions.
+     * For example indices that don't exist.
+     *
+     * @return the desired behaviour regarding indices to ignore and wildcard indices expression
+     */
+    public IndicesOptions indicesOptions() {
+        return indicesOptions;
+    }
+
+    /**
+     * Specifies what type of requested indices to ignore and how to deal with wildcard expressions.
+     * For example indices that don't exist.
+     *
+     * @param indicesOptions the desired behaviour regarding indices to ignore and wildcard indices expressions
+     * @return this request
+     */
+    public RestoreSnapshotRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
+
+    /**
+     * Sets rename pattern that should be applied to restored indices.
+     * <p>
+     * Indices that match the rename pattern will be renamed according to {@link #renameReplacement(String)}. The
+     * rename pattern is applied according to the {@link java.util.regex.Matcher#appendReplacement(StringBuffer, String)}
+     * The request will fail if two or more indices will be renamed into the same name.
+     *
+     * @param renamePattern rename pattern
+     * @return this request
+     */
+    public RestoreSnapshotRequest renamePattern(String renamePattern) {
+        this.renamePattern = renamePattern;
+        return this;
+    }
+
+    /**
+     * Returns rename pattern
+     *
+     * @return rename pattern
+     */
+    public String renamePattern() {
+        return renamePattern;
+    }
+
+    /**
+     * Sets rename replacement
+     * <p>
+     * See {@link #renamePattern(String)} for more information.
+     *
+     * @param renameReplacement rename replacement
+     * @return this instance
+     */
+    public RestoreSnapshotRequest renameReplacement(String renameReplacement) {
+        this.renameReplacement = renameReplacement;
+        return this;
+    }
+
+    /**
+     * Returns rename replacement
+     *
+     * @return rename replacement
+     */
+    public String renameReplacement() {
+        return renameReplacement;
+    }
+
+    /**
+     * Sets rename pattern that should be applied to restored indices' alias.
+     * <p>
+     * Alias that match the rename pattern will be renamed according to {@link #renameAliasReplacement(String)}. The
+     * rename pattern is applied according to the {@link java.util.regex.Matcher#appendReplacement(StringBuffer, String)}
+     * If two or more aliases are renamed into the same name, they will be merged.
+     *
+     * @param renameAliasPattern rename pattern
+     * @return this request
+     */
+    public RestoreSnapshotRequest renameAliasPattern(String renameAliasPattern) {
+        this.renameAliasPattern = renameAliasPattern;
+        return this;
+    }
+
+    /**
+     * Returns rename alias pattern
+     *
+     * @return rename alias pattern
+     */
+    public String renameAliasPattern() {
+        return renameAliasPattern;
+    }
+
+    /**
+     * Sets rename alias replacement
+     * <p>
+     * See {@link #renameAliasPattern(String)} for more information.
+     *
+     * @param renameAliasReplacement rename replacement
+     * @return this instance
+     */
+    public RestoreSnapshotRequest renameAliasReplacement(String renameAliasReplacement) {
+        this.renameAliasReplacement = renameAliasReplacement;
+        return this;
+    }
+
+    /**
+     * Returns rename alias replacement
+     *
+     * @return rename alias replacement
+     */
+    public String renameAliasReplacement() {
+        return renameAliasReplacement;
+    }
+
+    /**
+     * Returns true if indices with failed to snapshot shards should be partially restored.
+     *
+     * @return true if indices with failed to snapshot shards should be partially restored
+     */
+    public boolean partial() {
+        return partial;
+    }
+
+    /**
+     * Set to true to allow indices with failed to snapshot shards should be partially restored.
+     *
+     * @param partial true if indices with failed to snapshot shards should be partially restored.
+     * @return this request
+     */
+    public RestoreSnapshotRequest partial(boolean partial) {
+        this.partial = partial;
+        return this;
+    }
+
+    /**
+     * Sets the list of index settings and index settings groups that shouldn't be restored from snapshot
+     *
+     * @param ignoreIndexSettings the ignore index settings
+     * @return this instance
+     */
+    public RestoreSnapshotRequest ignoreIndexSettings(String... ignoreIndexSettings) {
+        this.ignoreIndexSettings = ignoreIndexSettings;
+        return this;
+    }
+
+    /**
+     * Sets the list of index settings and index settings groups that shouldn't be restored from snapshot
+     *
+     * @param ignoreIndexSettings the ignore index settings
+     * @return this instance
+     */
+    public RestoreSnapshotRequest ignoreIndexSettings(List<String> ignoreIndexSettings) {
+        this.ignoreIndexSettings = ignoreIndexSettings.toArray(new String[0]);
+        return this;
+    }
+
+    /**
+     * Returns the list of index settings and index settings groups that shouldn't be restored from snapshot
+     *
+     * @return the ignore index settings
+     */
+    public String[] ignoreIndexSettings() {
+        return ignoreIndexSettings;
+    }
+
+    /**
+     * If set to true the restore procedure will restore global cluster state.
+     * <p>
+     * The global cluster state includes persistent settings and index template definitions.
+     *
+     * @param includeGlobalState true if global state should be restored from the snapshot
+     * @return this request
+     */
+    public RestoreSnapshotRequest includeGlobalState(boolean includeGlobalState) {
+        this.includeGlobalState = includeGlobalState;
+        return this;
+    }
+
+    /**
+     * Returns true if global state should be restored from this snapshot
+     *
+     * @return true if global state should be restored
+     */
+    public boolean includeGlobalState() {
+        return includeGlobalState;
+    }
+
+    /**
+     * If set to true the restore procedure will restore aliases
+     *
+     * @param includeAliases true if aliases should be restored from the snapshot
+     * @return this request
+     */
+    public RestoreSnapshotRequest includeAliases(boolean includeAliases) {
+        this.includeAliases = includeAliases;
+        return this;
+    }
+
+    /**
+     * Returns true if aliases should be restored from this snapshot
+     *
+     * @return true if aliases should be restored
+     */
+    public boolean includeAliases() {
+        return includeAliases;
+    }
+
+    /**
+     * Sets settings that should be added/changed in all restored indices
+     *
+     * @param settings the settings
+     * @return this instance
+     */
+    public RestoreSnapshotRequest indexSettings(Settings settings) {
+        this.indexSettings = settings;
+        return this;
+    }
+
+    /**
+     * Sets settings that should be added/changed in all restored indices
+     *
+     * @param settings the settings
+     * @return this instance
+     */
+    public RestoreSnapshotRequest indexSettings(Settings.Builder settings) {
+        this.indexSettings = settings.build();
+        return this;
+    }
+
+    /**
+     * Sets settings that should be added/changed in all restored indices
+     *
+     * @param source the source
+     * @param xContentType the x content type
+     * @return this instance
+     */
+    public RestoreSnapshotRequest indexSettings(String source, XContentType xContentType) {
+        this.indexSettings = Settings.builder().loadFromSource(source, xContentType).build();
+        return this;
+    }
+
+    /**
+     * Sets settings that should be added/changed in all restored indices
+     *
+     * @param source the source
+     * @return this instance
+     */
+    public RestoreSnapshotRequest indexSettings(Map<String, Object> source) {
+        this.indexSettings = Settings.builder().loadFromMap(source).build();
+        return this;
+    }
+
+    /**
+     * Returns settings that should be added/changed in all restored indices
+     *
+     * @return the index settings
+     */
+    public Settings indexSettings() {
+        return this.indexSettings;
+    }
+
+    /**
+     * Sets the storage type for this request.
+     *
+     * @param storageType the storage type
+     * @return this instance
+     */
+    public RestoreSnapshotRequest storageType(StorageType storageType) {
+        this.storageType = storageType;
+        return this;
+    }
+
+    /**
+     * Gets the storage type for this request. {@link StorageType#LOCAL} is the
+     * implicit default if not overridden.
+     *
+     * @return the storage type
+     */
+    public StorageType storageType() {
+        return storageType;
+    }
+
+    /**
+     * Sets Source Remote Store Repository for all the restored indices
+     *
+     * @param sourceRemoteStoreRepository name of the remote store repository that should be used for all restored indices.
+     * @return this instance
+     */
+    public RestoreSnapshotRequest setSourceRemoteStoreRepository(String sourceRemoteStoreRepository) {
+        this.sourceRemoteStoreRepository = sourceRemoteStoreRepository;
+        return this;
+    }
+
+    /**
+     * Sets Source Remote Translog Repository for all the restored indices
+     *
+     * @param sourceRemoteTranslogRepository name of the remote translog repository that should be used for all restored indices.
+     * @return this instance
+     */
+    public RestoreSnapshotRequest setSourceRemoteTranslogRepository(String sourceRemoteTranslogRepository) {
+        this.sourceRemoteTranslogRepository = sourceRemoteTranslogRepository;
+        return this;
+    }
+
+    /**
+     * Returns Source Remote Store Repository for all the restored indices
+     *
+     * @return source Remote Store Repository
+     */
+    public String getSourceRemoteStoreRepository() {
+        return sourceRemoteStoreRepository;
+    }
+
+    /**
+     * Returns Source Remote Translog Repository for all the restored indices
+     *
+     * @return source Remote Translog Repository
+     */
+    public String getSourceRemoteTranslogRepository() {
+        return sourceRemoteTranslogRepository;
+    }
+
+    /**
+     * Sets alias write index policy for controlling how writeIndex attribute is handled during restore
+     *
+     * @param policy the policy to apply
+     * @return this request
+     */
+    public RestoreSnapshotRequest aliasWriteIndexPolicy(AliasWriteIndexPolicy policy) {
+        this.aliasWriteIndexPolicy = Objects.requireNonNull(policy);
+        return this;
+    }
+
+    /**
+     * Returns alias write index policy
+     *
+     * @return alias write index policy
+     */
+    public AliasWriteIndexPolicy aliasWriteIndexPolicy() {
+        return aliasWriteIndexPolicy;
+    }
+
+    /**
+     * When {@code true}, a restored index whose name matches the data stream backing-index convention
+     * ({@code .ds-<dataStream>-NNNNNN}) is attached to a pre-existing data stream of the same name as part of the
+     * restore. Defaults to {@code false}, in which case such an index is restored as a standalone index.
+     *
+     * @param attachToDataStream whether to attach matching restored indices to their data stream
+     * @return this request
+     */
+    public RestoreSnapshotRequest attachToDataStream(boolean attachToDataStream) {
+        this.attachToDataStream = attachToDataStream;
+        return this;
+    }
+
+    /**
+     * Returns whether matching restored indices are attached to their data stream.
+     *
+     * @return whether attach to data stream is set
+     */
+    public boolean attachToDataStream() {
+        return attachToDataStream;
+    }
+
 
     @Override
     public void writeTo(StreamOutput out) throws IOException {

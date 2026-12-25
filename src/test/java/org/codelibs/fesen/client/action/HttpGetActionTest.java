@@ -16,6 +16,7 @@
 package org.codelibs.fesen.client.action;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -60,5 +61,13 @@ class HttpGetActionTest {
         assertEquals("f1,f2", params.get("stored_fields"));
         assertEquals("_local", params.get("preference"));
         assertEquals("r1", params.get("routing"));
+    }
+
+    @Test
+    void test_getCurlRequest_realtime() {
+        final HttpGetAction action = new HttpGetAction(ActionTestUtils.testClient(), GetAction.INSTANCE);
+        assertEquals("false",
+                ActionTestUtils.params(action.getCurlRequest(new GetRequest("test-index", "1").realtime(false))).get("realtime"));
+        assertNull(ActionTestUtils.params(action.getCurlRequest(new GetRequest("test-index", "1"))).get("realtime"));
     }
 }

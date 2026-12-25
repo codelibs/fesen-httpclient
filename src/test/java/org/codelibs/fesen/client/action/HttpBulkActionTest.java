@@ -24,6 +24,7 @@ import java.io.IOException;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.codelibs.fesen.opensearch.action.DocWriteRequest;
 import org.codelibs.fesen.opensearch.action.bulk.BulkAction;
 import org.codelibs.fesen.opensearch.action.bulk.BulkRequest;
 import org.codelibs.fesen.opensearch.action.bulk.BulkResponse;
@@ -35,6 +36,7 @@ import org.codelibs.fesen.opensearch.common.xcontent.json.JsonXContent;
 import org.codelibs.fesen.opensearch.core.xcontent.DeprecationHandler;
 import org.codelibs.fesen.opensearch.core.xcontent.NamedXContentRegistry;
 import org.codelibs.fesen.opensearch.core.xcontent.XContentParser;
+import org.codelibs.fesen.opensearch.index.VersionType;
 
 class HttpBulkActionTest {
 
@@ -181,5 +183,30 @@ class HttpBulkActionTest {
             assertEquals(1, response.getItems().length);
             assertTrue(response.getItems()[0].isFailed());
         }
+    }
+
+    private Map<String, Object> metadata(final DocWriteRequest<?> request) throws IOException {
+        try (XContentParser parser = JsonXContent.jsonXContent.createParser(NamedXContentRegistry.EMPTY,
+                DeprecationHandler.THROW_UNSUPPORTED_OPERATION, action.getStringfromDocWriteRequest(request))) {
+            return parser.map();
+        }
+    }
+
+    @Test
+    void test_getStringfromDocWriteRequest_escapesValues() throws IOException {
+        final IndexRequest request =
+                new IndexRequest("test-index").id("a\"b\\n\nc").routing("r\"1").setPipeline("p\"1").source("{}", XContentType.JSON);
+        assertEquals(Map.of("index", Map.of("_index", "test-index", "_id", "a\"b\\n\nc", "routing", "r\"1", "pipeline", "p\"1")),
+                metadata(request));
+        assertFalse(action.getStringfromDocWriteRequest(request).contains("\n"));
+    }
+
+    @Test
+    void test_getStringfromDocWriteRequest_versionType() throws IOException {
+        final IndexRequest external =
+                new IndexRequest("test-index").id("1").versionType(VersionType.EXTERNAL).version(42).source("{}", XContentType.JSON);
+        assertEquals(Map.of("index", Map.of("_index", "test-index", "_id", "1", "version", 42, "version_type", "external")),
+                metadata(external));
+        assertEquals(Map.of("delete", Map.of("_index", "test-index", "_id", "1")), metadata(new DeleteRequest("test-index", "1")));
     }
 }

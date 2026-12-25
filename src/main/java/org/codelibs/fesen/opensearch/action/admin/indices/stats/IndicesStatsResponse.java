@@ -96,6 +96,7 @@ public class IndicesStatsResponse extends BroadcastResponse {
 
     private Map<String, IndexStats> indicesStats;
 
+
     /**
      * Returns the indices.
      *

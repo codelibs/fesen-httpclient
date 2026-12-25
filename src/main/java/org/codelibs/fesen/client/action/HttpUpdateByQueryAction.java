@@ -52,7 +52,7 @@ public class HttpUpdateByQueryAction extends HttpBulkByScrollAction {
      */
     public void execute(final UpdateByQueryRequest request, final ActionListener<BulkByScrollResponse> listener) {
         getCurlRequest(request).body(toSource(request)).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
                 listener.onResponse(fromXContent(parser));
             } catch (final Exception e) {
                 listener.onFailure(toOpenSearchException(response, e));
@@ -71,6 +71,9 @@ public class HttpUpdateByQueryAction extends HttpBulkByScrollAction {
     protected CurlRequest getCurlRequest(final UpdateByQueryRequest request) {
         // RestUpdateByQueryAction
         final CurlRequest curlRequest = client.getCurlRequest(POST, "/_update_by_query", request.indices());
+        if (request.getBatchSize() != AbstractBulkByScrollRequest.DEFAULT_SCROLL_SIZE) {
+            curlRequest.param("scroll_size", Integer.toString(request.getBatchSize()));
+        }
         setCommonParams(curlRequest, request);
         if (!request.isAbortOnVersionConflict()) {
             curlRequest.param("conflicts", "proceed");
@@ -84,6 +87,7 @@ public class HttpUpdateByQueryAction extends HttpBulkByScrollAction {
         if (request.getPipeline() != null) {
             curlRequest.param("pipeline", request.getPipeline());
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new UpdateByQueryRequest().indicesOptions());
         return curlRequest;
     }
 }

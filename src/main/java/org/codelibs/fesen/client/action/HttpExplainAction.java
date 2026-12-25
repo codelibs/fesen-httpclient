@@ -72,7 +72,7 @@ public class HttpExplainAction extends HttpAction {
             throw new OpenSearchException("Failed to parse a request.", e);
         }
         getCurlRequest(request).body(source).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 final ExplainResponse explainResponse = fromXContent(parser, true);
                 listener.onResponse(explainResponse);
             } catch (final Exception e) {

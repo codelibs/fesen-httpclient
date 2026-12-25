@@ -85,7 +85,7 @@ The second constructor argument is a `ThreadPool`. Passing `null` is fine; `Http
 | `http.compression` | Enable GZIP compression | `true` |
 | `http.heartbeat_interval` | Node health-check interval, in milliseconds | `10000` |
 | `http.connection_timeout` | Connection timeout, in milliseconds (`0` = no timeout) | `0` |
-| `http.socket_timeout` | Socket read timeout, in milliseconds (`0` = no timeout) | `0` |
+| `http.socket_timeout` | Socket read timeout, in milliseconds (`0` = no timeout). Requests that wait on the server, such as reindex, force merge and cluster health, get more time | `0` |
 
 ### Authentication and TLS
 
@@ -93,7 +93,9 @@ The second constructor argument is a `ThreadPool`. Passing `null` is fine; `Http
 |---|---|
 | `fesen.username` | HTTP Basic authentication username |
 | `fesen.password` | HTTP Basic authentication password |
-| `http.ssl.certificate_authorities` | Path to a CA certificate file used to validate the server's TLS certificate |
+| `http.ssl.certificate_authorities` | Path to a PEM file with the CA certificates to trust. The client is not created if the file cannot be loaded |
+| `http.ssl.keystore.path` | Path to a PKCS#12 or JKS file with the client certificate |
+| `http.ssl.keystore.password` | Password of the key store and its key |
 
 ### Proxy
 
@@ -238,6 +240,10 @@ The integration test suite runs against the following versions using Testcontain
 - `action` (`.../client/action/`) contains one `Http*Action` class per REST API operation (for example `HttpSearchAction`, `HttpIndexAction`, `HttpBulkAction`). Each class builds the HTTP request for its operation and parses the response back into the matching OpenSearch response object.
 - `EngineInfo` and `HttpAdminClient`/`HttpIndicesAdminClient` handle engine detection and the cluster/indices admin APIs respectively.
 - `curl` (`.../client/curl/`) wraps [curl4j](https://github.com/codelibs/curl4j) requests with the settings configured on `HttpClient`.
+
+## Upgrading
+
+See [UPGRADING.md](UPGRADING.md) for the changes that need attention when you move to a newer version.
 
 ## Building and Testing
 

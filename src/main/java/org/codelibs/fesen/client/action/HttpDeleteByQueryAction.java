@@ -52,7 +52,7 @@ public class HttpDeleteByQueryAction extends HttpBulkByScrollAction {
      */
     public void execute(final DeleteByQueryRequest request, final ActionListener<BulkByScrollResponse> listener) {
         getCurlRequest(request).body(toSource(request)).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
                 listener.onResponse(fromXContent(parser));
             } catch (final Exception e) {
                 listener.onFailure(toOpenSearchException(response, e));
@@ -71,6 +71,9 @@ public class HttpDeleteByQueryAction extends HttpBulkByScrollAction {
     protected CurlRequest getCurlRequest(final DeleteByQueryRequest request) {
         // RestDeleteByQueryAction
         final CurlRequest curlRequest = client.getCurlRequest(POST, "/_delete_by_query", request.indices());
+        if (request.getBatchSize() != AbstractBulkByScrollRequest.DEFAULT_SCROLL_SIZE) {
+            curlRequest.param("scroll_size", Integer.toString(request.getBatchSize()));
+        }
         setCommonParams(curlRequest, request);
         if (!request.isAbortOnVersionConflict()) {
             curlRequest.param("conflicts", "proceed");
@@ -81,6 +84,7 @@ public class HttpDeleteByQueryAction extends HttpBulkByScrollAction {
         if (request.getRouting() != null) {
             curlRequest.param("routing", request.getRouting());
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new DeleteByQueryRequest().indicesOptions());
         return curlRequest;
     }
 }

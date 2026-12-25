@@ -62,7 +62,7 @@ public class HttpGetAliasesAction extends HttpAction {
      */
     public void execute(final GetAliasesRequest request, final ActionListener<GetAliasesResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 final GetAliasesResponse getAliasesResponse = getGetAliasesResponse(parser);
                 listener.onResponse(getAliasesResponse);
             } catch (final Exception e) {
@@ -84,7 +84,20 @@ public class HttpGetAliasesAction extends HttpAction {
         if (client.getEngineInfo().getType() != EngineType.ELASTICSEARCH9) {
             curlRequest.param("local", Boolean.toString(request.local()));
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new GetAliasesRequest().indicesOptions());
         return curlRequest;
+    }
+
+    /**
+     * A missing alias is reported as an error string and a status next to the indices that were found.
+     * An error object, such as the one for a missing index, is a failure.
+     */
+    @Override
+    protected boolean isErrorProperty(final String name, final XContentParser.Token token) {
+        if (ERROR_FIELD_NAME.equals(name)) {
+            return token == XContentParser.Token.START_OBJECT;
+        }
+        return token != XContentParser.Token.START_OBJECT && !STATUS_FIELD_NAME.equals(name);
     }
 
     /**

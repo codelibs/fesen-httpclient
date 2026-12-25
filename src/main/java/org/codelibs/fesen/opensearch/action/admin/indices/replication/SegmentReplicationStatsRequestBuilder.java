@@ -33,4 +33,37 @@ public class SegmentReplicationStatsRequestBuilder extends BroadcastOperationReq
         super(client, action, new SegmentReplicationStatsRequest());
     }
 
+
+    /**
+     * Sets the detailed.
+     *
+     * @param detailed the detailed
+     * @return the value
+     */
+    public SegmentReplicationStatsRequestBuilder setDetailed(boolean detailed) {
+        request.detailed(detailed);
+        return this;
+    }
+
+    /**
+     * Sets the active only.
+     *
+     * @param activeOnly the active only
+     * @return the value
+     */
+    public SegmentReplicationStatsRequestBuilder setActiveOnly(boolean activeOnly) {
+        request.activeOnly(activeOnly);
+        return this;
+    }
+
+    /**
+     * Sets the shards.
+     *
+     * @param indices the indices
+     * @return the value
+     */
+    public SegmentReplicationStatsRequestBuilder shards(String... indices) {
+        request.shards(indices);
+        return this;
+    }
 }

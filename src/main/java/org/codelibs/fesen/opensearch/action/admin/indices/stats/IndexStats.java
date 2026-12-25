@@ -67,6 +67,7 @@ public class IndexStats implements Iterable<IndexShardStats> {
         this.shards = shards;
     }
 
+
     /**
      * Returns the index.
      *

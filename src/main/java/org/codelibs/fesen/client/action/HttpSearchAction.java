@@ -29,6 +29,7 @@ import org.codelibs.fesen.opensearch.core.action.ActionListener;
 import org.codelibs.fesen.opensearch.core.xcontent.ToXContent;
 import org.codelibs.fesen.opensearch.core.xcontent.XContentHelper;
 import org.codelibs.fesen.opensearch.core.xcontent.XContentParser;
+import org.codelibs.fesen.opensearch.search.SearchHits;
 import org.codelibs.fesen.opensearch.search.builder.SearchSourceBuilder;
 
 /**
@@ -58,7 +59,7 @@ public class HttpSearchAction extends HttpAction {
      */
     public void execute(final SearchRequest request, final ActionListener<SearchResponse> listener) {
         getCurlRequest(request).body(getQuerySource(request)).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY, SearchHits.Fields.HITS)) {
                 final SearchResponse searchResponse = SearchResponse.fromXContent(parser);
                 if (searchResponse.getHits() == null) {
                     listener.onFailure(toOpenSearchException(response, new OpenSearchException("hits is null.")));
@@ -104,6 +105,15 @@ public class HttpSearchAction extends HttpAction {
         final boolean hasPointInTime = request.source() != null && request.source().pointInTimeBuilder() != null;
         final CurlRequest curlRequest =
                 hasPointInTime ? client.getCurlRequest(POST, "/_search") : client.getCurlRequest(POST, "/_search", request.indices());
+        if (request.pipeline() != null) {
+            curlRequest.param("search_pipeline", request.pipeline());
+        }
+        if (request.getCancelAfterTimeInterval() != null) {
+            curlRequest.param("cancel_after_time_interval", request.getCancelAfterTimeInterval().getStringRep());
+        }
+        if (request.isPhaseTook() != null) {
+            curlRequest.param("phase_took", request.isPhaseTook().toString());
+        }
         curlRequest.param("typed_keys", "true");
         curlRequest.param("batched_reduce_size", Integer.toString(request.getBatchedReduceSize()));
         if (request.getPreFilterShardSize() != null) {

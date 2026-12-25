@@ -75,6 +75,30 @@ public class GetFieldMappingsRequest extends ActionRequest implements IndicesReq
     public GetFieldMappingsRequest() {}
 
     /**
+     * Indicate whether the receiving node should operate based on local index information or forward requests,
+     * where needed, to other nodes. If running locally, request will not raise errors if running locally &amp; missing indices.
+     *
+     * @param local the local
+     * @return this instance
+     */
+    public GetFieldMappingsRequest local(boolean local) {
+        this.local = local;
+        return this;
+    }
+
+    /**
+     * Indicates whether default mapping settings should be returned
+     *
+     * @param includeDefaults the include defaults
+     * @return this instance
+     */
+    public GetFieldMappingsRequest includeDefaults(boolean includeDefaults) {
+        this.includeDefaults = includeDefaults;
+        return this;
+    }
+
+
+    /**
      * Returns the local.
      *
      * @return the local
@@ -149,5 +173,16 @@ public class GetFieldMappingsRequest extends ActionRequest implements IndicesReq
         out.writeBoolean(local);
         out.writeStringArray(fields);
         out.writeBoolean(includeDefaults);
+    }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public GetFieldMappingsRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
     }
 }

@@ -35,6 +35,18 @@ public class RemoteStoreStatsRequestBuilder extends BroadcastOperationRequestBui
     }
 
     /**
+     * Sets local shards preference of request.
+     *
+     * @param local the local
+     * @return this instance
+     */
+    public final RemoteStoreStatsRequestBuilder setLocal(boolean local) {
+        request.local(local);
+        return this;
+    }
+
+
+    /**
      * Sets shards preference of request.
      *
      * @param shards the shards

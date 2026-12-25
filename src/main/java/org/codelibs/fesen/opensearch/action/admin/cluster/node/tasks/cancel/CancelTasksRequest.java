@@ -67,6 +67,26 @@ public class CancelTasksRequest extends BaseTasksRequest<CancelTasksRequest> {
      */
     public CancelTasksRequest() {}
 
+    /**
+     * If {@code true}, the request blocks until the cancellation of the task and its descendant tasks is completed.
+     * Otherwise, the request can return soon after the cancellation is started. Defaults to {@code false}.
+     *
+     * @param waitForCompletion the wait for completion
+     */
+    public void setWaitForCompletion(boolean waitForCompletion) {
+        this.waitForCompletion = waitForCompletion;
+    }
+
+    /**
+     * Returns the wait for completion.
+     *
+     * @return the value
+     */
+    public boolean waitForCompletion() {
+        return waitForCompletion;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

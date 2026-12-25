@@ -69,6 +69,27 @@ public class RecoveryRequest extends BroadcastRequest<RecoveryRequest> {
     }
 
     /**
+     * Set value of the detailed flag. Detailed requests will contain extra
+     * information such as a list of physical files and their recovery progress.
+     *
+     * @param detailed  Whether or not to set the detailed flag
+     */
+    public void detailed(boolean detailed) {
+        this.detailed = detailed;
+    }
+
+    /**
+     * Set value of the activeOnly flag. If true, this request will only response with
+     * on-going recovery information.
+     *
+     * @param activeOnly    Whether or not to set the activeOnly flag.
+     */
+    public void activeOnly(boolean activeOnly) {
+        this.activeOnly = activeOnly;
+    }
+
+
+    /**
      * True if detailed flag is set, false otherwise. This value if false by default.
      *
      * @return  True if detailed flag is set, false otherwise

@@ -18,6 +18,14 @@ package org.codelibs.fesen.client;
 import static java.util.stream.Collectors.toList;
 
 import java.io.FileInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.security.KeyStoreException;
+import java.security.cert.CertificateException;
+import javax.net.ssl.KeyManager;
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.TrustManager;
 import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
@@ -57,11 +65,15 @@ import org.codelibs.fesen.client.action.HttpClusterHealthAction;
 import org.codelibs.fesen.client.action.HttpClusterRerouteAction;
 import org.codelibs.fesen.client.action.HttpClusterDescribeSettingsAction;
 import org.codelibs.fesen.client.action.HttpClusterUpdateSettingsAction;
+import org.codelibs.fesen.client.action.HttpCreateDataStreamAction;
 import org.codelibs.fesen.client.action.HttpCreateIndexAction;
 import org.codelibs.fesen.client.action.HttpCreatePitAction;
 import org.codelibs.fesen.client.action.HttpCreateSnapshotAction;
 import org.codelibs.fesen.client.action.HttpDeleteAction;
 import org.codelibs.fesen.client.action.HttpDeleteByQueryAction;
+import org.codelibs.fesen.client.action.HttpDeleteComponentTemplateAction;
+import org.codelibs.fesen.client.action.HttpDeleteComposableIndexTemplateAction;
+import org.codelibs.fesen.client.action.HttpDeleteDataStreamAction;
 import org.codelibs.fesen.client.action.HttpDeleteIndexAction;
 import org.codelibs.fesen.client.action.HttpDeleteIndexTemplateAction;
 import org.codelibs.fesen.client.action.HttpDeletePipelineAction;
@@ -77,6 +89,9 @@ import org.codelibs.fesen.client.action.HttpForceMergeAction;
 import org.codelibs.fesen.client.action.HttpGetAction;
 import org.codelibs.fesen.client.action.HttpGetAliasesAction;
 import org.codelibs.fesen.client.action.HttpGetAllPitsAction;
+import org.codelibs.fesen.client.action.HttpGetComponentTemplateAction;
+import org.codelibs.fesen.client.action.HttpGetComposableIndexTemplateAction;
+import org.codelibs.fesen.client.action.HttpGetDataStreamAction;
 import org.codelibs.fesen.client.action.HttpGetFieldMappingsAction;
 import org.codelibs.fesen.client.action.HttpGetIndexAction;
 import org.codelibs.fesen.client.action.HttpGetIndexTemplatesAction;
@@ -91,6 +106,7 @@ import org.codelibs.fesen.client.action.HttpIndicesAliasesAction;
 import org.codelibs.fesen.client.action.HttpIndicesExistsAction;
 import org.codelibs.fesen.client.action.HttpListTasksAction;
 import org.codelibs.fesen.client.action.HttpMainAction;
+import org.codelibs.fesen.client.action.HttpModifyDataStreamsAction;
 import org.codelibs.fesen.client.action.HttpMultiGetAction;
 import org.codelibs.fesen.client.action.HttpMultiSearchAction;
 import org.codelibs.fesen.client.action.HttpClusterStatsAction;
@@ -101,6 +117,7 @@ import org.codelibs.fesen.client.action.HttpNodesStatsAction;
 import org.codelibs.fesen.client.action.HttpOpenIndexAction;
 import org.codelibs.fesen.client.action.HttpRemoteStoreStatsAction;
 import org.codelibs.fesen.client.action.HttpSegmentReplicationStatsAction;
+import org.codelibs.fesen.client.action.HttpSimulateIndexTemplateAction;
 import org.codelibs.fesen.client.action.HttpWlmStatsAction;
 import org.codelibs.fesen.client.action.HttpClusterAllocationExplainAction;
 import org.codelibs.fesen.client.action.HttpClusterSearchShardsAction;
@@ -128,6 +145,8 @@ import org.codelibs.fesen.client.action.HttpTermVectorsAction;
 import org.codelibs.fesen.client.action.HttpUpgradeAction;
 import org.codelibs.fesen.client.action.HttpUpgradeStatusAction;
 import org.codelibs.fesen.client.action.HttpPendingClusterTasksAction;
+import org.codelibs.fesen.client.action.HttpPutComponentTemplateAction;
+import org.codelibs.fesen.client.action.HttpPutComposableIndexTemplateAction;
 import org.codelibs.fesen.client.action.HttpPutIndexTemplateAction;
 import org.codelibs.fesen.client.action.HttpPutMappingAction;
 import org.codelibs.fesen.client.action.HttpPutPipelineAction;
@@ -142,6 +161,7 @@ import org.codelibs.fesen.client.action.HttpRolloverAction;
 import org.codelibs.fesen.client.action.HttpSearchAction;
 import org.codelibs.fesen.client.action.HttpSearchScrollAction;
 import org.codelibs.fesen.client.action.HttpSimulatePipelineAction;
+import org.codelibs.fesen.client.action.HttpSimulateTemplateAction;
 import org.codelibs.fesen.client.action.HttpSnapshotsStatusAction;
 import org.codelibs.fesen.client.action.HttpUpdateAction;
 import org.codelibs.fesen.client.action.HttpUpdateByQueryAction;
@@ -258,6 +278,8 @@ import org.codelibs.fesen.opensearch.action.admin.indices.streamingingestion.res
 import org.codelibs.fesen.opensearch.action.admin.indices.streamingingestion.state.GetIngestionStateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.streamingingestion.state.GetIngestionStateRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.streamingingestion.state.GetIngestionStateResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.delete.DeleteComponentTemplateAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.delete.DeleteComposableIndexTemplateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.scale.searchonly.ScaleIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataRequest;
@@ -277,6 +299,7 @@ import org.codelibs.fesen.opensearch.action.admin.indices.close.CloseIndexRespon
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.CreateDataStreamAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsAction;
@@ -319,12 +342,23 @@ import org.codelibs.fesen.opensearch.action.admin.indices.shrink.ResizeRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.shrink.ResizeResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.delete.DeleteIndexTemplateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.delete.DeleteIndexTemplateRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.get.GetComponentTemplateAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.get.GetComposableIndexTemplateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.get.GetIndexTemplatesAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.get.GetIndexTemplatesRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.get.GetIndexTemplatesResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.post.SimulateIndexTemplateAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.post.SimulateIndexTemplateRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.post.SimulateIndexTemplateResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.post.SimulateTemplateAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.put.PutComponentTemplateAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.put.PutComposableIndexTemplateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.put.PutIndexTemplateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.put.PutIndexTemplateRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.datastream.DataStreamsStatsAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.DeleteDataStreamAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.GetDataStreamAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.ModifyDataStreamsAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.replication.SegmentReplicationStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.replication.SegmentReplicationStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.replication.SegmentReplicationStatsResponse;
@@ -416,6 +450,7 @@ import org.codelibs.fesen.opensearch.action.update.UpdateRequest;
 import org.codelibs.fesen.opensearch.action.update.UpdateResponse;
 import org.codelibs.fesen.opensearch.common.action.ActionFuture;
 import org.codelibs.fesen.opensearch.common.settings.Settings;
+import org.codelibs.fesen.opensearch.common.unit.TimeValue;
 import org.codelibs.fesen.opensearch.common.xcontent.LoggingDeprecationHandler;
 import org.codelibs.fesen.opensearch.common.xcontent.json.JsonXContent;
 import org.codelibs.fesen.opensearch.core.ParseField;
@@ -442,10 +477,14 @@ import org.codelibs.fesen.opensearch.search.aggregations.bucket.filter.ParsedFil
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.filter.ParsedFilters;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.global.GlobalAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.global.ParsedGlobal;
+import org.codelibs.fesen.opensearch.search.aggregations.bucket.histogram.AutoDateHistogramAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.histogram.DateHistogramAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.histogram.HistogramAggregationBuilder;
+import org.codelibs.fesen.opensearch.search.aggregations.bucket.histogram.ParsedAutoDateHistogram;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.histogram.ParsedDateHistogram;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.histogram.ParsedHistogram;
+import org.codelibs.fesen.opensearch.search.aggregations.bucket.histogram.ParsedVariableWidthHistogram;
+import org.codelibs.fesen.opensearch.search.aggregations.bucket.histogram.VariableWidthHistogramAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.missing.MissingAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.missing.ParsedMissing;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.nested.NestedAggregationBuilder;
@@ -464,19 +503,26 @@ import org.codelibs.fesen.opensearch.search.aggregations.bucket.sampler.Internal
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.sampler.ParsedSampler;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.DoubleTerms;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.LongTerms;
+import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.MultiTermsAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.ParsedDoubleTerms;
+import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.ParsedLongRareTerms;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.ParsedLongTerms;
+import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.ParsedMultiTerms;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.ParsedSignificantLongTerms;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.ParsedSignificantStringTerms;
+import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.ParsedStringRareTerms;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.ParsedStringTerms;
+import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.ParsedUnsignedLongTerms;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.SignificantLongTerms;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.SignificantStringTerms;
 import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.StringTerms;
+import org.codelibs.fesen.opensearch.search.aggregations.bucket.terms.UnsignedLongTerms;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.AvgAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.CardinalityAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ExtendedStatsAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.GeoCentroidAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.MaxAggregationBuilder;
+import org.codelibs.fesen.opensearch.search.aggregations.metrics.MedianAbsoluteDeviationAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.MinAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedAvg;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedCardinality;
@@ -485,6 +531,7 @@ import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedGeoCentro
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedHDRPercentileRanks;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedHDRPercentiles;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedMax;
+import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedMedianAbsoluteDeviation;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedMin;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedScriptedMetric;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedStats;
@@ -493,11 +540,13 @@ import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedTDigestPe
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedTDigestPercentiles;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedTopHits;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedValueCount;
+import org.codelibs.fesen.opensearch.search.aggregations.metrics.ParsedWeightedAvg;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ScriptedMetricAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.StatsAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.SumAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.TopHitsAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.metrics.ValueCountAggregationBuilder;
+import org.codelibs.fesen.opensearch.search.aggregations.metrics.WeightedAvgAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.DerivativePipelineAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.ExtendedStatsBucketPipelineAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.InternalBucketMetricValue;
@@ -510,6 +559,13 @@ import org.codelibs.fesen.opensearch.search.aggregations.pipeline.ParsedSimpleVa
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.ParsedStatsBucket;
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.PercentilesBucketPipelineAggregationBuilder;
 import org.codelibs.fesen.opensearch.search.aggregations.pipeline.StatsBucketPipelineAggregationBuilder;
+import org.codelibs.fesen.opensearch.search.suggest.Suggest;
+import org.codelibs.fesen.opensearch.search.suggest.completion.CompletionSuggestion;
+import org.codelibs.fesen.opensearch.search.suggest.completion.CompletionSuggestionBuilder;
+import org.codelibs.fesen.opensearch.search.suggest.phrase.PhraseSuggestion;
+import org.codelibs.fesen.opensearch.search.suggest.phrase.PhraseSuggestionBuilder;
+import org.codelibs.fesen.opensearch.search.suggest.term.TermSuggestion;
+import org.codelibs.fesen.opensearch.search.suggest.term.TermSuggestionBuilder;
 import org.codelibs.fesen.opensearch.threadpool.ThreadPool;
 import org.codelibs.fesen.opensearch.transport.client.AdminClient;
 
@@ -620,17 +676,16 @@ public class HttpClient extends HttpAbstractClient {
     public HttpClient(final Settings settings, final ThreadPool threadPool, final List<NamedXContentRegistry.Entry> namedXContentEntries) {
         super(settings, threadPool);
         final String[] hosts = settings.getAsList("http.hosts").stream().map(s -> {
-            if (!s.startsWith("http:") && !s.startsWith("https:")) {
-                return "http://" + s;
+            // a path is appended to the host
+            final String host = s.endsWith("/") ? s.substring(0, s.length() - 1) : s;
+            if (!host.startsWith("http:") && !host.startsWith("https:")) {
+                return "http://" + host;
             }
-            return s;
+            return host;
         }).toArray(n -> new String[n]);
         if (hosts.length == 0) {
             throw new OpenSearchException("http.hosts is empty.");
         }
-        nodeManager = new NodeManager(hosts, this);
-        nodeManager.setHeartbeatInterval(settings.getAsLong("http.heartbeat_interval", 10000L));
-
         compression = settings.getAsBoolean("http.compression", true);
         connectionTimeout = settings.getAsInt("http.connection_timeout", 0);
         socketTimeout = settings.getAsInt("http.socket_timeout", 0);
@@ -638,6 +693,9 @@ public class HttpClient extends HttpAbstractClient {
         sslSocketFactory = createSSLSocketFactory(settings);
         proxy = createProxy(settings);
         proxyAuth = createProxyAuthentication(settings);
+        // it starts a timer, so create it after the settings that may be rejected
+        nodeManager = new NodeManager(hosts, this);
+        nodeManager.setHeartbeatInterval(settings.getAsLong("http.heartbeat_interval", 10000L));
         this.threadPool = createThreadPool(settings);
 
         namedXContentRegistry = new NamedXContentRegistry(
@@ -1245,6 +1303,55 @@ public class HttpClient extends HttpAbstractClient {
         });
 
         // Resolve Index API
+        actions.put(PutComponentTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpPutComponentTemplateAction(this, PutComponentTemplateAction.INSTANCE)
+                    .execute((PutComponentTemplateAction.Request) request, (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(GetComponentTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpGetComponentTemplateAction(this, GetComponentTemplateAction.INSTANCE)
+                    .execute((GetComponentTemplateAction.Request) request, (ActionListener<GetComponentTemplateAction.Response>) listener);
+        });
+        actions.put(DeleteComponentTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpDeleteComponentTemplateAction(this, DeleteComponentTemplateAction.INSTANCE)
+                    .execute((DeleteComponentTemplateAction.Request) request, (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(PutComposableIndexTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpPutComposableIndexTemplateAction(this, PutComposableIndexTemplateAction.INSTANCE)
+                    .execute((PutComposableIndexTemplateAction.Request) request, (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(GetComposableIndexTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpGetComposableIndexTemplateAction(this, GetComposableIndexTemplateAction.INSTANCE).execute(
+                    (GetComposableIndexTemplateAction.Request) request,
+                    (ActionListener<GetComposableIndexTemplateAction.Response>) listener);
+        });
+        actions.put(DeleteComposableIndexTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpDeleteComposableIndexTemplateAction(this, DeleteComposableIndexTemplateAction.INSTANCE)
+                    .execute((DeleteComposableIndexTemplateAction.Request) request, (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(SimulateIndexTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpSimulateIndexTemplateAction(this, SimulateIndexTemplateAction.INSTANCE).execute((SimulateIndexTemplateRequest) request,
+                    (ActionListener<SimulateIndexTemplateResponse>) listener);
+        });
+        actions.put(SimulateTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpSimulateTemplateAction(this, SimulateTemplateAction.INSTANCE).execute((SimulateTemplateAction.Request) request,
+                    (ActionListener<SimulateIndexTemplateResponse>) listener);
+        });
+        actions.put(CreateDataStreamAction.INSTANCE, (request, listener) -> {
+            new HttpCreateDataStreamAction(this, CreateDataStreamAction.INSTANCE).execute((CreateDataStreamAction.Request) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(DeleteDataStreamAction.INSTANCE, (request, listener) -> {
+            new HttpDeleteDataStreamAction(this, DeleteDataStreamAction.INSTANCE).execute((DeleteDataStreamAction.Request) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(GetDataStreamAction.INSTANCE, (request, listener) -> {
+            new HttpGetDataStreamAction(this, GetDataStreamAction.INSTANCE).execute((GetDataStreamAction.Request) request,
+                    (ActionListener<GetDataStreamAction.Response>) listener);
+        });
+        actions.put(ModifyDataStreamsAction.INSTANCE, (request, listener) -> {
+            new HttpModifyDataStreamsAction(this, ModifyDataStreamsAction.INSTANCE).execute((ModifyDataStreamsAction.Request) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
         actions.put(ResolveIndexAction.INSTANCE, (request, listener) -> {
             // org.codelibs.fesen.opensearch.action.admin.indices.resolve.ResolveIndexAction
             @SuppressWarnings("unchecked")
@@ -1312,37 +1419,65 @@ public class HttpClient extends HttpAbstractClient {
     }
 
     /**
-     * Creates an SSL socket factory that trusts the certificate specified by
-     * the http.ssl.certificate_authorities setting.
+     * Creates an SSL socket factory from the http.ssl settings.
+     * http.ssl.certificate_authorities is a PEM file with the certificates to trust, and http.ssl.keystore.path
+     * is a PKCS#12 or JKS file with the client certificate.
      *
      * @param settings the client settings
-     * @return the SSL socket factory, or null if the setting is not configured or the certificate cannot be loaded
+     * @return the SSL socket factory, or null if none of the settings is given
+     * @throws OpenSearchException if a file cannot be loaded
      */
     protected SSLSocketFactory createSSLSocketFactory(final Settings settings) {
         final String certificateAuthorities = settings.get("http.ssl.certificate_authorities");
+        final String keyStorePath = settings.get("http.ssl.keystore.path");
         if (logger.isDebugEnabled()) {
-            logger.debug("http.ssl.certificate_authorities: {}", certificateAuthorities);
+            logger.debug("http.ssl.certificate_authorities: {}, http.ssl.keystore.path: {}", certificateAuthorities, keyStorePath);
         }
-        if (certificateAuthorities == null) {
+        if (certificateAuthorities == null && keyStorePath == null) {
             return null;
         }
-        try (final InputStream in = new FileInputStream(certificateAuthorities)) {
-            final Certificate certificate = CertificateFactory.getInstance("X.509").generateCertificate(in);
-
-            final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
-            keyStore.load(null, null);
-            keyStore.setCertificateEntry("server", certificate);
-
-            final TrustManagerFactory trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-            trustManagerFactory.init(keyStore);
-
+        try {
+            // null means the default of the JVM
+            final TrustManager[] trustManagers = certificateAuthorities != null ? createTrustManagers(certificateAuthorities) : null;
+            final KeyManager[] keyManagers =
+                    keyStorePath != null ? createKeyManagers(keyStorePath, settings.get("http.ssl.keystore.password", "")) : null;
             final SSLContext sslContext = SSLContext.getInstance("TLS");
-            sslContext.init(null, trustManagerFactory.getTrustManagers(), null);
+            sslContext.init(keyManagers, trustManagers, null);
             return sslContext.getSocketFactory();
-        } catch (final Exception e) {
-            logger.warn("Failed to load {}", certificateAuthorities, e);
+        } catch (final IOException | GeneralSecurityException e) {
+            throw new OpenSearchException("Failed to load the http.ssl settings.", e);
         }
-        return null;
+    }
+
+    private TrustManager[] createTrustManagers(final String path) throws IOException, GeneralSecurityException {
+        final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
+        keyStore.load(null, null);
+        try (final InputStream in = new FileInputStream(path)) {
+            int index = 0;
+            for (final Certificate certificate : CertificateFactory.getInstance("X.509").generateCertificates(in)) {
+                keyStore.setCertificateEntry("ca" + index++, certificate);
+            }
+        } catch (final IOException | GeneralSecurityException e) {
+            throw new CertificateException("Failed to read the certificates of " + path, e);
+        }
+        if (keyStore.size() == 0) {
+            throw new CertificateException("No certificate in " + path);
+        }
+        final TrustManagerFactory factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+        factory.init(keyStore);
+        return factory.getTrustManagers();
+    }
+
+    private KeyManager[] createKeyManagers(final String path, final String password) throws IOException, GeneralSecurityException {
+        final char[] chars = password.toCharArray();
+        try {
+            final KeyStore keyStore = KeyStore.getInstance(new File(path), chars);
+            final KeyManagerFactory factory = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+            factory.init(keyStore, chars);
+            return factory.getKeyManagers();
+        } catch (final IOException | GeneralSecurityException | IllegalArgumentException e) {
+            throw new KeyStoreException("Failed to read the key store " + path, e);
+        }
     }
 
     /**
@@ -1486,7 +1621,9 @@ public class HttpClient extends HttpAbstractClient {
         if (connectionTimeout > 0 || socketTimeout > 0) {
             request.timeout(connectionTimeout, socketTimeout);
         }
-        if (basicAuth != null) {
+        final Map<String, String> headers = requestHeaders().get();
+        headers.forEach(request::header);
+        if (basicAuth != null && !headers.containsKey("Authorization")) {
             request.header("Authorization", basicAuth);
         }
         if (sslSocketFactory != null) {
@@ -1505,6 +1642,20 @@ public class HttpClient extends HttpAbstractClient {
             request = builder.apply(request);
         }
         return request;
+    }
+
+    /**
+     * Extends the read timeout of a request that the server answers only after a wait, so that the
+     * http.socket_timeout setting does not cut it off.
+     *
+     * @param request the request to change
+     * @param wait how long the server may wait before it answers, or null if there is no limit
+     */
+    public void extendReadTimeout(final CurlRequest request, final TimeValue wait) {
+        if (socketTimeout > 0) {
+            final long readTimeout = wait == null || wait.millis() < 0 ? 0 : Math.min(socketTimeout + wait.millis(), Integer.MAX_VALUE);
+            request.timeout(connectionTimeout, (int) readTimeout);
+        }
     }
 
     /**
@@ -1543,6 +1694,8 @@ public class HttpClient extends HttpAbstractClient {
         map.put(MaxAggregationBuilder.NAME, (p, c) -> ParsedMax.fromXContent(p, (String) c));
         map.put(SumAggregationBuilder.NAME, (p, c) -> ParsedSum.fromXContent(p, (String) c));
         map.put(AvgAggregationBuilder.NAME, (p, c) -> ParsedAvg.fromXContent(p, (String) c));
+        map.put(WeightedAvgAggregationBuilder.NAME, (p, c) -> ParsedWeightedAvg.fromXContent(p, (String) c));
+        map.put(MedianAbsoluteDeviationAggregationBuilder.NAME, (p, c) -> ParsedMedianAbsoluteDeviation.fromXContent(p, (String) c));
         map.put(ValueCountAggregationBuilder.NAME, (p, c) -> ParsedValueCount.fromXContent(p, (String) c));
         map.put(InternalSimpleValue.NAME, (p, c) -> ParsedSimpleValue.fromXContent(p, (String) c));
         map.put(DerivativePipelineAggregationBuilder.NAME, (p, c) -> ParsedDerivative.fromXContent(p, (String) c));
@@ -1554,10 +1707,15 @@ public class HttpClient extends HttpAbstractClient {
         map.put(GeoCentroidAggregationBuilder.NAME, (p, c) -> ParsedGeoCentroid.fromXContent(p, (String) c));
         map.put(HistogramAggregationBuilder.NAME, (p, c) -> ParsedHistogram.fromXContent(p, (String) c));
         map.put(DateHistogramAggregationBuilder.NAME, (p, c) -> ParsedDateHistogram.fromXContent(p, (String) c));
-        //map.put(AutoDateHistogramAggregationBuilder.NAME, (p, c) -> ParsedAutoDateHistogram.fromXContent(p, (String) c));
+        map.put(AutoDateHistogramAggregationBuilder.NAME, (p, c) -> ParsedAutoDateHistogram.fromXContent(p, (String) c));
+        map.put(VariableWidthHistogramAggregationBuilder.NAME, (p, c) -> ParsedVariableWidthHistogram.fromXContent(p, (String) c));
         map.put(StringTerms.NAME, (p, c) -> ParsedStringTerms.fromXContent(p, (String) c));
         map.put(LongTerms.NAME, (p, c) -> ParsedLongTerms.fromXContent(p, (String) c));
         map.put(DoubleTerms.NAME, (p, c) -> ParsedDoubleTerms.fromXContent(p, (String) c));
+        map.put(UnsignedLongTerms.NAME, (p, c) -> ParsedUnsignedLongTerms.fromXContent(p, (String) c));
+        map.put(MultiTermsAggregationBuilder.NAME, (p, c) -> ParsedMultiTerms.fromXContent(p, (String) c));
+        map.put(ParsedLongRareTerms.NAME, (p, c) -> ParsedLongRareTerms.fromXContent(p, (String) c));
+        map.put(ParsedStringRareTerms.NAME, (p, c) -> ParsedStringRareTerms.fromXContent(p, (String) c));
         map.put(MissingAggregationBuilder.NAME, (p, c) -> ParsedMissing.fromXContent(p, (String) c));
         map.put(NestedAggregationBuilder.NAME, (p, c) -> ParsedNested.fromXContent(p, (String) c));
         map.put(ReverseNestedAggregationBuilder.NAME, (p, c) -> ParsedReverseNested.fromXContent(p, (String) c));
@@ -1576,14 +1734,17 @@ public class HttpClient extends HttpAbstractClient {
         map.put(TopHitsAggregationBuilder.NAME, (p, c) -> ParsedTopHits.fromXContent(p, (String) c));
         map.put(CompositeAggregationBuilder.NAME, (p, c) -> ParsedComposite.fromXContent(p, (String) c));
 
-        //        entries.add(new NamedXContentRegistry.Entry(Suggest.Suggestion.class, new ParseField(TermSuggestion.NAME),
-        //                (parser, context) -> TermSuggestion.fromXContent(parser, (String) context)));
-        //        entries.add(new NamedXContentRegistry.Entry(Suggest.Suggestion.class, new ParseField(PhraseSuggestion.NAME),
-        //                (parser, context) -> PhraseSuggestion.fromXContent(parser, (String) context)));
-        //        entries.add(new NamedXContentRegistry.Entry(Suggest.Suggestion.class, new ParseField(CompletionSuggestion.NAME),
-        //                (parser, context) -> CompletionSuggestion.fromXContent(parser, (String) context)));
-        return map.entrySet().stream()
-                .map(entry -> new NamedXContentRegistry.Entry(Aggregation.class, new ParseField(entry.getKey()), entry.getValue()))
+        return Stream.concat(
+                map.entrySet().stream()
+                        .map(entry -> new NamedXContentRegistry.Entry(Aggregation.class, new ParseField(entry.getKey()), entry.getValue())),
+                Stream.of(
+                        new NamedXContentRegistry.Entry(Suggest.Suggestion.class, new ParseField(TermSuggestionBuilder.SUGGESTION_NAME),
+                                (p, c) -> TermSuggestion.fromXContent(p, (String) c)),
+                        new NamedXContentRegistry.Entry(Suggest.Suggestion.class, new ParseField(PhraseSuggestionBuilder.SUGGESTION_NAME),
+                                (p, c) -> PhraseSuggestion.fromXContent(p, (String) c)),
+                        new NamedXContentRegistry.Entry(Suggest.Suggestion.class,
+                                new ParseField(CompletionSuggestionBuilder.SUGGESTION_NAME),
+                                (p, c) -> CompletionSuggestion.fromXContent(p, (String) c))))
                 .toList();
     }
 

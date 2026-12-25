@@ -72,6 +72,119 @@ public class ClusterStateRequest extends ClusterManagerNodeReadRequest<ClusterSt
      */
     public ClusterStateRequest() {}
 
+    /**
+     * Returns the all.
+     *
+     * @return the value
+     */
+    public ClusterStateRequest all() {
+        routingTable = true;
+        nodes = true;
+        metadata = true;
+        blocks = true;
+        customs = true;
+        indices = Strings.EMPTY_ARRAY;
+        return this;
+    }
+
+    /**
+     * Returns the clear.
+     *
+     * @return the value
+     */
+    public ClusterStateRequest clear() {
+        routingTable = false;
+        nodes = false;
+        metadata = false;
+        blocks = false;
+        customs = false;
+        indices = Strings.EMPTY_ARRAY;
+        return this;
+    }
+
+    /**
+     * Sets the routing table.
+     *
+     * @param routingTable the routing table
+     * @return the value
+     */
+    public ClusterStateRequest routingTable(boolean routingTable) {
+        this.routingTable = routingTable;
+        return this;
+    }
+
+    /**
+     * Sets the nodes.
+     *
+     * @param nodes the nodes
+     * @return the value
+     */
+    public ClusterStateRequest nodes(boolean nodes) {
+        this.nodes = nodes;
+        return this;
+    }
+
+    /**
+     * Sets the metadata.
+     *
+     * @param metadata the metadata
+     * @return the value
+     */
+    public ClusterStateRequest metadata(boolean metadata) {
+        this.metadata = metadata;
+        return this;
+    }
+
+    /**
+     * Sets the blocks.
+     *
+     * @param blocks the blocks
+     * @return the value
+     */
+    public ClusterStateRequest blocks(boolean blocks) {
+        this.blocks = blocks;
+        return this;
+    }
+
+    /**
+     * Sets the customs.
+     *
+     * @param customs the customs
+     * @return the value
+     */
+    public ClusterStateRequest customs(boolean customs) {
+        this.customs = customs;
+        return this;
+    }
+
+    /**
+     * Sets the wait for timeout.
+     *
+     * @param waitForTimeout the wait for timeout
+     * @return the value
+     */
+    public ClusterStateRequest waitForTimeout(TimeValue waitForTimeout) {
+        this.waitForTimeout = waitForTimeout;
+        return this;
+    }
+
+    /**
+     * Sets the wait for metadata version.
+     *
+     * @param waitForMetadataVersion the wait for metadata version
+     * @return the value
+     */
+    public ClusterStateRequest waitForMetadataVersion(long waitForMetadataVersion) {
+        if (waitForMetadataVersion < 1) {
+            throw new IllegalArgumentException(
+                "provided waitForMetadataVersion should be >= 1, but instead is [" + waitForMetadataVersion + "]"
+            );
+        }
+        this.waitForMetadataVersion = waitForMetadataVersion;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);
@@ -175,4 +288,14 @@ public class ClusterStateRequest extends ClusterManagerNodeReadRequest<ClusterSt
         return waitForMetadataVersion;
     }
 
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public final ClusterStateRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
 }

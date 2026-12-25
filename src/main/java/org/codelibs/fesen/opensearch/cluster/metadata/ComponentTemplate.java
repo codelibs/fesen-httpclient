@@ -70,7 +70,7 @@ public class ComponentTemplate extends AbstractDiffable<ComponentTemplate> imple
     @SuppressWarnings("unchecked")
     public static final ConstructingObjectParser<ComponentTemplate, Void> PARSER = new ConstructingObjectParser<>(
         "component_template",
-        false,
+        true,
         a -> new ComponentTemplate((Template) a[0], (Long) a[1], (Map<String, Object>) a[2])
     );
 
@@ -187,5 +187,24 @@ public class ComponentTemplate extends AbstractDiffable<ComponentTemplate> imple
         }
         builder.endObject();
         return builder;
+    }
+
+    /**
+     * Returns the template.
+     *
+     * @return the value
+     */
+    public Template template() {
+        return template;
+    }
+
+    /**
+     * Returns the version.
+     *
+     * @return the value
+     */
+    @Nullable
+    public Long version() {
+        return version;
     }
 }

@@ -67,10 +67,19 @@ public class HttpListTasksAction extends HttpAction {
      */
     protected CurlRequest getCurlRequest(final ListTasksRequest request) {
         // RestListTasksAction
+        if (request.getTaskId().isSet()) {
+            throw new IllegalArgumentException("The tasks cannot be listed by a task ID. Use a get task request.");
+        }
         final CurlRequest curlRequest = client.getCurlRequest(GET, "/_tasks");
+        if (request.getTimeout() != null) {
+            curlRequest.param("timeout", request.getTimeout().getStringRep());
+        }
         curlRequest.param("detailed", String.valueOf(request.getDetailed()));
         curlRequest.param("parent_task_id", String.valueOf(request.getParentTaskId()));
         curlRequest.param("wait_for_completion", String.valueOf(request.getWaitForCompletion()));
+        if (request.getWaitForCompletion()) {
+            client.extendReadTimeout(curlRequest, null);
+        }
         if (request.getNodes() != null) {
             curlRequest.param("nodes", String.join(",", request.getNodes()));
         }

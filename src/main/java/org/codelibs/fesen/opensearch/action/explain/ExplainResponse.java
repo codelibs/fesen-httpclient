@@ -140,6 +140,52 @@ public class ExplainResponse extends ActionResponse implements StatusToXContentO
     }
 
     /**
+     * Returns the index.
+     *
+     * @return the index
+     */
+    public String getIndex() {
+        return index;
+    }
+
+    /**
+     * Returns the id.
+     *
+     * @return the id
+     */
+    public String getId() {
+        return id;
+    }
+
+    /**
+     * Returns the explanation.
+     *
+     * @return the explanation
+     */
+    public Explanation getExplanation() {
+        return explanation;
+    }
+
+    /**
+     * Returns whether exists is set.
+     *
+     * @return the value
+     */
+    public boolean isExists() {
+        return exists;
+    }
+
+    /**
+     * Returns the get result.
+     *
+     * @return the get result
+     */
+    public GetResult getGetResult() {
+        return getResult;
+    }
+
+
+    /**
      * Returns the match flag.
      *
      * @return the match flag

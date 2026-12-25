@@ -17,16 +17,32 @@ package org.codelibs.fesen.client.curl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.lang.reflect.Field;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.codelibs.curl.Curl;
+import org.codelibs.curl.CurlException;
+import org.codelibs.curl.CurlRequest;
 import org.codelibs.fesen.client.node.Node;
 import org.codelibs.fesen.client.node.NodeManager;
 import org.junit.jupiter.api.Test;
-import org.codelibs.fesen.opensearch.index.IndexNotFoundException;
 
 class FesenRequestTest {
 
@@ -93,60 +109,201 @@ class FesenRequestTest {
     }
 
     @Test
-    void test_isTargetException_withIndexNotFoundException() {
+    void test_isReadOnly() {
         final NodeManager nodeManager = new NodeManager(new String[] { "http://server1:9200" }, node -> null);
-        final FesenRequest request = new FesenRequest(Curl.get(null), nodeManager, "/test");
-
-        // IndexNotFoundException should not be a target for retry
-        final IndexNotFoundException exception = new IndexNotFoundException("test_index");
-        assertFalse(request.isTargetException(exception));
-    }
-
-    @Test
-    void test_isTargetException_withOtherExceptions() {
-        final NodeManager nodeManager = new NodeManager(new String[] { "http://server1:9200" }, node -> null);
-        final FesenRequest request = new FesenRequest(Curl.get(null), nodeManager, "/test");
-
-        // Other exceptions should be target for retry
-        assertTrue(request.isTargetException(new RuntimeException("Connection failed")));
-        assertTrue(request.isTargetException(new IllegalStateException("Server error")));
-    }
-
-    @Test
-    void test_isTargetException_withWrappedIndexNotFoundException() {
-        final NodeManager nodeManager = new NodeManager(new String[] { "http://server1:9200" }, node -> null);
-        final FesenRequest request = new FesenRequest(Curl.get(null), nodeManager, "/test");
-
-        // Wrapped IndexNotFoundException should not be a target for retry
-        final Exception wrapped = new RuntimeException("Wrapper", new IndexNotFoundException("test_index"));
-        assertFalse(request.isTargetException(wrapped));
-    }
-
-    @Test
-    void test_isTargetException_withDeeplyNestedIndexNotFoundException() {
-        final NodeManager nodeManager = new NodeManager(new String[] { "http://server1:9200" }, node -> null);
-        final FesenRequest request = new FesenRequest(Curl.get(null), nodeManager, "/test");
-
-        // Deeply nested IndexNotFoundException should not be a target for retry
-        Exception nested = new IndexNotFoundException("test_index");
-        for (int i = 0; i < 5; i++) {
-            nested = new RuntimeException("Level " + i, nested);
+        for (final String path : new String[] { "/_search", "/_all/_search", "/a,b/_search", "/%3Cx%3E/_count", "/_msearch", "/_mget",
+                "/a/_explain/1", "/a/_analyze", "/a/_validate/query", "/views/v/_search", "/_cluster/allocation/explain" }) {
+            assertTrue(new FesenRequest(Curl.post(null), nodeManager, path).isReadOnly(), path);
         }
-        assertFalse(request.isTargetException(nested));
+        for (final String path : new String[] { "/_bulk", "/a/_doc", "/a/_update/_search", "/_scripts/_search", "/_search/scroll",
+                "/_reindex", "/a/_update_by_query", "/a/_create/_count", "/a/_refresh" }) {
+            assertFalse(new FesenRequest(Curl.post(null), nodeManager, path).isReadOnly(), path);
+        }
+        assertTrue(new FesenRequest(Curl.get(null), nodeManager, "/x").isReadOnly());
+        assertFalse(new FesenRequest(Curl.put(null), nodeManager, "/x").isReadOnly());
+        assertFalse(new FesenRequest(Curl.delete(null), nodeManager, "/x").isReadOnly());
     }
 
-    @Test
-    void test_isTargetException_withDeepNesting_stopsAt10Levels() {
-        final NodeManager nodeManager = new NodeManager(new String[] { "http://server1:9200" }, node -> null);
-        final FesenRequest request = new FesenRequest(Curl.get(null), nodeManager, "/test");
+    /** A server that reads a request, and then answers it or closes the connection. */
+    private static class RawServer implements AutoCloseable {
 
-        // Create a chain of 15 exceptions with IndexNotFoundException at the bottom
-        Exception nested = new IndexNotFoundException("test_index");
-        for (int i = 0; i < 15; i++) {
-            nested = new RuntimeException("Level " + i, nested);
+        final ServerSocket socket = new ServerSocket(0, 50, InetAddress.getLoopbackAddress());
+
+        final List<String> bodies = new CopyOnWriteArrayList<>();
+
+        final String response;
+
+        volatile boolean closeAfterResponse = false;
+
+        RawServer(final String response) throws IOException {
+            this.response = response;
+            final Thread acceptor = new Thread(() -> {
+                try {
+                    while (true) {
+                        final Socket s = socket.accept();
+                        final Thread t = new Thread(() -> serve(s));
+                        t.setDaemon(true);
+                        t.start();
+                    }
+                } catch (final IOException e) {
+                    // closed
+                }
+            });
+            acceptor.setDaemon(true);
+            acceptor.start();
         }
 
-        // Should stop checking after 10 levels and return true (as it didn't find IndexNotFoundException)
-        assertTrue(request.isTargetException(nested));
+        private void serve(final Socket s) {
+            try (s) {
+                final InputStream in = s.getInputStream();
+                while (true) {
+                    final StringBuilder head = new StringBuilder();
+                    while (head.indexOf("\r\n\r\n") < 0) {
+                        final int c = in.read();
+                        if (c < 0) {
+                            return;
+                        }
+                        head.append((char) c);
+                    }
+                    final Matcher m = Pattern.compile("(?i)content-length: *(\\d+)").matcher(head);
+                    bodies.add(new String(in.readNBytes(m.find() ? Integer.parseInt(m.group(1)) : 0), StandardCharsets.UTF_8));
+                    if (response == null) {
+                        return;
+                    }
+                    s.getOutputStream().write(response.getBytes(StandardCharsets.UTF_8));
+                    if (closeAfterResponse) {
+                        return;
+                    }
+                }
+            } catch (final IOException e) {
+                // the client has gone
+            }
+        }
+
+        String url() {
+            return "http://127.0.0.1:" + socket.getLocalPort();
+        }
+
+        @Override
+        public void close() throws IOException {
+            socket.close();
+        }
+    }
+
+    private static final String OK = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n{}";
+
+    private static NodeManager nodes(final String... hosts) {
+        return new NodeManager(hosts, (Function<Node, CurlRequest>) null);
+    }
+
+    private static String outcome(final CurlRequest request) {
+        final StringBuffer buf = new StringBuffer();
+        request.execute(response -> buf.append(response.getHttpStatusCode()), e -> buf.append("error"));
+        return buf.toString();
+    }
+
+    @Test
+    void test_execute_writeIsSentOnce() throws Exception {
+        for (final String body : new String[] { "\u65e5\u672c", null }) {
+            try (RawServer broken = new RawServer(null); RawServer other = new RawServer(null)) {
+                final NodeManager nodeManager = nodes(broken.url(), other.url());
+                final CurlRequest request = new FesenRequest(Curl.post(null), nodeManager, "/_bulk");
+                if (body != null) {
+                    request.body(body);
+                }
+                assertEquals("error", outcome(request));
+                final List<String> bodies = new ArrayList<>(broken.bodies);
+                bodies.addAll(other.bodies);
+                assertEquals(List.of(body == null ? "" : body), bodies);
+                assertEquals(2, nodeManager.toNodeString().split("\\[red\\]", -1).length, nodeManager.toNodeString());
+            }
+        }
+    }
+
+    @Test
+    void test_execute_writeIsSentOnce_sync() throws Exception {
+        try (RawServer broken = new RawServer(null); RawServer other = new RawServer(null)) {
+            final NodeManager nodeManager = nodes(broken.url(), other.url());
+            assertThrows(CurlException.class, () -> new FesenRequest(Curl.post(null), nodeManager, "/_bulk").body("x").execute());
+            assertEquals(1, broken.bodies.size() + other.bodies.size());
+        }
+    }
+
+    @Test
+    void test_execute_readIsSentToAnotherNode() throws Exception {
+        // the first node alternates, so one of the two requests starts at the broken node
+        for (int i = 0; i < 2; i++) {
+            try (RawServer broken = new RawServer(null); RawServer other = new RawServer(OK)) {
+                final NodeManager nodeManager = nodes(broken.url(), other.url());
+                assertEquals("200", outcome(new FesenRequest(Curl.post(null), nodeManager, "/_search").body("{}")));
+                assertEquals(List.of("{}"), other.bodies);
+            }
+        }
+    }
+
+    @Test
+    void test_execute_writeIsSentToAnotherNodeIfNotConnected() throws Exception {
+        final RawServer closed = new RawServer(OK);
+        closed.close();
+        for (int i = 0; i < 2; i++) {
+            try (RawServer other = new RawServer(OK)) {
+                final NodeManager nodeManager = nodes(closed.url(), other.url());
+                assertEquals("200", outcome(new FesenRequest(Curl.post(null), nodeManager, "/_bulk").body("x")));
+                assertEquals(List.of("x"), other.bodies);
+            }
+        }
+    }
+
+    @Test
+    void test_execute_bodyWrittenOnConnect() throws Exception {
+        try (RawServer server = new RawServer(OK)) {
+            final NodeManager nodeManager = nodes(server.url());
+            for (final String path : new String[] { "/_bulk", "/_search" }) {
+                assertEquals("200", outcome(new FesenRequest(Curl.post(null), nodeManager, path).onConnect((req, con) -> {
+                    con.setDoOutput(true);
+                    try (OutputStream out = con.getOutputStream()) {
+                        out.write("body".getBytes(StandardCharsets.UTF_8));
+                    } catch (final IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                })), path);
+            }
+            assertEquals(List.of("body", "body"), server.bodies);
+        }
+    }
+
+    @Test
+    void test_execute_writeOnClosedPooledConnection() throws Exception {
+        try (RawServer server = new RawServer(OK)) {
+            final NodeManager nodeManager = nodes(server.url());
+            server.closeAfterResponse = true;
+            for (int i = 0; i < 5; i++) {
+                assertEquals("200", outcome(new FesenRequest(Curl.post(null), nodeManager, "/_bulk").body("x")));
+                Thread.sleep(50);
+            }
+            assertEquals(5, server.bodies.size());
+        }
+    }
+
+    @Test
+    void test_execute_listenerFailureIsNotRetried() throws Exception {
+        try (RawServer server1 = new RawServer(OK); RawServer server2 = new RawServer(OK)) {
+            final NodeManager nodeManager = nodes(server1.url(), server2.url());
+            final List<Exception> failures = new ArrayList<>();
+            new FesenRequest(Curl.get(null), nodeManager, "/").execute(response -> {
+                throw new IllegalStateException("listener", new IOException());
+            }, failures::add);
+            assertEquals(1, failures.size());
+            assertEquals(1, server1.bodies.size() + server2.bodies.size());
+            assertFalse(nodeManager.toNodeString().contains("[red]"), nodeManager.toNodeString());
+        }
+    }
+
+    @Test
+    void test_execute_unauthorizedWrite() throws Exception {
+        try (RawServer server = new RawServer("HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Basic\r\nContent-Length: 2\r\n\r\n{}")) {
+            final NodeManager nodeManager = nodes(server.url());
+            assertEquals("401", outcome(new FesenRequest(Curl.post(null), nodeManager, "/_bulk").body("x")));
+        }
     }
 }

@@ -78,7 +78,8 @@ public class HttpPutStoredScriptAction extends HttpAction {
      */
     protected CurlRequest getCurlRequest(final PutStoredScriptRequest request) {
         // RestPutStoredScriptAction
-        final CurlRequest curlRequest = client.getCurlRequest(POST, "/_scripts/" + UrlUtils.encode(request.id()));
+        final CurlRequest curlRequest = client.getCurlRequest(POST,
+                "/_scripts/" + UrlUtils.encode(request.id()) + (request.context() != null ? "/" + UrlUtils.encode(request.context()) : ""));
         if (request.timeout() != null) {
             curlRequest.param("timeout", request.timeout().toString());
         }

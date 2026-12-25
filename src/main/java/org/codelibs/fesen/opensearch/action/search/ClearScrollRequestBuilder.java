@@ -57,6 +57,18 @@ public class ClearScrollRequestBuilder extends ActionRequestBuilder<ClearScrollR
     }
 
     /**
+     * Sets the scroll ids.
+     *
+     * @param cursorIds the cursor ids
+     * @return the value
+     */
+    public ClearScrollRequestBuilder setScrollIds(List<String> cursorIds) {
+        request.setScrollIds(cursorIds);
+        return this;
+    }
+
+
+    /**
      * Adds the scroll identifier.
      *
      * @param cursorId the cursor identifier

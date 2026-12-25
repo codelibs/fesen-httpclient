@@ -51,6 +51,29 @@ public class IndicesShardStoreRequestBuilder extends ClusterManagerNodeReadOpera
     IndicesShardStoreRequestBuilder> {
 
     /**
+     * Sets the indices for the shard stores request
+     *
+     * @param indices the indices
+     * @return this instance
+     */
+    public IndicesShardStoreRequestBuilder setIndices(String... indices) {
+        request.indices(indices);
+        return this;
+    }
+
+    /**
+     * Set statuses to filter shards to get stores info on.
+     * @param shardStatuses acceptable values are "green", "yellow", "red" and "all"
+     * see {@link ClusterHealthStatus} for details
+     *
+     * @return this instance
+     */
+    public IndicesShardStoreRequestBuilder setShardStatuses(String... shardStatuses) {
+        request.shardStatuses(shardStatuses);
+        return this;
+    }
+
+    /**
      * Creates a new IndicesShardStoreRequestBuilder.
      *
      * @param client the client
@@ -59,5 +82,17 @@ public class IndicesShardStoreRequestBuilder extends ClusterManagerNodeReadOpera
      */
     public IndicesShardStoreRequestBuilder(OpenSearchClient client, ActionType<IndicesShardStoresResponse> action, String... indices) {
         super(client, action, new IndicesShardStoresRequest(indices));
+    }
+
+    /**
+     * Specifies what type of requested indices to ignore and wildcard indices expressions
+     * By default, expands wildcards to both open and closed indices
+     *
+     * @param indicesOptions the indices options
+     * @return the result
+     */
+    public IndicesShardStoreRequestBuilder setIndicesOptions(IndicesOptions indicesOptions) {
+        request.indicesOptions(indicesOptions);
+        return this;
     }
 }

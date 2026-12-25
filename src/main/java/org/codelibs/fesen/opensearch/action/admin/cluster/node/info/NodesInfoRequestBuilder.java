@@ -53,4 +53,46 @@ public class NodesInfoRequestBuilder extends NodesOperationRequestBuilder<NodesI
     public NodesInfoRequestBuilder(OpenSearchClient client, NodesInfoAction action) {
         super(client, action, new NodesInfoRequest());
     }
+
+    /**
+     * Clears all info flags.
+     *
+     * @return this instance
+     */
+    public NodesInfoRequestBuilder clear() {
+        request.clear();
+        return this;
+    }
+
+    /**
+     * Sets to return all the data.
+     *
+     * @return this instance
+     */
+    public NodesInfoRequestBuilder all() {
+        request.all();
+        return this;
+    }
+
+    /**
+     * Add a single metric to the request.
+     *
+     * @param metric Name of metric as a string.
+     * @return This, for request chaining.
+     */
+    public NodesInfoRequestBuilder addMetric(String metric) {
+        request.addMetric(metric);
+        return this;
+    }
+
+    /**
+     * Add an array of metrics to the request.
+     *
+     * @param metrics Metric names as strings.
+     * @return This, for request chaining.
+     */
+    public NodesInfoRequestBuilder addMetrics(String... metrics) {
+        request.addMetrics(metrics);
+        return this;
+    }
 }

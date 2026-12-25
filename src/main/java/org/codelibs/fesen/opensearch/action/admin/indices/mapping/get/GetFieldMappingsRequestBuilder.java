@@ -58,6 +58,29 @@ public class GetFieldMappingsRequestBuilder extends ActionRequestBuilder<GetFiel
     }
 
     /**
+     * Adds the indices.
+     *
+     * @param indices the indices
+     * @return the value
+     */
+    public GetFieldMappingsRequestBuilder addIndices(String... indices) {
+        request.indices(ArrayUtils.concat(request.indices(), indices));
+        return this;
+    }
+
+    /**
+     * Indicates whether default mapping settings should be returned
+     *
+     * @param includeDefaults the include defaults
+     * @return this instance
+     */
+    public GetFieldMappingsRequestBuilder includeDefaults(boolean includeDefaults) {
+        request.includeDefaults(includeDefaults);
+        return this;
+    }
+
+
+    /**
      * Sets the indices.
      *
      * @param indices the indices
@@ -76,6 +99,17 @@ public class GetFieldMappingsRequestBuilder extends ActionRequestBuilder<GetFiel
      */
     public GetFieldMappingsRequestBuilder setFields(String... fields) {
         request.fields(fields);
+        return this;
+    }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public GetFieldMappingsRequestBuilder setIndicesOptions(IndicesOptions indicesOptions) {
+        request.indicesOptions(indicesOptions);
         return this;
     }
 }

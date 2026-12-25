@@ -65,6 +65,30 @@ public class SnapshotsStatusRequest extends ClusterManagerNodeRequest<SnapshotsS
      */
     public SnapshotsStatusRequest() {}
 
+    /**
+     * Sets repository name
+     *
+     * @param repository repository name
+     * @return this request
+     */
+    public SnapshotsStatusRequest repository(String repository) {
+        this.repository = repository;
+        return this;
+    }
+
+    /**
+     * Set to <code>true</code> to ignore unavailable snapshots and indices, instead of throwing an exception.
+     * Defaults to <code>false</code>, which means unavailable snapshots and indices cause an exception to be thrown.
+     *
+     * @param ignoreUnavailable whether to ignore unavailable snapshots and indices
+     * @return this request
+     */
+    public SnapshotsStatusRequest ignoreUnavailable(boolean ignoreUnavailable) {
+        this.ignoreUnavailable = ignoreUnavailable;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);
@@ -83,6 +107,17 @@ public class SnapshotsStatusRequest extends ClusterManagerNodeRequest<SnapshotsS
      */
     public SnapshotsStatusRequest(String repository) {
         this.repository = repository;
+    }
+
+    /**
+     * Constructs a new get snapshots request with given repository name and list of snapshots
+     *
+     * @param repository repository name
+     * @param snapshots  list of snapshots
+     */
+    public SnapshotsStatusRequest(String repository, String[] snapshots) {
+        this.repository = repository;
+        this.snapshots = snapshots;
     }
 
     @Override

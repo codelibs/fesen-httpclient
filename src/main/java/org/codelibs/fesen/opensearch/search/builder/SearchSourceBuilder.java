@@ -399,6 +399,503 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
         }
     }
 
+    /**
+     * A static factory method to construct a new search source.
+     *
+     * @return this instance
+     */
+    public static SearchSourceBuilder searchSource() {
+        return new SearchSourceBuilder();
+    }
+
+    /**
+     * A static factory method to construct new search highlights.
+     *
+     * @return this instance
+     */
+    public static HighlightBuilder highlight() {
+        return new HighlightBuilder();
+    }
+
+    /**
+     * Sets a filter that will be executed after the query has been executed and
+     * only has affect on the search hits (not aggregations). This filter is
+     * always executed as last filtering mechanism.
+     *
+     * @param postFilter the post filter
+     * @return this instance
+     */
+    public SearchSourceBuilder postFilter(QueryBuilder postFilter) {
+        this.postQueryBuilder = postFilter;
+        return this;
+    }
+
+    /**
+     * Gets the post filter for this request
+     *
+     * @return this instance
+     */
+    public QueryBuilder postFilter() {
+        return postQueryBuilder;
+    }
+
+    /**
+     * Indicates whether each search hit will be returned with an explanation of
+     * the hit (ranking)
+     *
+     * @return the explain
+     */
+    public Boolean explain() {
+        return explain;
+    }
+
+    /**
+     * Indicates whether the document's version will be included in the search
+     * hits.
+     *
+     * @return the version
+     */
+    public Boolean version() {
+        return version;
+    }
+
+    /**
+     * Gets the timeout to control how long search is allowed to take.
+     *
+     * @return the timeout
+     */
+    public TimeValue timeout() {
+        return timeout;
+    }
+
+    /**
+     * Gets the number of documents to terminate after collecting.
+     *
+     * @return the terminate after
+     */
+    public int terminateAfter() {
+        return terminateAfter;
+    }
+
+    /**
+     * Applies when sorting, and controls if scores will be tracked as well.
+     * Defaults to {@code false}.
+     *
+     * @param trackScores the track scores
+     * @return this instance
+     */
+    public SearchSourceBuilder trackScores(boolean trackScores) {
+        this.trackScores = trackScores;
+        return this;
+    }
+
+    /**
+     * Applies when there are named queries, to return the scores along as well
+     * Defaults to {@code false}.
+     *
+     * @param includeNamedQueriesScore the include named queries score
+     * @return this instance
+     */
+    public SearchSourceBuilder includeNamedQueriesScores(boolean includeNamedQueriesScore) {
+        this.includeNamedQueriesScore = includeNamedQueriesScore;
+        return this;
+    }
+
+    /**
+     * Indicates whether scores will be returned as part of every search matched query.s
+     *
+     * @return whether include named queries score is set
+     */
+    public boolean includeNamedQueriesScore() {
+        return includeNamedQueriesScore != null && includeNamedQueriesScore;
+    }
+
+    /**
+     * Indicates whether scores will be tracked for this request.
+     *
+     * @return whether track scores is set
+     */
+    public boolean trackScores() {
+        return trackScores;
+    }
+
+    /**
+     * Sets a filter that will restrict the search hits, the top hits and the aggregations to a slice of the results
+     * of the main query.
+     *
+     * @param builder the builder
+     * @return this instance
+     */
+    public SearchSourceBuilder slice(SliceBuilder builder) {
+        this.sliceBuilder = builder;
+        return this;
+    }
+
+    /**
+     * Returns the collapse.
+     *
+     * @return the value
+     */
+    public CollapseBuilder collapse() {
+        return collapse;
+    }
+
+    /**
+     * Add an aggregation to perform as part of the search.
+     *
+     * @param aggregation the aggregation
+     * @return this instance
+     */
+    public SearchSourceBuilder aggregation(PipelineAggregationBuilder aggregation) {
+        if (aggregations == null) {
+            aggregations = AggregatorFactories.builder();
+        }
+        aggregations.addPipelineAggregator(aggregation);
+        return this;
+    }
+
+    /**
+     * Gets the highlighter builder for this request.
+     *
+     * @return this instance
+     */
+    public HighlightBuilder highlighter() {
+        return highlightBuilder;
+    }
+
+    /**
+     * Sets the suggest.
+     *
+     * @param suggestBuilder the suggest builder
+     * @return the value
+     */
+    public SearchSourceBuilder suggest(SuggestBuilder suggestBuilder) {
+        this.suggestBuilder = suggestBuilder;
+        return this;
+    }
+
+    /**
+     * Gets the suggester builder for this request.
+     *
+     * @return this instance
+     */
+    public SuggestBuilder suggest() {
+        return suggestBuilder;
+    }
+
+    /**
+     * Should the query be profiled. Defaults to {@code false}
+     *
+     * @param profile the profile
+     * @return this instance
+     */
+    public SearchSourceBuilder profile(boolean profile) {
+        this.profile = profile;
+        return this;
+    }
+
+    /**
+     * Return whether to profile query execution, or {@code null} if
+     * unspecified.
+     *
+     * @return whether profile is set
+     */
+    public boolean profile() {
+        return profile;
+    }
+
+    /**
+     * Indicate how the _source should be fetched.
+     *
+     * @param fetchSourceContext the fetch source context
+     * @return this instance
+     */
+    public SearchSourceBuilder fetchSource(@Nullable FetchSourceContext fetchSourceContext) {
+        this.fetchSourceContext = fetchSourceContext;
+        return this;
+    }
+
+    /**
+     * Indicates how the stored fields should be fetched.
+     *
+     * @param context the context
+     * @return this instance
+     */
+    public SearchSourceBuilder storedFields(StoredFieldsContext context) {
+        storedFieldsContext = context;
+        return this;
+    }
+
+    /**
+     * Gets the docvalue fields.
+     *
+     * @return the doc value fields
+     */
+    public List<FieldAndFormat> docValueFields() {
+        return docValueFields;
+    }
+
+    /**
+     * Adds a field to load from the doc values and return as part of the
+     * search request.
+     *
+     * @param name the name
+     * @param format the format
+     * @return this instance
+     */
+    public SearchSourceBuilder docValueField(String name, @Nullable String format) {
+        if (docValueFields == null) {
+            docValueFields = new ArrayList<>();
+        }
+        docValueFields.add(new FieldAndFormat(name, format));
+        return this;
+    }
+
+    /**
+     * Adds a field to load from the doc values and return as part of the
+     * search request.
+     *
+     * @param name the name
+     * @return this instance
+     */
+    public SearchSourceBuilder docValueField(String name) {
+        return docValueField(name, null);
+    }
+
+    /**
+     * Gets the fields to load and return as part of the search request.
+     *
+     * @return the fetch fields
+     */
+    public List<FieldAndFormat> fetchFields() {
+        return fetchFields;
+    }
+
+    /**
+     * Adds a field to load and return as part of the search request.
+     *
+     * @param name the name
+     * @return this instance
+     */
+    public SearchSourceBuilder fetchField(String name) {
+        return fetchField(name, null);
+    }
+
+    /**
+     * Adds a field to load and return as part of the search request.
+     * @param name the field name.
+     * @param format an optional format string used when formatting values, for example a date format.
+     * @return this instance
+     */
+    public SearchSourceBuilder fetchField(String name, @Nullable String format) {
+        if (fetchFields == null) {
+            fetchFields = new ArrayList<>();
+        }
+        fetchFields.add(new FieldAndFormat(name, format));
+        return this;
+    }
+
+    /**
+     * Adds a script field under the given name with the provided script.
+     *
+     * @param name
+     *            The name of the field
+     * @param script
+     *            The script
+     *
+     * @return this instance
+     */
+    public SearchSourceBuilder scriptField(String name, Script script) {
+        scriptField(name, script, false);
+        return this;
+    }
+
+    /**
+     * Adds a script field under the given name with the provided script.
+     *
+     * @param name
+     *            The name of the field
+     * @param script
+     *            The script
+     *
+     * @param ignoreFailure the ignore failure
+     * @return this instance
+     */
+    public SearchSourceBuilder scriptField(String name, Script script, boolean ignoreFailure) {
+        if (scriptFields == null) {
+            scriptFields = new ArrayList<>();
+        }
+        scriptFields.add(new ScriptField(name, script, ignoreFailure));
+        return this;
+    }
+
+    /**
+     * Gets the script fields.
+     *
+     * @return the script fields
+     */
+    public List<ScriptField> scriptFields() {
+        return scriptFields;
+    }
+
+    /**
+     * Returns the derived fields object.
+     *
+     * @return the derived fields object
+     */
+    public Map<String, Object> getDerivedFieldsObject() {
+        return derivedFieldsObject;
+    }
+
+    /**
+     * Returns the derived fields.
+     *
+     * @return the derived fields
+     */
+    public List<DerivedField> getDerivedFields() {
+        return derivedFields;
+    }
+
+    /**
+     * Adds a derived field with the given name with provided type and script
+     * @param name name of the derived field
+     * @param type type of the derived field
+     * @param script script associated with derived field
+     * @return this instance
+     */
+    public SearchSourceBuilder derivedField(String name, String type, Script script) {
+        if (derivedFields == null) {
+            derivedFields = new ArrayList<>();
+        }
+        derivedFields.add(new DerivedField(name, type, script));
+        return this;
+    }
+
+    /**
+     * Sets the boost a specific index or alias will receive when the query is executed
+     * against it.
+     *
+     * @param index
+     *            The index or alias to apply the boost against
+     * @param indexBoost
+     *            The boost to apply to the index
+     *
+     * @return this instance
+     */
+    public SearchSourceBuilder indexBoost(String index, float indexBoost) {
+        Objects.requireNonNull(index, "index must not be null");
+        this.indexBoosts.add(new IndexBoost(index, indexBoost));
+        return this;
+    }
+
+    /**
+     * Gets the boost a specific indices or aliases will receive when the query is
+     * executed against them.
+     *
+     * @return the index boosts
+     */
+    public List<IndexBoost> indexBoosts() {
+        return indexBoosts;
+    }
+
+    /**
+     * The stats groups this request will be aggregated under.
+     *
+     * @param statsGroups the stats groups
+     * @return this instance
+     */
+    public SearchSourceBuilder stats(List<String> statsGroups) {
+        this.stats = statsGroups;
+        return this;
+    }
+
+    /**
+     * The stats groups this request will be aggregated under.
+     *
+     * @return the stats
+     */
+    public List<String> stats() {
+        return stats;
+    }
+
+    /**
+     * Sets the ext.
+     *
+     * @param searchExtBuilders the search ext builders
+     * @return the value
+     */
+    public SearchSourceBuilder ext(List<SearchExtBuilder> searchExtBuilders) {
+        this.extBuilders = Objects.requireNonNull(searchExtBuilders, "searchExtBuilders must not be null");
+        return this;
+    }
+
+    /**
+     * Returns the ext.
+     *
+     * @return the value
+     */
+    public List<SearchExtBuilder> ext() {
+        return extBuilders;
+    }
+
+    /**
+     * Returns true if the source only has suggest.
+     *
+     * @return true if the source only has suggest
+     */
+    public boolean isSuggestOnly() {
+        return suggestBuilder != null && queryBuilder == null && aggregations == null;
+    }
+
+    /**
+     * Returns a search pipeline name defined within the search source.
+     *
+     * @return a search pipeline name defined within the search source
+     */
+    public String pipeline() {
+        return searchPipeline;
+    }
+
+    /**
+     * Define a search pipeline name to process this search request and/or its response.
+     *
+     * @param searchPipeline the search pipeline
+     * @return this instance
+     */
+    public SearchSourceBuilder pipeline(String searchPipeline) {
+        this.searchPipeline = searchPipeline;
+        return this;
+    }
+
+    /**
+     * Enables or disables verbose mode for the search pipeline.
+     *
+     * When verbose mode is enabled, detailed information about each processor
+     * in the search pipeline is included in the search response. This includes
+     * the processor name, execution status, input, output, and time taken for processing.
+     *
+     * This parameter is primarily intended for debugging purposes, allowing users
+     * to track how data flows and transforms through the search pipeline.
+     *
+     *
+     * @param verbosePipeline the verbose pipeline
+     * @return this instance
+     */
+    public SearchSourceBuilder verbosePipeline(Boolean verbosePipeline) {
+        this.verbosePipeline = verbosePipeline;
+        return this;
+    }
+
+    /**
+     * Returns the verbose pipeline.
+     *
+     * @return the value
+     */
+    public Boolean verbosePipeline() {
+        return verbosePipeline;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeOptionalWriteable(aggregations);
@@ -1564,6 +2061,25 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
             }
         }
 
+        /**
+         * Returns the index.
+         *
+         * @return the index
+         */
+        public String getIndex() {
+            return index;
+        }
+
+        /**
+         * Returns the boost.
+         *
+         * @return the boost
+         */
+        public float getBoost() {
+            return boost;
+        }
+
+
         @Override
         public void writeTo(StreamOutput out) throws IOException {
             out.writeString(index);
@@ -1633,6 +2149,25 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
             script = new Script(in);
             ignoreFailure = in.readBoolean();
         }
+
+        /**
+         * Returns the script.
+         *
+         * @return the value
+         */
+        public Script script() {
+            return script;
+        }
+
+        /**
+         * Returns the ignore failure.
+         *
+         * @return the value
+         */
+        public boolean ignoreFailure() {
+            return ignoreFailure;
+        }
+
 
         @Override
         public void writeTo(StreamOutput out) throws IOException {

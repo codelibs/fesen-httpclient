@@ -71,6 +71,131 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
     }
 
     /**
+     * Sets the field that its analyzer will be used to analyze the text. Note, requires an index
+     * to be set.
+     *
+     * @param field the field
+     * @return this instance
+     */
+    public AnalyzeRequestBuilder setField(String field) {
+        request.field(field);
+        return this;
+    }
+
+    /**
+     * Instead of setting the analyzer, sets the tokenizer as name that will be used as part of a custom
+     * analyzer.
+     *
+     * @param tokenizer the tokenizer
+     * @return this instance
+     */
+    public AnalyzeRequestBuilder setTokenizer(String tokenizer) {
+        request.tokenizer(tokenizer);
+        return this;
+    }
+
+    /**
+     * Instead of setting the analyzer, sets the tokenizer using custom settings that will be used as part of a custom
+     * analyzer.
+     *
+     * @param tokenizer the tokenizer
+     * @return this instance
+     */
+    public AnalyzeRequestBuilder setTokenizer(Map<String, ?> tokenizer) {
+        request.tokenizer(tokenizer);
+        return this;
+    }
+
+    /**
+     * Add token filter setting that will be used on top of a tokenizer provided.
+     *
+     * @param tokenFilter the token filter
+     * @return this instance
+     */
+    public AnalyzeRequestBuilder addTokenFilter(Map<String, ?> tokenFilter) {
+        request.addTokenFilter(tokenFilter);
+        return this;
+    }
+
+    /**
+     * Add a name of token filter that will be used on top of a tokenizer provided.
+     *
+     * @param tokenFilter the token filter
+     * @return this instance
+     */
+    public AnalyzeRequestBuilder addTokenFilter(String tokenFilter) {
+        request.addTokenFilter(tokenFilter);
+        return this;
+    }
+
+    /**
+     * Add char filter setting that will be used on top of a tokenizer provided.
+     *
+     * @param charFilter the char filter
+     * @return this instance
+     */
+    public AnalyzeRequestBuilder addCharFilter(Map<String, ?> charFilter) {
+        request.addCharFilter(charFilter);
+        return this;
+    }
+
+    /**
+     * Add a name of char filter that will be used before the tokenizer.
+     *
+     * @param tokenFilter the token filter
+     * @return this instance
+     */
+    public AnalyzeRequestBuilder addCharFilter(String tokenFilter) {
+        request.addCharFilter(tokenFilter);
+        return this;
+    }
+
+    /**
+     * Sets explain
+     *
+     * @param explain the explain
+     * @return this instance
+     */
+    public AnalyzeRequestBuilder setExplain(boolean explain) {
+        request.explain(explain);
+        return this;
+    }
+
+    /**
+     * Sets attributes that will include results
+     *
+     * @param attributes the attributes
+     * @return this instance
+     */
+    public AnalyzeRequestBuilder setAttributes(String... attributes) {
+        request.attributes(attributes);
+        return this;
+    }
+
+    /**
+     * Sets texts to analyze
+     *
+     * @param texts the texts
+     * @return this instance
+     */
+    public AnalyzeRequestBuilder setText(String... texts) {
+        request.text(texts);
+        return this;
+    }
+
+    /**
+     * Instead of setting the analyzer and tokenizer, sets the normalizer as name
+     *
+     * @param normalizer the normalizer
+     * @return this instance
+     */
+    public AnalyzeRequestBuilder setNormalizer(String normalizer) {
+        request.normalizer(normalizer);
+        return this;
+    }
+
+
+    /**
      * Sets the analyzer name to use in order to analyze the text.
      *
      * @param analyzer The analyzer name.

@@ -51,7 +51,7 @@ public class HttpForceMergeAction extends HttpAction {
      */
     public void execute(final ForceMergeRequest request, final ActionListener<ForceMergeResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
                 final ForceMergeResponse forceMergeResponse = ForceMergeResponse.fromXContent(parser);
                 listener.onResponse(forceMergeResponse);
             } catch (final Exception e) {
@@ -69,6 +69,7 @@ public class HttpForceMergeAction extends HttpAction {
     protected CurlRequest getCurlRequest(final ForceMergeRequest request) {
         // RestForceMergeAction
         final CurlRequest curlRequest = client.getCurlRequest(POST, "/_forcemerge", request.indices());
+        client.extendReadTimeout(curlRequest, null);
         appendIndicesOptions(curlRequest, request.indicesOptions());
         curlRequest.param("max_num_segments", String.valueOf(request.maxNumSegments()))
                 .param("only_expunge_deletes", String.valueOf(request.onlyExpungeDeletes()))

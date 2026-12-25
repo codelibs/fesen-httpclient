@@ -125,6 +125,89 @@ public class MultiGetRequest extends ActionRequest
         }
 
         /**
+         * Sets the index.
+         *
+         * @param index the index
+         * @return the value
+         */
+        public Item index(String index) {
+            this.index = index;
+            return this;
+        }
+
+        /**
+         * The routing associated with this document.
+         *
+         * @param routing the routing
+         * @return this instance
+         */
+        public Item routing(String routing) {
+            this.routing = routing;
+            return this;
+        }
+
+        /**
+         * Sets the stored fields.
+         *
+         * @param fields the fields
+         * @return the value
+         */
+        public Item storedFields(String... fields) {
+            this.storedFields = fields;
+            return this;
+        }
+
+        /**
+         * Returns the version.
+         *
+         * @return the value
+         */
+        public long version() {
+            return version;
+        }
+
+        /**
+         * Sets the version.
+         *
+         * @param version the version
+         * @return the value
+         */
+        public Item version(long version) {
+            this.version = version;
+            return this;
+        }
+
+        /**
+         * Returns the version type.
+         *
+         * @return the value
+         */
+        public VersionType versionType() {
+            return versionType;
+        }
+
+        /**
+         * Sets the version type.
+         *
+         * @param versionType the version type
+         * @return the value
+         */
+        public Item versionType(VersionType versionType) {
+            this.versionType = versionType;
+            return this;
+        }
+
+        /**
+         * Returns the fetch source context.
+         *
+         * @return the value
+         */
+        public FetchSourceContext fetchSourceContext() {
+            return this.fetchSourceContext;
+        }
+
+
+        /**
          * Indexes this instance.
          *
          * @return this instance
@@ -256,6 +339,53 @@ public class MultiGetRequest extends ActionRequest
      * Creates a new MultiGetRequest.
      */
     public MultiGetRequest() {}
+
+    /**
+     * Returns the items.
+     *
+     * @return the items
+     */
+    public List<Item> getItems() {
+        return this.items;
+    }
+
+    /**
+     * Runs add.
+     *
+     * @param index the index
+     * @param id the id
+     * @return the value
+     */
+    public MultiGetRequest add(String index, String id) {
+        items.add(new Item(index, id));
+        return this;
+    }
+
+    /**
+     * Sets the preference to execute the search. Defaults to randomize across shards. Can be set to
+     * {@code _local} to prefer local shards, {@code _primary} to execute only on primary shards,
+     * or a custom value, which guarantees that the same order
+     * will be used across different requests.
+     *
+     * @param preference the preference
+     * @return this instance
+     */
+    public MultiGetRequest preference(String preference) {
+        this.preference = preference;
+        return this;
+    }
+
+    /**
+     * Sets the refresh.
+     *
+     * @param refresh the refresh
+     * @return the value
+     */
+    public MultiGetRequest refresh(boolean refresh) {
+        this.refresh = refresh;
+        return this;
+    }
+
 
     /**
      * Adds this instance.

@@ -84,6 +84,7 @@ public class HttpValidateQueryAction extends HttpAction {
         curlRequest.param("explain", Boolean.toString(request.explain()));
         curlRequest.param("rewrite", Boolean.toString(request.rewrite()));
         curlRequest.param("all_shards", Boolean.toString(request.allShards()));
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new ValidateQueryRequest().indicesOptions());
         return curlRequest;
     }
 }

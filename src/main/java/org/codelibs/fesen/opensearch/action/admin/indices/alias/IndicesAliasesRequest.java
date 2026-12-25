@@ -173,6 +173,92 @@ public class IndicesAliasesRequest extends AcknowledgedRequest<IndicesAliasesReq
         }
 
         /**
+         * Type of the action to perform.
+         *
+         * @return the action type
+         */
+        public AliasActions.Type actionType() {
+            return type;
+        }
+
+        /**
+         * Returns the search routing.
+         *
+         * @return the value
+         */
+        public String searchRouting() {
+            return searchRouting == null ? routing : searchRouting;
+        }
+
+        /**
+         * Returns the index routing.
+         *
+         * @return the value
+         */
+        public String indexRouting() {
+            return indexRouting == null ? routing : indexRouting;
+        }
+
+        /**
+         * Returns the filter.
+         *
+         * @return the value
+         */
+        public String filter() {
+            return filter;
+        }
+
+        /**
+         * Sets the filter.
+         *
+         * @param filter the filter
+         * @return the value
+         */
+        public AliasActions filter(QueryBuilder filter) {
+            if (filter == null) {
+                this.filter = null;
+                return this;
+            }
+            try {
+                XContentBuilder builder = XContentFactory.jsonBuilder();
+                filter.toXContent(builder, ToXContent.EMPTY_PARAMS);
+                builder.close();
+                this.filter = builder.toString();
+                return this;
+            } catch (IOException e) {
+                throw new OpenSearchGenerationException("Failed to build json for alias request", e);
+            }
+        }
+
+        /**
+         * Returns the write index.
+         *
+         * @return the value
+         */
+        public Boolean writeIndex() {
+            return writeIndex;
+        }
+
+        /**
+         * Returns whether hidden is set.
+         *
+         * @return the value
+         */
+        public Boolean isHidden() {
+            return isHidden;
+        }
+
+        /**
+         * Returns the must exist.
+         *
+         * @return the value
+         */
+        public Boolean mustExist() {
+            return mustExist;
+        }
+
+
+        /**
          * Build a new {@code AliasAction} to add aliases.
          *
          * @return this instance
@@ -630,6 +716,16 @@ public class IndicesAliasesRequest extends AcknowledgedRequest<IndicesAliasesReq
             return Objects.hash(type, indices, aliases, filter, routing, indexRouting, searchRouting, writeIndex, isHidden, mustExist);
         }
     }
+
+    /**
+     * Returns the indices options.
+     *
+     * @return the value
+     */
+    public IndicesOptions indicesOptions() {
+        return INDICES_OPTIONS;
+    }
+
 
     /**
      * Add the action to this request and validate it.

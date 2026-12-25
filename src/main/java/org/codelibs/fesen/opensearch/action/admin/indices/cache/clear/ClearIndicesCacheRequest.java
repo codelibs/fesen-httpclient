@@ -65,6 +65,71 @@ public class ClearIndicesCacheRequest extends BroadcastRequest<ClearIndicesCache
     }
 
     /**
+     * Sets the query cache.
+     *
+     * @param queryCache the query cache
+     * @return the value
+     */
+    public ClearIndicesCacheRequest queryCache(boolean queryCache) {
+        this.queryCache = queryCache;
+        return this;
+    }
+
+    /**
+     * Sets the request cache.
+     *
+     * @param requestCache the request cache
+     * @return the value
+     */
+    public ClearIndicesCacheRequest requestCache(boolean requestCache) {
+        this.requestCache = requestCache;
+        return this;
+    }
+
+    /**
+     * Sets the field data cache.
+     *
+     * @param fieldDataCache the field data cache
+     * @return the value
+     */
+    public ClearIndicesCacheRequest fieldDataCache(boolean fieldDataCache) {
+        this.fieldDataCache = fieldDataCache;
+        return this;
+    }
+
+    /**
+     * Returns the file cache.
+     *
+     * @return the value
+     */
+    public boolean fileCache() {
+        return this.fileCache;
+    }
+
+    /**
+     * Sets the file cache.
+     *
+     * @param fileCache the file cache
+     * @return the value
+     */
+    public ClearIndicesCacheRequest fileCache(boolean fileCache) {
+        this.fileCache = fileCache;
+        return this;
+    }
+
+    /**
+     * Sets the fields.
+     *
+     * @param fields the fields
+     * @return the value
+     */
+    public ClearIndicesCacheRequest fields(String... fields) {
+        this.fields = fields == null ? Strings.EMPTY_ARRAY : fields;
+        return this;
+    }
+
+
+    /**
      * Queries the cache.
      *
      * @return this instance

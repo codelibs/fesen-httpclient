@@ -159,6 +159,7 @@ public class HttpIndicesSegmentsAction extends HttpAction {
         if (request.verbose()) { // Elasticsearch 8 and later do not have it
             curlRequest.param("verbose", "true");
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new IndicesSegmentsRequest().indicesOptions());
         return curlRequest;
     }
 }

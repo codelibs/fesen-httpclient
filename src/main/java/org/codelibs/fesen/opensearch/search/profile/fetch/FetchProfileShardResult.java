@@ -60,6 +60,16 @@ public class FetchProfileShardResult implements Writeable, ToXContentFragment {
         this.fetchProfileResults = Collections.unmodifiableList(tmp);
     }
 
+    /**
+     * Returns the fetch profile results.
+     *
+     * @return the fetch profile results
+     */
+    public List<ProfileResult> getFetchProfileResults() {
+        return fetchProfileResults;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeVInt(fetchProfileResults.size());

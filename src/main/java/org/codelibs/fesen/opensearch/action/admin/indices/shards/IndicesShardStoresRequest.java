@@ -72,6 +72,26 @@ public class IndicesShardStoresRequest extends ClusterManagerNodeReadRequest<Ind
      */
     public IndicesShardStoresRequest() {}
 
+    /**
+     * Set statuses to filter shards to get stores info on.
+     * see {@link ClusterHealthStatus} for details.
+     * Defaults to "yellow" and "red" status
+     * @param shardStatuses acceptable values are "green", "yellow", "red" and "all"
+     * @return this instance
+     */
+    public IndicesShardStoresRequest shardStatuses(String... shardStatuses) {
+        statuses = EnumSet.noneOf(ClusterHealthStatus.class);
+        for (String statusString : shardStatuses) {
+            if ("all".equalsIgnoreCase(statusString)) {
+                statuses = EnumSet.allOf(ClusterHealthStatus.class);
+                return this;
+            }
+            statuses.add(ClusterHealthStatus.fromString(statusString));
+        }
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);
@@ -119,5 +139,17 @@ public class IndicesShardStoresRequest extends ClusterManagerNodeReadRequest<Ind
     @Override
     public ActionRequestValidationException validate() {
         return null;
+    }
+
+    /**
+     * Specifies what type of requested indices to ignore and wildcard indices expressions
+     * By default, expands wildcards to both open and closed indices
+     *
+     * @param indicesOptions the indices options
+     * @return the result
+     */
+    public IndicesShardStoresRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
     }
 }

@@ -68,6 +68,18 @@ public class DeleteRepositoryRequest extends AcknowledgedRequest<DeleteRepositor
         this.name = name;
     }
 
+    /**
+     * Sets the name of the repository to unregister.
+     *
+     * @param name name of the repository
+     * @return this instance
+     */
+    public DeleteRepositoryRequest name(String name) {
+        this.name = name;
+        return this;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;

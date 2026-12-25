@@ -87,6 +87,7 @@ public class HttpGetTaskAction extends HttpAction {
         final CurlRequest curlRequest = client.getCurlRequest(GET, "/_tasks/" + taskId);
         if (request.getWaitForCompletion()) {
             curlRequest.param("wait_for_completion", "true");
+            client.extendReadTimeout(curlRequest, request.getTimeout());
         }
         if (request.getTimeout() != null) {
             curlRequest.param("timeout", request.getTimeout().toString());

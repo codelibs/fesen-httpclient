@@ -118,6 +118,62 @@ public class SnapshotStatus implements ToXContentObject, Writeable {
     }
 
     /**
+     * Returns snapshot
+     *
+     * @return the snapshot
+     */
+    public Snapshot getSnapshot() {
+        return snapshot;
+    }
+
+    /**
+     * Returns snapshot state
+     *
+     * @return the state
+     */
+    public State getState() {
+        return state;
+    }
+
+    /**
+     * Returns true if global state is included in the snapshot, false otherwise.
+     * Can be null if this information is unknown.
+     *
+     * @return the include global state
+     */
+    public Boolean includeGlobalState() {
+        return includeGlobalState;
+    }
+
+    /**
+     * Returns list of snapshot shards
+     *
+     * @return the shards
+     */
+    public List<SnapshotIndexShardStatus> getShards() {
+        return shards;
+    }
+
+    /**
+     * Returns the shards stats.
+     *
+     * @return the shards stats
+     */
+    public SnapshotShardsStats getShardsStats() {
+        return shardsStats;
+    }
+
+    /**
+     * Returns number of files in the snapshot
+     *
+     * @return the stats
+     */
+    public SnapshotStats getStats() {
+        return stats;
+    }
+
+
+    /**
      * Returns list of snapshot indices
      *
      * @return the indices

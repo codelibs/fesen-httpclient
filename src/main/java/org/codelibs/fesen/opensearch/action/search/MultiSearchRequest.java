@@ -91,6 +91,64 @@ public class MultiSearchRequest extends ActionRequest implements CompositeIndice
      * @param request the request
      * @return this instance
      */
+    public MultiSearchRequest add(SearchRequest request) {
+        requests.add(request);
+        return this;
+    }
+
+    /**
+     * Sets how many search requests specified in this multi search requests are allowed to be ran concurrently.
+     *
+     * @param maxConcurrentSearchRequests the max concurrent search requests
+     * @return the max concurrent search requests
+     */
+    public MultiSearchRequest maxConcurrentSearchRequests(int maxConcurrentSearchRequests) {
+        if (maxConcurrentSearchRequests < 1) {
+            throw new IllegalArgumentException("maxConcurrentSearchRequests must be positive");
+        }
+
+        this.maxConcurrentSearchRequests = maxConcurrentSearchRequests;
+        return this;
+    }
+
+    /**
+     * Runs write multi line format.
+     *
+     * @param multiSearchRequest the multi search request
+     * @param xContent the x content
+     * @return the value
+     * @throws IOException if an I/O error occurs
+     */
+    public static byte[] writeMultiLineFormat(MultiSearchRequest multiSearchRequest, XContent xContent) throws IOException {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        for (SearchRequest request : multiSearchRequest.requests()) {
+            try (XContentBuilder xContentBuilder = XContentBuilder.builder(xContent)) {
+                writeSearchRequestParams(request, xContentBuilder);
+                BytesReference.bytes(xContentBuilder).writeTo(output);
+            }
+            output.write(xContent.streamSeparator());
+            try (XContentBuilder xContentBuilder = XContentBuilder.builder(xContent)) {
+                if (request.source() != null) {
+                    request.source().toXContent(xContentBuilder, ToXContent.EMPTY_PARAMS);
+                } else {
+                    xContentBuilder.startObject();
+                    xContentBuilder.endObject();
+                }
+                BytesReference.bytes(xContentBuilder).writeTo(output);
+            }
+            output.write(xContent.streamSeparator());
+        }
+        return output.toByteArray();
+    }
+
+
+    /**
+     * Add a search request to execute. Note, the order is important, the search response will be returned in the
+     * same order as the search requests.
+     *
+     * @param request the request
+     * @return this instance
+     */
     public MultiSearchRequest add(SearchRequestBuilder request) {
         requests.add(request.request());
         return this;
@@ -234,5 +292,16 @@ public class MultiSearchRequest extends ActionRequest implements CompositeIndice
             + ", indicesOptions="
             + indicesOptions
             + '}';
+    }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public MultiSearchRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
     }
 }

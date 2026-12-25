@@ -83,6 +83,7 @@ public abstract class HttpBulkByScrollAction extends HttpAction {
     protected void setCommonParams(final CurlRequest curlRequest, final AbstractBulkByScrollRequest<?> request) {
         // AbstractBaseReindexRestHandler#setCommonOptions
         curlRequest.param("wait_for_completion", "true");
+        client.extendReadTimeout(curlRequest, null);
         if (request.isRefresh()) {
             curlRequest.param("refresh", "true");
         }
@@ -95,6 +96,9 @@ public abstract class HttpBulkByScrollAction extends HttpAction {
         final float requestsPerSecond = request.getRequestsPerSecond();
         if (!Float.isInfinite(requestsPerSecond)) {
             curlRequest.param("requests_per_second", Float.toString(requestsPerSecond));
+        }
+        if (!AbstractBulkByScrollRequest.DEFAULT_SCROLL_TIMEOUT.equals(request.getScrollTime())) {
+            curlRequest.param("scroll", request.getScrollTime().getStringRep());
         }
         final int slices = request.getSlices();
         if (slices != 1) {

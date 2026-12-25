@@ -459,6 +459,16 @@ public class Strings {
     }
 
     /**
+     * Joins the elements of an array with commas.
+     *
+     * @param arr the array
+     * @return the joined string
+     */
+    public static String arrayToCommaDelimitedString(Object[] arr) {
+        return arrayToDelimitedString(arr, ",");
+    }
+
+    /**
      * Performs the array to delimited string step.
      *
      * @param arr the arr

@@ -98,6 +98,17 @@ public class ClearScrollResponse extends ActionResponse implements StatusToXCont
     }
 
     /**
+     * Returns the number of search contexts that were freed.
+     *
+     * @return The number of search contexts that were freed. If this is <code>0</code> the assumption can be made,
+     * that the scroll id specified in the request did not exist. (never existed, was expired, or completely consumed)
+     */
+    public int getNumFreed() {
+        return numFreed;
+    }
+
+
+    /**
      * Returns the succeeded flag.
      *
      * @return Whether the attempt to clear a scroll was successful.

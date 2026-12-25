@@ -66,6 +66,6 @@ public class HttpMainAction extends HttpAction {
      * @return the curl request
      */
     protected CurlRequest getCurlRequest(final MainRequest request) {
-        return client.getCurlRequest(POST, "/_xpack");
+        return client.getCurlRequest(GET, "/");
     }
 }

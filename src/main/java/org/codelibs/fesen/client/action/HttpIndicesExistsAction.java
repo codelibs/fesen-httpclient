@@ -51,16 +51,16 @@ public class HttpIndicesExistsAction extends HttpAction {
      */
     public void execute(final IndicesExistsRequest request, final ActionListener<IndicesExistsResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            final boolean exists = switch (response.getHttpStatusCode()) {
-            case 200 -> true;
-            case 404 -> false;
-            default -> throw new OpenSearchException("Unexpected status: " + response.getHttpStatusCode());
-            };
-            try {
-                final IndicesExistsResponse indicesExistsResponse = new IndicesExistsResponse(exists);
-                listener.onResponse(indicesExistsResponse);
-            } catch (final Exception e) {
-                listener.onFailure(toOpenSearchException(response, e));
+            // HEAD, so there is no body to tell an error from a result
+            final int status = response.getHttpStatusCode();
+            if (status == 200 || status == 404) {
+                try {
+                    listener.onResponse(new IndicesExistsResponse(status == 200));
+                } catch (final Exception e) {
+                    listener.onFailure(toOpenSearchException(response, e));
+                }
+            } else {
+                listener.onFailure(toOpenSearchException(response, new OpenSearchException("Unexpected status: " + status)));
             }
         }, e -> unwrapOpenSearchException(listener, e));
     }
@@ -72,6 +72,8 @@ public class HttpIndicesExistsAction extends HttpAction {
      * @return the curl request
      */
     protected CurlRequest getCurlRequest(final IndicesExistsRequest request) {
-        return client.getCurlRequest(HEAD, null, request.indices());
+        final CurlRequest curlRequest = client.getCurlRequest(HEAD, null, request.indices());
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new IndicesExistsRequest().indicesOptions());
+        return curlRequest;
     }
 }

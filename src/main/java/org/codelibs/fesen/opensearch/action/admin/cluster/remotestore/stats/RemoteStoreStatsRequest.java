@@ -34,6 +34,16 @@ public class RemoteStoreStatsRequest extends BroadcastRequest<RemoteStoreStatsRe
         shards = new String[0];
     }
 
+    /**
+     * Sets the local.
+     *
+     * @param local the local
+     */
+    public void local(boolean local) {
+        this.local = local;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

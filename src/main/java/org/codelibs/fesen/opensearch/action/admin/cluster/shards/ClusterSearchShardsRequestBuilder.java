@@ -59,6 +59,43 @@ public class ClusterSearchShardsRequestBuilder extends ClusterManagerNodeReadOpe
     }
 
     /**
+     * A comma separated list of routing values to control the shards the search will be executed on.
+     *
+     * @param routing the routing
+     * @return this instance
+     */
+    public ClusterSearchShardsRequestBuilder setRouting(String routing) {
+        request.routing(routing);
+        return this;
+    }
+
+    /**
+     * The routing values to control the shards that the search will be executed on.
+     *
+     * @param routing the routing
+     * @return this instance
+     */
+    public ClusterSearchShardsRequestBuilder setRouting(String... routing) {
+        request.routing(routing);
+        return this;
+    }
+
+    /**
+     * Sets the preference to execute the search. Defaults to randomize across shards. Can be set to
+     * {@code _local} to prefer local shards, {@code _primary} to execute only on primary shards,
+     * or a custom value, which guarantees that the same order
+     * will be used across different requests.
+     *
+     * @param preference the preference
+     * @return this instance
+     */
+    public ClusterSearchShardsRequestBuilder setPreference(String preference) {
+        request.preference(preference);
+        return this;
+    }
+
+
+    /**
      * Sets the indices the search will be executed on.
      *
      * @param indices the indices
@@ -66,6 +103,18 @@ public class ClusterSearchShardsRequestBuilder extends ClusterManagerNodeReadOpe
      */
     public ClusterSearchShardsRequestBuilder setIndices(String... indices) {
         request.indices(indices);
+        return this;
+    }
+
+    /**
+     * Specifies what type of requested indices to ignore and how to deal indices wildcard expressions.
+     * For example indices that don't exist.
+     *
+     * @param indicesOptions the indices options
+     * @return the result
+     */
+    public ClusterSearchShardsRequestBuilder setIndicesOptions(IndicesOptions indicesOptions) {
+        request().indicesOptions(indicesOptions);
         return this;
     }
 }
