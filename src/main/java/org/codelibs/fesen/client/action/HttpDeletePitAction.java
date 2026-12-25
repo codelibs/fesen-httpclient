@@ -90,7 +90,8 @@ public class HttpDeletePitAction extends HttpAction {
                     "Point-In-Time is not supported on " + type + " over HTTP (requires OpenSearch 2.x+ or Elasticsearch 7.10+)"));
             return;
         }
-        final boolean elasticsearch = type == EngineType.ELASTICSEARCH7 || type == EngineType.ELASTICSEARCH8;
+        final boolean elasticsearch =
+                type == EngineType.ELASTICSEARCH7 || type == EngineType.ELASTICSEARCH8 || type == EngineType.ELASTICSEARCH9;
         if (elasticsearch && isDeleteAll(request)) {
             listener.onFailure(new UnsupportedOperationException("Delete-all PITs is not supported on Elasticsearch over HTTP"));
             return;
@@ -166,7 +167,7 @@ public class HttpDeletePitAction extends HttpAction {
      */
     protected CurlRequest getCurlRequest(final DeletePitRequest request) {
         final EngineType type = client.getEngineInfo().getType();
-        if (type == EngineType.ELASTICSEARCH7 || type == EngineType.ELASTICSEARCH8) {
+        if (type == EngineType.ELASTICSEARCH7 || type == EngineType.ELASTICSEARCH8 || type == EngineType.ELASTICSEARCH9) {
             // Elasticsearch Close PIT API: DELETE /_pit
             return client.getCurlRequest(DELETE, "/_pit");
         }

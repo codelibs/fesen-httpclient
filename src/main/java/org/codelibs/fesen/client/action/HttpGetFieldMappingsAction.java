@@ -87,7 +87,8 @@ public class HttpGetFieldMappingsAction extends HttpAction {
         }
         final CurlRequest curlRequest = client.getCurlRequest(GET, pathSuffix.toString(), request.indices());
         curlRequest.param("include_defaults", Boolean.toString(request.includeDefaults()));
-        if (client.getEngineInfo().getType() != EngineType.ELASTICSEARCH8) {
+        final EngineType engineType = client.getEngineInfo().getType();
+        if (engineType != EngineType.ELASTICSEARCH8 && engineType != EngineType.ELASTICSEARCH9) {
             curlRequest.param("local", Boolean.toString(request.local()));
         }
         return curlRequest;
