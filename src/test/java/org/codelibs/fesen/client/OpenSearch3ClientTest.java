@@ -1174,6 +1174,11 @@ class OpenSearch3ClientTest {
     }
 
     @Test
+    void test_shards() {
+        ShardChecks.check(client);
+    }
+
+    @Test
     void test_get_field_mappings() throws Exception {
         final String index = "test_get_field_mappings";
         final String field = "content";

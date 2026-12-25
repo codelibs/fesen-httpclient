@@ -112,6 +112,15 @@ public class ClusterSearchShardsResponse extends ActionResponse implements ToXCo
         return nodes;
     }
 
+    /**
+     * Returns the alias filters by index.
+     *
+     * @return the alias filters by index
+     */
+    public Map<String, AliasFilter> getIndicesAndFilters() {
+        return indicesAndFilters;
+    }
+
     @Override
     public XContentBuilder toXContent(XContentBuilder builder, Params params) throws IOException {
         builder.startObject();
