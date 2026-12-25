@@ -416,6 +416,7 @@ import org.codelibs.fesen.opensearch.action.update.UpdateRequest;
 import org.codelibs.fesen.opensearch.action.update.UpdateResponse;
 import org.codelibs.fesen.opensearch.common.action.ActionFuture;
 import org.codelibs.fesen.opensearch.common.settings.Settings;
+import org.codelibs.fesen.opensearch.common.unit.TimeValue;
 import org.codelibs.fesen.opensearch.common.xcontent.LoggingDeprecationHandler;
 import org.codelibs.fesen.opensearch.common.xcontent.json.JsonXContent;
 import org.codelibs.fesen.opensearch.core.ParseField;
@@ -1505,6 +1506,20 @@ public class HttpClient extends HttpAbstractClient {
             request = builder.apply(request);
         }
         return request;
+    }
+
+    /**
+     * Extends the read timeout of a request that the server answers only after a wait, so that the
+     * http.socket_timeout setting does not cut it off.
+     *
+     * @param request the request to change
+     * @param wait how long the server may wait before it answers, or null if there is no limit
+     */
+    public void extendReadTimeout(final CurlRequest request, final TimeValue wait) {
+        if (socketTimeout > 0) {
+            final long readTimeout = wait == null || wait.millis() < 0 ? 0 : Math.min(socketTimeout + wait.millis(), Integer.MAX_VALUE);
+            request.timeout(connectionTimeout, (int) readTimeout);
+        }
     }
 
     /**

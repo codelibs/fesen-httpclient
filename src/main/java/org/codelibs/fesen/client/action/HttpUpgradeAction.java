@@ -158,6 +158,7 @@ public class HttpUpgradeAction extends HttpAction {
         buf.append("/_upgrade");
 
         final CurlRequest curlRequest = client.getCurlRequest(POST, buf.toString());
+        client.extendReadTimeout(curlRequest, null);
         curlRequest.param("only_ancient_segments", Boolean.toString(request.upgradeOnlyAncientSegments()));
         return curlRequest;
     }

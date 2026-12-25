@@ -96,6 +96,7 @@ public class HttpRestoreSnapshotAction extends HttpAction {
         }
         if (request.waitForCompletion()) {
             curlRequest.param("wait_for_completion", Boolean.toString(request.waitForCompletion()));
+            client.extendReadTimeout(curlRequest, null);
         }
         return curlRequest;
     }

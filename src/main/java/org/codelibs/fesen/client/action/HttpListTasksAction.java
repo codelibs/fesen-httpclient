@@ -71,6 +71,9 @@ public class HttpListTasksAction extends HttpAction {
         curlRequest.param("detailed", String.valueOf(request.getDetailed()));
         curlRequest.param("parent_task_id", String.valueOf(request.getParentTaskId()));
         curlRequest.param("wait_for_completion", String.valueOf(request.getWaitForCompletion()));
+        if (request.getWaitForCompletion()) {
+            client.extendReadTimeout(curlRequest, null);
+        }
         if (request.getNodes() != null) {
             curlRequest.param("nodes", String.join(",", request.getNodes()));
         }

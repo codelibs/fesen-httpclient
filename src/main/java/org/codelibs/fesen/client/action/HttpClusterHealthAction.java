@@ -109,6 +109,7 @@ public class HttpClusterHealthAction extends HttpAction {
         }
         if (request.timeout() != null) {
             curlRequest.param("timeout", request.timeout().toString());
+            client.extendReadTimeout(curlRequest, request.timeout());
         }
         if (request.masterNodeTimeout() != null) {
             setClusterManagerTimeout(curlRequest, request.masterNodeTimeout());

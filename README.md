@@ -85,7 +85,7 @@ The second constructor argument is a `ThreadPool`. Passing `null` is fine; `Http
 | `http.compression` | Enable GZIP compression | `true` |
 | `http.heartbeat_interval` | Node health-check interval, in milliseconds | `10000` |
 | `http.connection_timeout` | Connection timeout, in milliseconds (`0` = no timeout) | `0` |
-| `http.socket_timeout` | Socket read timeout, in milliseconds (`0` = no timeout) | `0` |
+| `http.socket_timeout` | Socket read timeout, in milliseconds (`0` = no timeout). Requests that wait on the server, such as reindex, force merge and cluster health, get more time | `0` |
 
 ### Authentication and TLS
 
