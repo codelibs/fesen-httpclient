@@ -54,7 +54,11 @@ public class HttpIndicesExistsAction extends HttpAction {
             // HEAD, so there is no body to tell an error from a result
             final int status = response.getHttpStatusCode();
             if (status == 200 || status == 404) {
-                listener.onResponse(new IndicesExistsResponse(status == 200));
+                try {
+                    listener.onResponse(new IndicesExistsResponse(status == 200));
+                } catch (final Exception e) {
+                    listener.onFailure(toOpenSearchException(response, e));
+                }
             } else {
                 listener.onFailure(toOpenSearchException(response, new OpenSearchException("Unexpected status: " + status)));
             }
