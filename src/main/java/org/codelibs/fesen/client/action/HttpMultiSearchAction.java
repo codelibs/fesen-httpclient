@@ -150,6 +150,9 @@ public class HttpMultiSearchAction extends HttpAction {
             if (request.getCancelAfterTimeInterval() != null) {
                 xContentBuilder.field("cancel_after_time_interval", request.getCancelAfterTimeInterval().getStringRep());
             }
+            if (engineType == EngineType.OPENSEARCH2 && request.isPhaseTook() != null) {
+                xContentBuilder.field("phase_took", request.isPhaseTook());
+            }
             xContentBuilder.endObject();
         } else {
             MultiSearchRequest.writeSearchRequestParams(request, xContentBuilder);
