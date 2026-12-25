@@ -1149,6 +1149,16 @@ class OpenSearch3ClientTest {
     }
 
     @Test
+    void test_indices_options() {
+        IndicesChecks.checkIndicesOptions(client);
+    }
+
+    @Test
+    void test_get_field_mappings_of_several_fields() {
+        IndicesChecks.checkFieldMappings(client);
+    }
+
+    @Test
     void test_get_field_mappings() throws Exception {
         final String index = "test_get_field_mappings";
         final String field = "content";
@@ -2973,15 +2983,5 @@ class OpenSearch3ClientTest {
         assertTrue(client.getEngineInfo().isOpenSearchAtLeast(3, 10));
         assertThrows(UnsupportedOperationException.class, () -> client.admin().indices()
                 .getView(new org.codelibs.fesen.opensearch.action.admin.indices.view.GetViewAction.Request("v")).actionGet());
-    }
-
-    @Test
-    void test_indices_options() {
-        IndicesChecks.checkIndicesOptions(client);
-    }
-
-    @Test
-    void test_get_field_mappings_of_several_fields() {
-        IndicesChecks.checkFieldMappings(client);
     }
 }

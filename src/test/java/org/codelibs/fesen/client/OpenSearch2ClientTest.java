@@ -1116,6 +1116,16 @@ class OpenSearch2ClientTest {
     }
 
     @Test
+    void test_indices_options() {
+        IndicesChecks.checkIndicesOptions(client);
+    }
+
+    @Test
+    void test_get_field_mappings_of_several_fields() {
+        IndicesChecks.checkFieldMappings(client);
+    }
+
+    @Test
     void test_get_field_mappings() throws Exception {
         final String index = "test_get_field_mappings";
         final String field = "content";
@@ -1639,15 +1649,5 @@ class OpenSearch2ClientTest {
         for (int i = 0; i < total; i++) {
             assertEquals(String.valueOf(i + 1), collected.get(i));
         }
-    }
-
-    @Test
-    void test_indices_options() {
-        IndicesChecks.checkIndicesOptions(client);
-    }
-
-    @Test
-    void test_get_field_mappings_of_several_fields() {
-        IndicesChecks.checkFieldMappings(client);
     }
 }
