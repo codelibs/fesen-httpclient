@@ -353,7 +353,9 @@ public class GeoBoundingBoxQueryBuilder extends AbstractQueryBuilder<GeoBounding
         geoBoundingBox.toXContentFragment(builder, false);
         builder.endObject();
         builder.field(VALIDATION_METHOD_FIELD.getPreferredName(), validationMethod);
-        builder.field(TYPE_FIELD.getPreferredName(), type);
+        if (type != DEFAULT_TYPE) { // Elasticsearch 8 and later do not accept it
+            builder.field(TYPE_FIELD.getPreferredName(), type);
+        }
         builder.field(IGNORE_UNMAPPED_FIELD.getPreferredName(), ignoreUnmapped);
 
         printBoostAndQueryName(builder);
