@@ -133,6 +133,7 @@ public class HttpIndicesShardStoresAction extends HttpAction {
             }
             curlRequest.param("status", String.join(",", statuses));
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new IndicesShardStoresRequest().indicesOptions());
         return curlRequest;
     }
 }

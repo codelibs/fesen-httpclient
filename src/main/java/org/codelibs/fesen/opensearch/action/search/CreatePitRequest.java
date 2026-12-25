@@ -205,4 +205,15 @@ public class CreatePitRequest extends ActionRequest implements IndicesRequest.Re
         }
         return builder;
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public CreatePitRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = Objects.requireNonNull(indicesOptions, "indicesOptions must not be null");
+        return this;
+    }
 }

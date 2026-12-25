@@ -56,4 +56,16 @@ public class CloseIndexRequestBuilder extends AcknowledgedRequestBuilder<CloseIn
     public CloseIndexRequestBuilder(OpenSearchClient client, CloseIndexAction action, String... indices) {
         super(client, action, new CloseIndexRequest(indices));
     }
+
+    /**
+     * Specifies what type of requested indices to ignore and wildcard indices expressions
+     * For example indices that don't exist.
+     *
+     * @param indicesOptions the desired behaviour regarding indices to ignore and indices wildcard expressions
+     * @return the request itself
+     */
+    public CloseIndexRequestBuilder setIndicesOptions(IndicesOptions indicesOptions) {
+        request.indicesOptions(indicesOptions);
+        return this;
+    }
 }

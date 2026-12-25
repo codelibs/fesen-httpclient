@@ -104,4 +104,36 @@ public class IndicesExistsRequest extends ClusterManagerNodeReadRequest<IndicesE
         }
         return validationException;
     }
+
+    /**
+     * Sets the expand wilcards open.
+     *
+     * @param expandWildcardsOpen the expand wildcards open
+     * @return the value
+     */
+    public IndicesExistsRequest expandWilcardsOpen(boolean expandWildcardsOpen) {
+        this.indicesOptions = IndicesOptions.fromOptions(
+            indicesOptions.ignoreUnavailable(),
+            indicesOptions.allowNoIndices(),
+            expandWildcardsOpen,
+            indicesOptions.expandWildcardsClosed()
+        );
+        return this;
+    }
+
+    /**
+     * Sets the expand wilcards closed.
+     *
+     * @param expandWildcardsClosed the expand wildcards closed
+     * @return the value
+     */
+    public IndicesExistsRequest expandWilcardsClosed(boolean expandWildcardsClosed) {
+        this.indicesOptions = IndicesOptions.fromOptions(
+            indicesOptions.ignoreUnavailable(),
+            indicesOptions.allowNoIndices(),
+            indicesOptions.expandWildcardsOpen(),
+            expandWildcardsClosed
+        );
+        return this;
+    }
 }

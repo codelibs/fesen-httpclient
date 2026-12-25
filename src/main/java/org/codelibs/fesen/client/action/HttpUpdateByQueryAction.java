@@ -84,6 +84,7 @@ public class HttpUpdateByQueryAction extends HttpBulkByScrollAction {
         if (request.getPipeline() != null) {
             curlRequest.param("pipeline", request.getPipeline());
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new UpdateByQueryRequest().indicesOptions());
         return curlRequest;
     }
 }

@@ -1483,4 +1483,14 @@ class Elasticsearch7ClientTest {
                 () -> client.execute(org.codelibs.fesen.opensearch.action.search.DeletePitAction.INSTANCE,
                         new org.codelibs.fesen.opensearch.action.search.DeletePitRequest("_all")).actionGet());
     }
+
+    @Test
+    void test_indices_options() {
+        IndicesChecks.checkIndicesOptions(client);
+    }
+
+    @Test
+    void test_get_field_mappings_of_several_fields() {
+        IndicesChecks.checkFieldMappings(client);
+    }
 }

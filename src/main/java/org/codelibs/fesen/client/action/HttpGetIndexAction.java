@@ -84,6 +84,7 @@ public class HttpGetIndexAction extends HttpAction {
         // RestGetIndexAction
         final CurlRequest curlRequest = client.getCurlRequest(GET, "/", request.indices());
         curlRequest.param("include_defaults", Boolean.toString(request.includeDefaults()));
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new GetIndexRequest().indicesOptions());
         return curlRequest;
     }
 

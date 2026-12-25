@@ -74,4 +74,16 @@ public abstract class BroadcastOperationRequestBuilder<
         request.indices(indices);
         return (RequestBuilder) this;
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final RequestBuilder setIndicesOptions(IndicesOptions indicesOptions) {
+        request.indicesOptions(indicesOptions);
+        return (RequestBuilder) this;
+    }
 }

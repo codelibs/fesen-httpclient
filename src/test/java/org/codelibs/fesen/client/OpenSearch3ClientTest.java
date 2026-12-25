@@ -2974,4 +2974,14 @@ class OpenSearch3ClientTest {
         assertThrows(UnsupportedOperationException.class, () -> client.admin().indices()
                 .getView(new org.codelibs.fesen.opensearch.action.admin.indices.view.GetViewAction.Request("v")).actionGet());
     }
+
+    @Test
+    void test_indices_options() {
+        IndicesChecks.checkIndicesOptions(client);
+    }
+
+    @Test
+    void test_get_field_mappings_of_several_fields() {
+        IndicesChecks.checkFieldMappings(client);
+    }
 }

@@ -157,6 +157,7 @@ public class HttpIndicesSegmentsAction extends HttpAction {
 
         final CurlRequest curlRequest = client.getCurlRequest(GET, buf.toString());
         curlRequest.param("verbose", Boolean.toString(request.verbose()));
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new IndicesSegmentsRequest().indicesOptions());
         return curlRequest;
     }
 }

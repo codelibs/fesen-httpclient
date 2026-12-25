@@ -150,4 +150,15 @@ public class GetFieldMappingsRequest extends ActionRequest implements IndicesReq
         out.writeStringArray(fields);
         out.writeBoolean(includeDefaults);
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public GetFieldMappingsRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
 }

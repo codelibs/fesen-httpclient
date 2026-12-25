@@ -81,6 +81,7 @@ public class HttpGetAliasesAction extends HttpAction {
         final CurlRequest curlRequest =
                 client.getCurlRequest(GET, "/_alias/" + UrlUtils.joinAndEncode(",", request.aliases()), request.indices());
         curlRequest.param("local", Boolean.toString(request.local()));
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new GetAliasesRequest().indicesOptions());
         return curlRequest;
     }
 

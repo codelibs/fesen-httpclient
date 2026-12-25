@@ -90,6 +90,7 @@ public class HttpGetFieldMappingsAction extends HttpAction {
         if (client.getEngineInfo().getType() != EngineType.ELASTICSEARCH8) {
             curlRequest.param("local", Boolean.toString(request.local()));
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new GetFieldMappingsRequest().indicesOptions());
         return curlRequest;
     }
 
@@ -102,13 +103,11 @@ public class HttpGetFieldMappingsAction extends HttpAction {
      */
     protected GetFieldMappingsResponse fromXContent(final XContentParser parser) throws IOException {
         ensureExpectedToken(XContentParser.Token.START_OBJECT, parser.nextToken(), parser);
-        final Map<String, Map<String, Map<String, GetFieldMappingsResponse.FieldMappingMetadata>>> mappings = new HashMap<>();
+        final Map<String, Map<String, GetFieldMappingsResponse.FieldMappingMetadata>> mappings = new HashMap<>();
         if (parser.nextToken() == XContentParser.Token.FIELD_NAME) {
             while (parser.currentToken() == XContentParser.Token.FIELD_NAME) {
                 final String index = parser.currentName();
-                final Map<String, Map<String, GetFieldMappingsResponse.FieldMappingMetadata>> typeMappings =
-                        parseTypeMappings(parser, index);
-                mappings.put(index, typeMappings);
+                mappings.put(index, parseFieldMappings(parser, index));
 
                 parser.nextToken();
             }
@@ -118,34 +117,22 @@ public class HttpGetFieldMappingsAction extends HttpAction {
     }
 
     /**
-     * Parses the type-level mappings of an index entry.
+     * Parses the field mappings of an index.
      *
-     * @param parser the content parser positioned at an index entry
-     * @param index the index name being parsed
-     * @return a map of type name to field mapping metadata
+     * @param parser the content parser positioned at the name of the index
+     * @param index the name of the index
+     * @return the field mappings by the name of the field
      * @throws IOException if parsing fails
      */
-    protected Map<String, Map<String, GetFieldMappingsResponse.FieldMappingMetadata>> parseTypeMappings(final XContentParser parser,
-            final String index) throws IOException {
-        final ObjectParser<Map<String, Map<String, GetFieldMappingsResponse.FieldMappingMetadata>>, String> objectParser =
+    protected Map<String, GetFieldMappingsResponse.FieldMappingMetadata> parseFieldMappings(final XContentParser parser, final String index)
+            throws IOException {
+        final ObjectParser<Map<String, GetFieldMappingsResponse.FieldMappingMetadata>, String> objectParser =
                 new ObjectParser<>(MAPPINGS_FIELD.getPreferredName(), true, HashMap::new);
-        objectParser.declareField((p, typeMappings, idx) -> {
-            p.nextToken();
-            while (p.currentToken() == XContentParser.Token.FIELD_NAME) {
-                final String typeName = p.currentName();
-
-                if (p.nextToken() == XContentParser.Token.START_OBJECT) {
-                    final Map<String, GetFieldMappingsResponse.FieldMappingMetadata> typeMapping = new HashMap<>();
-                    typeMappings.put(typeName, typeMapping);
-                    do {
-                        final String fieldName = p.currentName();
-                        final GetFieldMappingsResponse.FieldMappingMetadata fieldMappingMetaData = getFieldMappingMetadata(p);
-                        typeMapping.put(fieldName, fieldMappingMetaData);
-                    } while (p.nextToken() == XContentParser.Token.START_OBJECT);
-                } else {
-                    p.skipChildren();
-                }
+        objectParser.declareField((p, fieldMappings, idx) -> {
+            while (p.nextToken() == XContentParser.Token.FIELD_NAME) {
+                final String fieldName = p.currentName();
                 p.nextToken();
+                fieldMappings.put(fieldName, getFieldMappingMetadata(p));
             }
         }, MAPPINGS_FIELD, ObjectParser.ValueType.OBJECT);
 
@@ -177,11 +164,11 @@ public class HttpGetFieldMappingsAction extends HttpAction {
      * Creates a {@link GetFieldMappingsResponse} from the parsed mappings via reflection,
      * because the constructor is not publicly accessible.
      *
-     * @param mappings the parsed mappings keyed by index, type, and field name
+     * @param mappings the parsed mappings keyed by index and field name
      * @return a new get field mappings response
      */
     protected GetFieldMappingsResponse newGetFieldMappingsResponse(
-            final Map<String, Map<String, Map<String, GetFieldMappingsResponse.FieldMappingMetadata>>> mappings) {
+            final Map<String, Map<String, GetFieldMappingsResponse.FieldMappingMetadata>> mappings) {
         final Class<GetFieldMappingsResponse> clazz = GetFieldMappingsResponse.class;
         final Class<?>[] types = { Map.class };
         try {

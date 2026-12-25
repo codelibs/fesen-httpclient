@@ -68,4 +68,16 @@ public class ClusterSearchShardsRequestBuilder extends ClusterManagerNodeReadOpe
         request.indices(indices);
         return this;
     }
+
+    /**
+     * Specifies what type of requested indices to ignore and how to deal indices wildcard expressions.
+     * For example indices that don't exist.
+     *
+     * @param indicesOptions the indices options
+     * @return the result
+     */
+    public ClusterSearchShardsRequestBuilder setIndicesOptions(IndicesOptions indicesOptions) {
+        request().indicesOptions(indicesOptions);
+        return this;
+    }
 }

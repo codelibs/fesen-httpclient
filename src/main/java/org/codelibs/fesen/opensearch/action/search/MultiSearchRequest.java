@@ -235,4 +235,15 @@ public class MultiSearchRequest extends ActionRequest implements CompositeIndice
             + indicesOptions
             + '}';
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public MultiSearchRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
 }

@@ -290,4 +290,15 @@ public class ClusterHealthRequest extends ClusterManagerNodeReadRequest<ClusterH
          */
         AWARENESS_ATTRIBUTES
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public ClusterHealthRequest indicesOptions(final IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
 }

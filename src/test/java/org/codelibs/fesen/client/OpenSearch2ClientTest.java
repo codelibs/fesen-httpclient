@@ -1640,4 +1640,14 @@ class OpenSearch2ClientTest {
             assertEquals(String.valueOf(i + 1), collected.get(i));
         }
     }
+
+    @Test
+    void test_indices_options() {
+        IndicesChecks.checkIndicesOptions(client);
+    }
+
+    @Test
+    void test_get_field_mappings_of_several_fields() {
+        IndicesChecks.checkFieldMappings(client);
+    }
 }

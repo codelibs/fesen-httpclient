@@ -78,4 +78,15 @@ public class GetFieldMappingsRequestBuilder extends ActionRequestBuilder<GetFiel
         request.fields(fields);
         return this;
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public GetFieldMappingsRequestBuilder setIndicesOptions(IndicesOptions indicesOptions) {
+        request.indicesOptions(indicesOptions);
+        return this;
+    }
 }

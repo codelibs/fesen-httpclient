@@ -81,6 +81,7 @@ public class HttpDeleteByQueryAction extends HttpBulkByScrollAction {
         if (request.getRouting() != null) {
             curlRequest.param("routing", request.getRouting());
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new DeleteByQueryRequest().indicesOptions());
         return curlRequest;
     }
 }
