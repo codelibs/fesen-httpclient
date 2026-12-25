@@ -25,7 +25,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
@@ -155,15 +157,18 @@ class HttpClientSslTest {
 
     @Test
     void test_unreadableFiles() {
-        final long timers = countTimers();
+        final Set<Thread> timers = getTimers();
         assertThrows(OpenSearchException.class, () -> createClient("missing.pem", null, null));
         assertThrows(OpenSearchException.class, () -> createClient("empty.pem", null, null));
         assertThrows(OpenSearchException.class, () -> createClient(null, "missing.p12", PASSWORD));
         assertThrows(OpenSearchException.class, () -> createClient(null, "client.p12", "wrong"));
-        assertEquals(timers, countTimers(), "the timer of the nodes");
+        final Set<Thread> newTimers = getTimers();
+        newTimers.removeAll(timers);
+        assertEquals(Set.of(), newTimers, "the timer of the nodes");
     }
 
-    private static long countTimers() {
-        return Thread.getAllStackTraces().keySet().stream().filter(t -> t.getName().startsWith("FesenNodeManager")).count();
+    private static Set<Thread> getTimers() {
+        return Thread.getAllStackTraces().keySet().stream().filter(t -> t.getName().startsWith("FesenNodeManager"))
+                .collect(Collectors.toSet());
     }
 }
