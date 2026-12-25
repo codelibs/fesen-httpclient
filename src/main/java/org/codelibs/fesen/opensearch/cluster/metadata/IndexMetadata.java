@@ -2613,7 +2613,12 @@ public class IndexMetadata implements Diffable<IndexMetadata>, ToXContentFragmen
             return this;
         }
 
-        private void primaryTermsMap(Map<Integer, Long> primaryTermsMap) {
+        /**
+         * Sets the primary terms.
+         *
+         * @param primaryTermsMap the primary term of each shard
+         */
+        public void primaryTermsMap(Map<Integer, Long> primaryTermsMap) {
             this.primaryTermsMap = new HashMap<>(primaryTermsMap);
         }
 

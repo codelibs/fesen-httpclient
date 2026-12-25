@@ -212,6 +212,78 @@ public class RecoveryState implements ReplicationState, ToXContentFragment, Writ
         out.writeBoolean(primary);
     }
 
+    /**
+     * Returns the shard ID.
+     *
+     * @return the shard ID
+     */
+    public ShardId getShardId() {
+        return this.shardId;
+    }
+
+    /**
+     * Returns the stage.
+     *
+     * @return the stage
+     */
+    public synchronized Stage getStage() {
+        return this.stage;
+    }
+
+    /**
+     * Returns the verification of the index.
+     *
+     * @return the verification of the index
+     */
+    public VerifyIndex getVerifyIndex() {
+        return this.verifyIndex;
+    }
+
+    /**
+     * Returns the recovery of the translog.
+     *
+     * @return the recovery of the translog
+     */
+    public Translog getTranslog() {
+        return this.translog;
+    }
+
+    /**
+     * Returns the recovery source.
+     *
+     * @return the recovery source
+     */
+    public RecoverySource getRecoverySource() {
+        return this.recoverySource;
+    }
+
+    /**
+     * Returns the source node, or null if the shard is not recovered from a peer.
+     *
+     * @return the source node, or null if the shard is not recovered from a peer
+     */
+    public DiscoveryNode getSourceNode() {
+        return this.sourceNode;
+    }
+
+    /**
+     * Returns the target node.
+     *
+     * @return the target node
+     */
+    public DiscoveryNode getTargetNode() {
+        return this.targetNode;
+    }
+
+    /**
+     * Returns true if the shard is a primary.
+     *
+     * @return true if the shard is a primary
+     */
+    public boolean getPrimary() {
+        return this.primary;
+    }
+
     public ReplicationLuceneIndex getIndex() {
         return index;
     }
@@ -335,6 +407,15 @@ public class RecoveryState implements ReplicationState, ToXContentFragment, Writ
             out.writeVLong(checkIndexTime);
         }
 
+        /**
+         * Returns the time to check the index in milliseconds.
+         *
+         * @return the time to check the index in milliseconds
+         */
+        public long checkIndexTime() {
+            return checkIndexTime;
+        }
+
         public void reset() {
             super.reset();
             checkIndexTime = 0;
@@ -399,6 +480,42 @@ public class RecoveryState implements ReplicationState, ToXContentFragment, Writ
             total = UNKNOWN;
             totalOnStart = UNKNOWN;
             totalLocal = UNKNOWN;
+        }
+
+        /**
+         * Returns the number of the recovered operations.
+         *
+         * @return the number of the recovered operations
+         */
+        public synchronized int recoveredOperations() {
+            return recovered;
+        }
+
+        /**
+         * Returns the number of the operations to recover, or {@link #UNKNOWN}.
+         *
+         * @return the number of the operations to recover, or {@link #UNKNOWN}
+         */
+        public synchronized int totalOperations() {
+            return total;
+        }
+
+        /**
+         * Returns the number of the operations at the start of the recovery, or {@link #UNKNOWN}.
+         *
+         * @return the number of the operations at the start of the recovery, or {@link #UNKNOWN}
+         */
+        public synchronized int totalOperationsOnStart() {
+            return totalOnStart;
+        }
+
+        /**
+         * Returns the number of the local operations, or {@link #UNKNOWN}.
+         *
+         * @return the number of the local operations, or {@link #UNKNOWN}
+         */
+        public synchronized int totalLocal() {
+            return totalLocal;
         }
 
         /**

@@ -213,6 +213,11 @@ class Elasticsearch9ClientTest {
     }
 
     @Test
+    void test_shards() {
+        ShardChecks.check(client);
+    }
+
+    @Test
     void test_composable_templates() throws Exception {
         TemplateChecks.check(client);
     }

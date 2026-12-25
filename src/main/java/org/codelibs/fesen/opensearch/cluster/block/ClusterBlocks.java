@@ -152,7 +152,7 @@ public class ClusterBlocks extends AbstractDiffable<ClusterBlocks> implements Ve
      */
     public boolean hasGlobalBlockWithStatus(final RestStatus status) {
         for (ClusterBlock clusterBlock : global) {
-            if (clusterBlock.status().equals(status)) {
+            if (clusterBlock.status() == status) {
                 return true;
             }
         }

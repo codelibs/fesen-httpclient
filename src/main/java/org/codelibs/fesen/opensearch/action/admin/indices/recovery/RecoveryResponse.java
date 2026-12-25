@@ -89,6 +89,15 @@ public class RecoveryResponse extends BroadcastResponse {
     }
 
     /**
+     * Returns the recoveries of the shards by index.
+     *
+     * @return the recoveries of the shards by index
+     */
+    public Map<String, List<RecoveryState>> shardRecoveryStates() {
+        return shardRecoveryStates;
+    }
+
+    /**
      * Returns the recoveries flag.
      *
      * @return the recoveries flag

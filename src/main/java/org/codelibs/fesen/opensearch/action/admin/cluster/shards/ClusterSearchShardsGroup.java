@@ -66,6 +66,15 @@ public class ClusterSearchShardsGroup implements Writeable, ToXContentObject {
     }
 
     /**
+     * Returns the shard ID.
+     *
+     * @return the shard ID
+     */
+    public ShardId getShardId() {
+        return shardId;
+    }
+
+    /**
      * Returns the shards.
      *
      * @return the shards
