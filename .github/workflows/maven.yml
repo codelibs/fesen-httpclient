@@ -13,6 +13,9 @@ on:
     - main
     - "*.x"
 
+permissions:
+  contents: read
+
 jobs:
   build:
 
