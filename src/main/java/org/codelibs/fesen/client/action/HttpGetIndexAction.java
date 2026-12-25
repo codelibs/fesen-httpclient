@@ -83,10 +83,10 @@ public class HttpGetIndexAction extends HttpAction {
     protected CurlRequest getCurlRequest(final GetIndexRequest request) {
         // RestGetIndexAction
         final CurlRequest curlRequest = client.getCurlRequest(GET, "/", request.indices());
-        curlRequest.param("include_defaults", Boolean.toString(request.includeDefaults()));
         if (request.local()) {
             curlRequest.param("local", "true");
         }
+        curlRequest.param("include_defaults", Boolean.toString(request.includeDefaults()));
         return curlRequest;
     }
 
