@@ -92,7 +92,7 @@ public class HttpExplainAction extends HttpAction {
      */
     protected ExplainResponse fromXContent(final XContentParser parser, final boolean exists) {
         final EngineType engineType = client.getEngineInfo().getType();
-        if (engineType == EngineType.ELASTICSEARCH8 || engineType == EngineType.OPENSEARCH2) {
+        if (engineType == EngineType.ELASTICSEARCH8 || engineType == EngineType.ELASTICSEARCH9 || engineType == EngineType.OPENSEARCH2) {
             return getResponseParser().apply(parser, exists);
         }
         return ExplainResponse.fromXContent(parser, exists);

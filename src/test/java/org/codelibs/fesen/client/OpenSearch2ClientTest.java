@@ -189,6 +189,11 @@ class OpenSearch2ClientTest {
     }
 
     @Test
+    void test_query_types() {
+        QueryChecks.check(client);
+    }
+
+    @Test
     void test_refresh() throws Exception {
         final String index = "test_refresh";
         final CountDownLatch latch = new CountDownLatch(1);

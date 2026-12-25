@@ -118,6 +118,10 @@ final class ActionTestUtils {
             distribution = "elasticsearch";
             number = "8.11.0";
             break;
+        case ELASTICSEARCH9:
+            distribution = "elasticsearch";
+            number = "9.5.9";
+            break;
         case OPENSEARCH1:
             distribution = "opensearch";
             number = "1.3.0";

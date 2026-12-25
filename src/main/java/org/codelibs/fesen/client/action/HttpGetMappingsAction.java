@@ -81,7 +81,8 @@ public class HttpGetMappingsAction extends HttpAction {
     protected CurlRequest getCurlRequest(final GetMappingsRequest request) {
         // RestGetMappingAction
         final CurlRequest curlRequest = client.getCurlRequest(GET, "/_mapping", request.indices());
-        if (client.getEngineInfo().getType() != EngineType.ELASTICSEARCH8) {
+        final EngineType engineType = client.getEngineInfo().getType();
+        if (engineType != EngineType.ELASTICSEARCH8 && engineType != EngineType.ELASTICSEARCH9) {
             curlRequest.param("local", Boolean.toString(request.local()));
         }
         appendIndicesOptions(curlRequest, request.indicesOptions());

@@ -11,7 +11,7 @@ The library is built on [curl4j](https://github.com/codelibs/curl4j), a lightwei
 ## Features
 
 - Implements `org.codelibs.fesen.opensearch.transport.client.Client`, the relocated OpenSearch `Client` interface, so existing code written against it can switch transports with minimal changes.
-- Works against Elasticsearch 7.x and 8.x, and OpenSearch 1.x, 2.x, and 3.x. See [Supported Engines](#supported-engines) for the exact versions covered by the test suite.
+- Works against Elasticsearch 7.x, 8.x and 9.x, and OpenSearch 1.x, 2.x, and 3.x. See [Supported Engines](#supported-engines) for the exact versions covered by the test suite.
 - Detects the backend engine and version automatically from the cluster's root endpoint response.
 - Supports multiple nodes with health checking and failover.
 - Supports HTTP Basic authentication, TLS, and HTTP proxies.
@@ -229,7 +229,7 @@ The integration test suite runs against the following versions using Testcontain
 | Engine | Versions tested |
 |---|---|
 | OpenSearch | 1.3.20, 2.19.4, 3.10.1 |
-| Elasticsearch | 7.17.29, 8.19.11 |
+| Elasticsearch | 7.17.29, 8.19.11, 9.5.9 |
 
 `HttpClient` inspects the cluster's root endpoint (`GET /`) to determine which engine and major version it is talking to, and adjusts request/response handling where the two diverge.
 
@@ -257,7 +257,7 @@ mvn clean package       # build the jar
 mvn clean install       # install to the local repository
 ```
 
-The test suite uses [Testcontainers](https://testcontainers.com/) to start real OpenSearch/Elasticsearch instances in Docker, one version-specific test class per engine (`OpenSearch1ClientTest`, `OpenSearch2ClientTest`, `OpenSearch3ClientTest`, `Elasticsearch7ClientTest`, `Elasticsearch8ClientTest`). Docker must be running locally. To run a single engine's tests:
+The test suite uses [Testcontainers](https://testcontainers.com/) to start real OpenSearch/Elasticsearch instances in Docker, one version-specific test class per engine (`OpenSearch1ClientTest`, `OpenSearch2ClientTest`, `OpenSearch3ClientTest`, `Elasticsearch7ClientTest`, `Elasticsearch8ClientTest`, `Elasticsearch9ClientTest`). Docker must be running locally. To run a single engine's tests:
 
 ```bash
 mvn test -Dtest=OpenSearch3ClientTest

@@ -1,7 +1,7 @@
 # fesen-httpclient
 
 HTTP client library for OpenSearch/Elasticsearch. Provides a unified Java API
-that works with OpenSearch 1.x/2.x/3.x and Elasticsearch 7.x/8.x over HTTP.
+that works with OpenSearch 1.x/2.x/3.x and Elasticsearch 7.x/8.x/9.x over HTTP.
 
 ## Build & Test
 
@@ -28,6 +28,6 @@ Tests use Testcontainers and require Docker to be running.
 ## Key Details
 
 - Java 17+ required (compiler target)
-- Supports multiple backends: OpenSearch 1/2/3, Elasticsearch 7/8
+- Supports multiple backends: OpenSearch 1/2/3, Elasticsearch 7/8/9
 - Uses maven-release-plugin for versioning
 - Run `mvn formatter:format && mvn license:format` before committing

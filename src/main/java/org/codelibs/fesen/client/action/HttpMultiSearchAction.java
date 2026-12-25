@@ -121,7 +121,7 @@ public class HttpMultiSearchAction extends HttpAction {
     //  MultiSearchRequest.writeSearchRequestParams(request, xContentBuilder)
     protected void writeSearchRequestParams(final SearchRequest request, final XContentBuilder xContentBuilder) throws IOException {
         final EngineType engineType = client.getEngineInfo().getType();
-        if (engineType == EngineType.ELASTICSEARCH8 || engineType == EngineType.OPENSEARCH2) {
+        if (engineType == EngineType.ELASTICSEARCH8 || engineType == EngineType.ELASTICSEARCH9 || engineType == EngineType.OPENSEARCH2) {
             xContentBuilder.startObject();
             if (request.indices() != null) {
                 xContentBuilder.field("index", request.indices());

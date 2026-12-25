@@ -427,10 +427,13 @@ public class RangeQueryBuilder extends AbstractQueryBuilder<RangeQueryBuilder>
     protected void doXContent(XContentBuilder builder, Params params) throws IOException {
         builder.startObject(NAME);
         builder.startObject(fieldName);
-        builder.field(FROM_FIELD.getPreferredName(), maybeConvertToString(this.from));
-        builder.field(TO_FIELD.getPreferredName(), maybeConvertToString(this.to));
-        builder.field(INCLUDE_LOWER_FIELD.getPreferredName(), includeLower);
-        builder.field(INCLUDE_UPPER_FIELD.getPreferredName(), includeUpper);
+        // Elasticsearch 9 does not accept from, to, include_lower and include_upper
+        if (from != null) {
+            builder.field((includeLower ? GTE_FIELD : GT_FIELD).getPreferredName(), maybeConvertToString(from));
+        }
+        if (to != null) {
+            builder.field((includeUpper ? LTE_FIELD : LT_FIELD).getPreferredName(), maybeConvertToString(to));
+        }
         if (timeZone != null) {
             builder.field(TIME_ZONE_FIELD.getPreferredName(), timeZone.getId());
         }

@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.codelibs.curl.CurlRequest;
+import org.codelibs.fesen.client.EngineInfo.EngineType;
 import org.codelibs.fesen.client.HttpClient;
 import org.codelibs.fesen.client.io.stream.ByteArrayStreamOutput;
 import org.codelibs.fesen.client.util.UrlUtils;
@@ -80,7 +81,9 @@ public class HttpGetAliasesAction extends HttpAction {
         // RestGetAliasesAction
         final CurlRequest curlRequest =
                 client.getCurlRequest(GET, "/_alias/" + UrlUtils.joinAndEncode(",", request.aliases()), request.indices());
-        curlRequest.param("local", Boolean.toString(request.local()));
+        if (client.getEngineInfo().getType() != EngineType.ELASTICSEARCH9) {
+            curlRequest.param("local", Boolean.toString(request.local()));
+        }
         appendIndicesOptions(curlRequest, request.indicesOptions(), new GetAliasesRequest().indicesOptions());
         return curlRequest;
     }
