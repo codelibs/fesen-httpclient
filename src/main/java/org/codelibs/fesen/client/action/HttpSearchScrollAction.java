@@ -64,7 +64,7 @@ public class HttpSearchScrollAction extends HttpAction {
             throw new OpenSearchException("Failed to parse a request.", e);
         }
         getCurlRequest(request).body(source).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
                 final SearchResponse scrollResponse = SearchResponse.fromXContent(parser);
                 listener.onResponse(scrollResponse);
             } catch (final Exception e) {

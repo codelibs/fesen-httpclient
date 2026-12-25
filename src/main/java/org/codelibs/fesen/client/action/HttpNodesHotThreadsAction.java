@@ -62,6 +62,7 @@ public class HttpNodesHotThreadsAction extends HttpAction {
     public void execute(final NodesHotThreadsRequest request, final ActionListener<NodesHotThreadsResponse> listener) {
         getCurlRequest(request).execute(response -> {
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(response.getContentAsStream(), StandardCharsets.UTF_8))) {
+                ensureNotError(response, status -> false);
                 final List<NodeHotThreads> nodes = new ArrayList<>();
                 DiscoveryNode node = null;
                 final StringBuilder buf = new StringBuilder();

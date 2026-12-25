@@ -252,6 +252,9 @@ public class HttpRemoteStoreMetadataAction extends HttpAction {
         buf.append("/_remotestore/metadata");
         if (request.indices() != null && request.indices().length > 0) {
             buf.append('/').append(UrlUtils.joinAndEncode(",", request.indices()));
+        } else {
+            // there is no endpoint without an index
+            buf.append("/_all");
         }
         if (request.shards() != null && request.shards().length > 0) {
             buf.append('/').append(String.join(",", request.shards()));

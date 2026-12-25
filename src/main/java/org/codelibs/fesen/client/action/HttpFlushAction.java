@@ -50,7 +50,7 @@ public class HttpFlushAction extends HttpAction {
      */
     public void execute(final FlushRequest request, final ActionListener<FlushResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
                 final FlushResponse flushResponse = FlushResponse.fromXContent(parser);
                 listener.onResponse(flushResponse);
             } catch (final Exception e) {

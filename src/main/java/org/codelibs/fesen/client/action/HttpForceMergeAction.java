@@ -51,7 +51,7 @@ public class HttpForceMergeAction extends HttpAction {
      */
     public void execute(final ForceMergeRequest request, final ActionListener<ForceMergeResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
                 final ForceMergeResponse forceMergeResponse = ForceMergeResponse.fromXContent(parser);
                 listener.onResponse(forceMergeResponse);
             } catch (final Exception e) {

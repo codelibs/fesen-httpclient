@@ -107,7 +107,7 @@ public class HttpDeletePitAction extends HttpAction {
             curlRequest.body(elasticsearch ? buildEsBody(request) : buildBody(request));
         }
         curlRequest.execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 final DeletePitResponse pitResponse = elasticsearch ? parseEsDelete(parser, request) : fromXContent(parser);
                 listener.onResponse(pitResponse);
             } catch (final Exception e) {

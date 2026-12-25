@@ -65,7 +65,7 @@ public class HttpClearScrollAction extends HttpAction {
             throw new OpenSearchException("Failed to parse a reqsuest.", e);
         }
         getCurlRequest(request).body(source).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 final ClearScrollResponse clearScrollResponse = ClearScrollResponse.fromXContent(parser);
                 listener.onResponse(clearScrollResponse);
             } catch (final Exception e) {

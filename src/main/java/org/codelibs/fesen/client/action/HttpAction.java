@@ -18,6 +18,7 @@ package org.codelibs.fesen.client.action;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 
 import org.codelibs.curl.Curl;
 import org.codelibs.curl.CurlRequest;
@@ -170,6 +171,18 @@ public class HttpAction {
     /** Factory that creates a HEAD request for a URL. */
     protected static final Function<String, CurlRequest> HEAD = Curl::head;
 
+    /** Accepts HTTP 404, for APIs that answer it with a regular body when the target does not exist. */
+    protected static final IntPredicate ACCEPT_NOT_FOUND = status -> status == 404;
+
+    /** Accepts HTTP 408, for APIs that answer it with a regular body when a wait timed out. */
+    protected static final IntPredicate ACCEPT_REQUEST_TIMEOUT = status -> status == 408;
+
+    /** Accepts every HTTP status, for APIs whose status reflects the shard or document failures listed in a regular body. */
+    protected static final IntPredicate ACCEPT_ANY = status -> true;
+
+    /** Name of the top-level property that marks a body as an error. */
+    private static final String ERROR_FIELD_NAME = "error";
+
     /** The HTTP client used to send requests. */
     protected final HttpClient client;
 
@@ -183,14 +196,82 @@ public class HttpAction {
     }
 
     /**
-     * Creates an XContent parser for the body of the given HTTP response, choosing the
-     * content type from the response's Content-Type header.
+     * Creates an XContent parser for the body of a successful HTTP response. A response with an
+     * HTTP status of 400 or higher is rejected, so that an error body is never read as a result.
      *
      * @param response the HTTP response to parse
      * @return a parser over the response body
-     * @throws IOException if the parser cannot be created
+     * @throws IOException if the response is an error or the parser cannot be created
      */
     protected XContentParser createParser(final CurlResponse response) throws IOException {
+        return createParser(response, status -> false);
+    }
+
+    /**
+     * Creates an XContent parser for the body of the given HTTP response. A response with an HTTP
+     * status of 400 or higher is rejected unless the status is accepted and the body is not an error.
+     *
+     * @param response the HTTP response to parse
+     * @param acceptedErrorStatus tells which statuses of 400 or higher may carry a regular body
+     * @return a parser over the response body
+     * @throws IOException if the response is an error or the parser cannot be created
+     */
+    protected XContentParser createParser(final CurlResponse response, final IntPredicate acceptedErrorStatus) throws IOException {
+        ensureNotError(response, acceptedErrorStatus);
+        return createContentParser(response);
+    }
+
+    /**
+     * Rejects an HTTP response with a status of 400 or higher, unless the status is accepted and the
+     * body is not an error.
+     *
+     * @param response the HTTP response to check
+     * @param acceptedErrorStatus tells which statuses of 400 or higher may carry a regular body
+     * @throws IOException if the response is an error
+     */
+    protected void ensureNotError(final CurlResponse response, final IntPredicate acceptedErrorStatus) throws IOException {
+        final int status = response.getHttpStatusCode();
+        if (status >= 400 && (!acceptedErrorStatus.test(status) || isErrorBody(response))) {
+            throw new IOException("Unexpected HTTP status: " + status);
+        }
+    }
+
+    /**
+     * Returns whether the body of the given HTTP response is an error rather than a regular result.
+     *
+     * @param response the HTTP response to check
+     * @return true if the body is not an object or has a top-level error property
+     */
+    protected boolean isErrorBody(final CurlResponse response) {
+        try (final XContentParser parser = createContentParser(response)) {
+            if (parser.nextToken() != XContentParser.Token.START_OBJECT) {
+                return true;
+            }
+            while (parser.nextToken() == XContentParser.Token.FIELD_NAME) {
+                final String name = parser.currentName();
+                final XContentParser.Token token = parser.nextToken();
+                if (ERROR_FIELD_NAME.equals(name) && isErrorValue(token)) {
+                    return true;
+                }
+                parser.skipChildren();
+            }
+            return false;
+        } catch (final Exception e) {
+            return true;
+        }
+    }
+
+    /**
+     * Returns whether the value of a top-level error property marks the body as an error.
+     *
+     * @param token the first token of the value
+     * @return true if the body is an error
+     */
+    protected boolean isErrorValue(final XContentParser.Token token) {
+        return true;
+    }
+
+    private XContentParser createContentParser(final CurlResponse response) throws IOException {
         final String contentType = response.getHeaderValue("Content-Type");
         final MediaType mediaType = fromMediaTypeOrFormat(contentType);
         final XContent xContent = mediaType.xContent();
@@ -254,17 +335,33 @@ public class HttpAction {
      */
     protected OpenSearchStatusException toOpenSearchException(final CurlResponse response, final Throwable t) {
         OpenSearchStatusException fesenException;
-        try (final XContentParser parser = createParser(response)) {
+        try (final XContentParser parser = createContentParser(response)) {
             fesenException = errorFromXContent(parser);
+            if (fesenException.status() == null) {
+                fesenException = withStatus(fesenException, getRestStatus(response));
+            }
             fesenException.addSuppressed(t);
             fesenException.addSuppressed(new CurlResponseException(response.getContentAsString()));
         } catch (final Exception ex) {
-            fesenException =
-                    new OpenSearchStatusException(response.getContentAsString(), RestStatus.fromCode(response.getHttpStatusCode()), t);
+            final String content = response.getContentAsString();
+            final String message = content == null || content.isBlank() ? "HTTP status: " + response.getHttpStatusCode() : content;
+            fesenException = new OpenSearchStatusException(message, getRestStatus(response), t);
             fesenException.addSuppressed(t);
             fesenException.addSuppressed(ex);
         }
         return fesenException;
+    }
+
+    private static OpenSearchStatusException withStatus(final OpenSearchStatusException e, final RestStatus status) {
+        final OpenSearchStatusException result = new OpenSearchStatusException(e.getMessage(), status, e.getCause());
+        e.getHeaderKeys().forEach(key -> result.addHeader(key, e.getHeader(key)));
+        e.getMetadataKeys().forEach(key -> result.addMetadata(key, e.getMetadata(key)));
+        return result;
+    }
+
+    private static RestStatus getRestStatus(final CurlResponse response) {
+        final RestStatus status = RestStatus.fromCode(response.getHttpStatusCode());
+        return status != null ? status : RestStatus.INTERNAL_SERVER_ERROR;
     }
 
     /**

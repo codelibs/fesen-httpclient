@@ -51,7 +51,7 @@ public class HttpGetPipelineAction extends HttpAction {
      */
     public void execute(final GetPipelineRequest request, final ActionListener<GetPipelineResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 final GetPipelineResponse getPipelineResponse = GetPipelineResponse.fromXContent(parser);
                 listener.onResponse(getPipelineResponse);
             } catch (final Exception e) {

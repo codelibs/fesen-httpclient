@@ -51,7 +51,7 @@ public class HttpReindexAction extends HttpBulkByScrollAction {
      */
     public void execute(final ReindexRequest request, final ActionListener<BulkByScrollResponse> listener) {
         getCurlRequest(request).body(toSource(request)).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
                 listener.onResponse(fromXContent(parser));
             } catch (final Exception e) {
                 listener.onFailure(toOpenSearchException(response, e));

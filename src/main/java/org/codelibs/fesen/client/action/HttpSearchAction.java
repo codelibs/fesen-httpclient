@@ -58,7 +58,7 @@ public class HttpSearchAction extends HttpAction {
      */
     public void execute(final SearchRequest request, final ActionListener<SearchResponse> listener) {
         getCurlRequest(request).body(getQuerySource(request)).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
                 final SearchResponse searchResponse = SearchResponse.fromXContent(parser);
                 if (searchResponse.getHits() == null) {
                     listener.onFailure(toOpenSearchException(response, new OpenSearchException("hits is null.")));
