@@ -67,6 +67,7 @@ public class HttpCleanupRepositoryAction extends HttpAction {
      */
     protected CurlRequest getCurlRequest(final CleanupRepositoryRequest request) {
         final CurlRequest curlRequest = client.getCurlRequest(POST, "/_snapshot/" + UrlUtils.encode(request.name()) + "/_cleanup");
+        client.extendReadTimeout(curlRequest, null); // the server answers when it is done
         if (request.timeout() != null) {
             curlRequest.param("timeout", request.timeout().toString());
         }
