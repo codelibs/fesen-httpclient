@@ -47,8 +47,8 @@
 package org.codelibs.fesen.client;
 
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -410,10 +410,7 @@ public abstract class HttpAbstractClient implements Client {
     protected final Settings settings;
     private final ThreadPool threadPool;
 
-    /**
-     * The headers that {@link #filterWithHeader(Map)} adds to the requests built on this thread.
-     */
-    static final ThreadLocal<Map<String, String>> REQUEST_HEADERS = ThreadLocal.withInitial(Collections::emptyMap);
+    private final ThreadLocal<Map<String, String>> requestHeaders = ThreadLocal.withInitial(Collections::emptyMap);
     private final Admin admin;
 
     /**
@@ -1935,16 +1932,30 @@ public abstract class HttpAbstractClient implements Client {
             @Override
             protected <Request extends ActionRequest, Response extends ActionResponse> void doExecute(final ActionType<Response> action,
                     final Request request, final ActionListener<Response> listener) {
-                final Map<String, String> outer = REQUEST_HEADERS.get();
-                final Map<String, String> merged = new HashMap<>(headers);
+                final ThreadLocal<Map<String, String>> current = requestHeaders();
+                final Map<String, String> outer = current.get();
+                final Map<String, String> merged = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+                merged.putAll(headers);
                 // the headers of a client that wraps this one take precedence, as in ThreadContext#stashAndMergeHeaders
                 merged.putAll(outer);
-                REQUEST_HEADERS.set(merged);
-                try {
-                    delegate.doExecute(action, request, listener);
-                } finally {
-                    REQUEST_HEADERS.set(outer);
-                }
+                // the listener may be called on this thread, and its requests must not get the headers
+                final ActionListener<Response> outerListener = new ActionListener<>() {
+                    @Override
+                    public void onResponse(final Response response) {
+                        runWith(current, outer, () -> listener.onResponse(response));
+                    }
+
+                    @Override
+                    public void onFailure(final Exception e) {
+                        runWith(current, outer, () -> listener.onFailure(e));
+                    }
+                };
+                runWith(current, merged, () -> delegate.doExecute(action, request, outerListener));
+            }
+
+            @Override
+            ThreadLocal<Map<String, String>> requestHeaders() {
+                return delegate.requestHeaders();
             }
 
             @Override
@@ -1953,6 +1964,25 @@ public abstract class HttpAbstractClient implements Client {
                 delegate.close();
             }
         };
+    }
+
+    /**
+     * Returns the headers that {@link #filterWithHeader(Map)} adds to the requests which this client builds on the current thread.
+     *
+     * @return the holder of the headers
+     */
+    ThreadLocal<Map<String, String>> requestHeaders() {
+        return requestHeaders;
+    }
+
+    private static void runWith(final ThreadLocal<Map<String, String>> current, final Map<String, String> headers, final Runnable task) {
+        final Map<String, String> previous = current.get();
+        current.set(headers);
+        try {
+            task.run();
+        } finally {
+            current.set(previous);
+        }
     }
 
     // The view operations live here rather than in HttpClient so that every Client method has

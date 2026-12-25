@@ -1488,9 +1488,9 @@ public class HttpClient extends HttpAbstractClient {
         if (connectionTimeout > 0 || socketTimeout > 0) {
             request.timeout(connectionTimeout, socketTimeout);
         }
-        final Map<String, String> headers = REQUEST_HEADERS.get();
+        final Map<String, String> headers = requestHeaders().get();
         headers.forEach(request::header);
-        if (basicAuth != null && headers.keySet().stream().noneMatch("Authorization"::equalsIgnoreCase)) {
+        if (basicAuth != null && !headers.containsKey("Authorization")) {
             request.header("Authorization", basicAuth);
         }
         if (sslSocketFactory != null) {

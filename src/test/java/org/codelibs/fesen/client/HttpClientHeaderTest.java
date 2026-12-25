@@ -27,10 +27,14 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
+import org.codelibs.fesen.opensearch.action.ActionRequest;
+import org.codelibs.fesen.opensearch.action.ActionType;
 import org.codelibs.fesen.opensearch.action.main.MainAction;
 import org.codelibs.fesen.opensearch.action.main.MainRequest;
 import org.codelibs.fesen.opensearch.common.settings.Settings;
 import org.codelibs.fesen.opensearch.common.unit.TimeValue;
+import org.codelibs.fesen.opensearch.core.action.ActionListener;
+import org.codelibs.fesen.opensearch.core.action.ActionResponse;
 import org.codelibs.fesen.opensearch.transport.client.Client;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -101,6 +105,34 @@ class HttpClientHeaderTest {
     void test_filterWithHeader_replacesAuthorization() throws Exception {
         assertEquals(List.of("Bearer token"), send(client.filterWithHeader(Map.of("authorization", "Bearer token"))).get("Authorization"));
         assertEquals(List.of("Basic dXNlcjpwYXNz"), send(client).get("Authorization"));
+    }
+
+    @Test
+    void test_filterWithHeader_nestedNamesIgnoreCase() throws Exception {
+        final Client filtered = client.filterWithHeader(Map.of("Authorization", "Bearer inner"));
+        assertEquals(List.of("Bearer outer"),
+                send(filtered.filterWithHeader(Map.of("authorization", "Bearer outer"))).get("Authorization"));
+    }
+
+    @Test
+    void test_filterWithHeader_keepsHeadersToItsRequests() throws Exception {
+        final BlockingQueue<Integer> headerCounts = new LinkedBlockingQueue<>();
+        // calls the listener on the thread of the caller
+        final HttpClient direct = new HttpClient(Settings.builder().putList("http.hosts", "localhost:1").build(), null) {
+            @Override
+            protected <Request extends ActionRequest, Response extends ActionResponse> void doExecute(final ActionType<Response> action,
+                    final Request request, final ActionListener<Response> listener) {
+                headerCounts.add(requestHeaders().get().size());
+                headerCounts.add(client.requestHeaders().get().size());
+                listener.onFailure(new IllegalStateException());
+            }
+        };
+        try (direct) {
+            direct.filterWithHeader(Map.of("a", "1")).filterWithHeader(Map.of("b", "2")).execute(MainAction.INSTANCE, new MainRequest(),
+                    ActionListener.wrap(r -> {}, e -> headerCounts.add(direct.requestHeaders().get().size())));
+        }
+        // two headers for the request, none for another client, and none in the listener
+        assertEquals(List.of(2, 0, 0), List.copyOf(headerCounts));
     }
 
     @Test
