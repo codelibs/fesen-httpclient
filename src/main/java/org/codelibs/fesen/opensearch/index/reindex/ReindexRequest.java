@@ -100,7 +100,7 @@ public class ReindexRequest extends AbstractBulkIndexByScrollRequest<ReindexRequ
      * Sets the scroll size for setting how many documents are to be processed in one batch during reindex
      *
      * @param size the size
-     * @return the result
+     * @return this instance
      */
     public ReindexRequest setSourceBatchSize(int size) {
         this.getSearchRequest().source().size(size);
@@ -111,7 +111,7 @@ public class ReindexRequest extends AbstractBulkIndexByScrollRequest<ReindexRequ
      * Set the query for selecting documents from the source indices
      *
      * @param queryBuilder the query builder
-     * @return the result
+     * @return the set source query
      */
     public ReindexRequest setSourceQuery(QueryBuilder queryBuilder) {
         if (queryBuilder != null) {
@@ -128,7 +128,7 @@ public class ReindexRequest extends AbstractBulkIndexByScrollRequest<ReindexRequ
      * @deprecated Specifying a sort field for reindex is deprecated. If using this in combination with maxDocs, consider using a
      * query filter instead.
      *
-     * @return the result
+     * @return this instance
      */
     @Deprecated
     public ReindexRequest addSortField(String name, SortOrder order) {
@@ -140,7 +140,7 @@ public class ReindexRequest extends AbstractBulkIndexByScrollRequest<ReindexRequ
      * Set the routing to decide which shard the documents need to be routed to
      *
      * @param routing the routing
-     * @return the result
+     * @return this instance
      */
     public ReindexRequest setDestRouting(String routing) {
         this.getDestination().routing(routing);
@@ -152,7 +152,7 @@ public class ReindexRequest extends AbstractBulkIndexByScrollRequest<ReindexRequ
      * if the document already existed in the target index.
      *
      * @param versionType the version type
-     * @return the result
+     * @return this instance
      */
     public ReindexRequest setDestVersionType(VersionType versionType) {
         this.getDestination().versionType(versionType);
@@ -171,7 +171,7 @@ public class ReindexRequest extends AbstractBulkIndexByScrollRequest<ReindexRequ
     /**
      * Sets the optype on the destination index
      * @param opType must be one of {create, index}
-     * @return the result
+     * @return this instance
      */
     public ReindexRequest setDestOpType(String opType) {
         this.getDestination().opType(opType);
@@ -182,7 +182,7 @@ public class ReindexRequest extends AbstractBulkIndexByScrollRequest<ReindexRequ
      * Sets the require_alias request flag on the destination index
      *
      * @param requireAlias the require alias
-     * @return the result
+     * @return this instance
      */
     public ReindexRequest setRequireAlias(boolean requireAlias) {
         this.getDestination().setRequireAlias(requireAlias);

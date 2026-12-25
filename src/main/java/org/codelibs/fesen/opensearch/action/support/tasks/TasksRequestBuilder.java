@@ -65,7 +65,7 @@ public class TasksRequestBuilder<
      * Set the task to lookup.
      *
      * @param taskId the task id
-     * @return the result
+     * @return this instance
      */
     @SuppressWarnings("unchecked")
     public final RequestBuilder setTaskId(TaskId taskId) {
@@ -101,7 +101,7 @@ public class TasksRequestBuilder<
      * Match all children of the provided task.
      *
      * @param taskId the task id
-     * @return the result
+     * @return this instance
      */
     @SuppressWarnings("unchecked")
     public final RequestBuilder setParentTaskId(TaskId taskId) {

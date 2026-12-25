@@ -62,7 +62,7 @@ public class ClusterSearchShardsRequestBuilder extends ClusterManagerNodeReadOpe
      * A comma separated list of routing values to control the shards the search will be executed on.
      *
      * @param routing the routing
-     * @return the result
+     * @return this instance
      */
     public ClusterSearchShardsRequestBuilder setRouting(String routing) {
         request.routing(routing);
@@ -73,7 +73,7 @@ public class ClusterSearchShardsRequestBuilder extends ClusterManagerNodeReadOpe
      * The routing values to control the shards that the search will be executed on.
      *
      * @param routing the routing
-     * @return the result
+     * @return this instance
      */
     public ClusterSearchShardsRequestBuilder setRouting(String... routing) {
         request.routing(routing);
@@ -87,7 +87,7 @@ public class ClusterSearchShardsRequestBuilder extends ClusterManagerNodeReadOpe
      * will be used across different requests.
      *
      * @param preference the preference
-     * @return the result
+     * @return this instance
      */
     public ClusterSearchShardsRequestBuilder setPreference(String preference) {
         request.preference(preference);

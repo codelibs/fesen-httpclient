@@ -72,7 +72,7 @@ public class DeleteRepositoryRequest extends AcknowledgedRequest<DeleteRepositor
      * Sets the name of the repository to unregister.
      *
      * @param name name of the repository
-     * @return the result
+     * @return this instance
      */
     public DeleteRepositoryRequest name(String name) {
         this.name = name;

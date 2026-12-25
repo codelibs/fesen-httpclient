@@ -84,7 +84,7 @@ public class BulkRequestBuilder extends ActionRequestBuilder<BulkRequest, BulkRe
      * (for example, if no id is provided, one will be generated, or usage of the create flag).
      *
      * @param request the request
-     * @return the result
+     * @return this instance
      */
     public BulkRequestBuilder add(IndexRequest request) {
         super.request.add(request);
@@ -96,7 +96,7 @@ public class BulkRequestBuilder extends ActionRequestBuilder<BulkRequest, BulkRe
      * See {@link ReplicationRequest#waitForActiveShards(ActiveShardCount)} for details.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public BulkRequestBuilder setWaitForActiveShards(ActiveShardCount waitForActiveShards) {
         request.waitForActiveShards(waitForActiveShards);
@@ -109,7 +109,7 @@ public class BulkRequestBuilder extends ActionRequestBuilder<BulkRequest, BulkRe
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public BulkRequestBuilder setWaitForActiveShards(final int waitForActiveShards) {
         return setWaitForActiveShards(ActiveShardCount.from(waitForActiveShards));
@@ -119,7 +119,7 @@ public class BulkRequestBuilder extends ActionRequestBuilder<BulkRequest, BulkRe
      * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     public final BulkRequestBuilder setTimeout(TimeValue timeout) {
         request.timeout(timeout);
@@ -130,7 +130,7 @@ public class BulkRequestBuilder extends ActionRequestBuilder<BulkRequest, BulkRe
      * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     public final BulkRequestBuilder setTimeout(String timeout) {
         request.timeout(timeout);

@@ -68,7 +68,7 @@ public class SimulatePipelineRequestBuilder extends ActionRequestBuilder<Simulat
      * Set the id for the pipeline to simulate
      *
      * @param id the id
-     * @return the result
+     * @return this instance
      */
     public SimulatePipelineRequestBuilder setId(String id) {
         request.setId(id);
@@ -79,7 +79,7 @@ public class SimulatePipelineRequestBuilder extends ActionRequestBuilder<Simulat
      * Enable or disable verbose mode
      *
      * @param verbose the verbose
-     * @return the result
+     * @return this instance
      */
     public SimulatePipelineRequestBuilder setVerbose(boolean verbose) {
         request.setVerbose(verbose);

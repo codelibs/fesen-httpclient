@@ -81,7 +81,7 @@ public final class SearchHits implements Writeable, ToXContentFragment, Iterable
     /**
      * The maximum score of this query.
      *
-     * @return the result
+     * @return the max score
      */
     public float getMaxScore() {
         return maxScore;
@@ -91,7 +91,7 @@ public final class SearchHits implements Writeable, ToXContentFragment, Iterable
      * Return the hit as the provided position.
      *
      * @param position the position
-     * @return the result
+     * @return the at
      */
     public SearchHit getAt(int position) {
         return hits[position];
@@ -100,7 +100,7 @@ public final class SearchHits implements Writeable, ToXContentFragment, Iterable
     /**
      * In case documents were sorted by field(s), returns information about such field(s), null otherwise
      * @see SortField
-     * @return the result
+     * @return the sort fields
      */
     @Nullable
     public SortField[] getSortFields() {
@@ -110,7 +110,7 @@ public final class SearchHits implements Writeable, ToXContentFragment, Iterable
     /**
      * In case field collapsing was performed, returns the field used for field collapsing, null otherwise
      *
-     * @return the result
+     * @return the collapse field
      */
     @Nullable
     public String getCollapseField() {
@@ -120,7 +120,7 @@ public final class SearchHits implements Writeable, ToXContentFragment, Iterable
     /**
      * In case field collapsing was performed, returns the values of the field that field collapsing was performed on, null otherwise
      *
-     * @return the result
+     * @return the collapse values
      */
     @Nullable
     public Object[] getCollapseValues() {

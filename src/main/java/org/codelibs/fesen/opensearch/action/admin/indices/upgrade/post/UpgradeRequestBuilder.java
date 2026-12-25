@@ -59,7 +59,7 @@ public class UpgradeRequestBuilder extends BroadcastOperationRequestBuilder<Upgr
      *  Should the upgrade only the ancient (older major version of Lucene) segments?
      *
      * @param upgradeOnlyAncientSegments the upgrade only ancient segments
-     * @return the result
+     * @return this instance
      */
     public UpgradeRequestBuilder setUpgradeOnlyAncientSegments(boolean upgradeOnlyAncientSegments) {
         request.upgradeOnlyAncientSegments(upgradeOnlyAncientSegments);

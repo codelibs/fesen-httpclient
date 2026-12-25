@@ -257,7 +257,7 @@ public class TermVectorsRequest extends SingleShardRequest<TermVectorsRequest> i
      * Sets an artificial document from which term vectors are requested for.
      *
      * @param documentBuilder the document builder
-     * @return the result
+     * @return the doc
      */
     public TermVectorsRequest doc(XContentBuilder documentBuilder) {
         return this.doc(BytesReference.bytes(documentBuilder), true, documentBuilder.contentType());
@@ -268,7 +268,7 @@ public class TermVectorsRequest extends SingleShardRequest<TermVectorsRequest> i
      * @deprecated use {@link #doc(BytesReference, boolean, MediaType)} to avoid content auto detection
      * @param doc the doc
      * @param generateRandomId the generate random id
-     * @return the result
+     * @return the doc
      */
     @Deprecated
     public TermVectorsRequest doc(BytesReference doc, boolean generateRandomId) {
@@ -282,7 +282,7 @@ public class TermVectorsRequest extends SingleShardRequest<TermVectorsRequest> i
      * requests.
      *
      * @param preference the preference
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequest preference(String preference) {
         this.preference = preference;

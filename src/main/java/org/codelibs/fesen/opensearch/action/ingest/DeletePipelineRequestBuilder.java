@@ -71,7 +71,7 @@ public class DeletePipelineRequestBuilder extends ActionRequestBuilder<DeletePip
      * Sets the id of the pipeline to delete.
      *
      * @param id the id
-     * @return the result
+     * @return this instance
      */
     public DeletePipelineRequestBuilder setId(String id) {
         request.setId(id);

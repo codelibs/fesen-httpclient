@@ -263,7 +263,7 @@ public class SearchResponse extends ActionResponse implements StatusToXContentOb
     /**
      * How long the request took in each search phase.
      *
-     * @return the result
+     * @return the phase took
      */
     public PhaseTook getPhaseTook() {
         return phaseTook;
@@ -272,7 +272,7 @@ public class SearchResponse extends ActionResponse implements StatusToXContentOb
     /**
      * Returns the encoded string of the search context that the search request is used to executed
      *
-     * @return the result
+     * @return the point in time id
      */
     public String pointInTimeId() {
         return pointInTimeId;
@@ -293,7 +293,7 @@ public class SearchResponse extends ActionResponse implements StatusToXContentOb
      * Returns info about what clusters the search was executed against. Available only in responses obtained
      * from a Cross Cluster Search request, otherwise <code>null</code>
      * @see Clusters
-     * @return the result
+     * @return the clusters
      */
     public Clusters getClusters() {
         return clusters;
@@ -745,7 +745,7 @@ public class SearchResponse extends ActionResponse implements StatusToXContentOb
         /**
          * Returns how many total clusters the search was requested to be executed on
          *
-         * @return the result
+         * @return the total
          */
         public int getTotal() {
             return total;
@@ -754,7 +754,7 @@ public class SearchResponse extends ActionResponse implements StatusToXContentOb
         /**
          * Returns how many total clusters the search was executed successfully on
          *
-         * @return the result
+         * @return the successful
          */
         public int getSuccessful() {
             return successful;
@@ -763,7 +763,7 @@ public class SearchResponse extends ActionResponse implements StatusToXContentOb
         /**
          * Returns how many total clusters were during the execution of the search request
          *
-         * @return the result
+         * @return the skipped
          */
         public int getSkipped() {
             return skipped;

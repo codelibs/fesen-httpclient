@@ -107,7 +107,7 @@ public class MultiGetResponse extends ActionResponse implements Iterable<MultiGe
         /**
          * The index name of the action.
          *
-         * @return the result
+         * @return the index
          */
         public String getIndex() {
             return this.index;
@@ -116,7 +116,7 @@ public class MultiGetResponse extends ActionResponse implements Iterable<MultiGe
         /**
          * The id of the action.
          *
-         * @return the result
+         * @return the id
          */
         public String getId() {
             return id;
@@ -125,7 +125,7 @@ public class MultiGetResponse extends ActionResponse implements Iterable<MultiGe
         /**
          * The failure message.
          *
-         * @return the result
+         * @return the message
          */
         public String getMessage() {
             return exception != null ? exception.getMessage() : null;

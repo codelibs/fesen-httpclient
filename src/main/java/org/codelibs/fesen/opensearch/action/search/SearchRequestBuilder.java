@@ -78,7 +78,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * The search type to execute, defaults to {@link SearchType#DEFAULT}.
      *
      * @param searchType the search type
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setSearchType(SearchType searchType) {
         request.searchType(searchType);
@@ -89,7 +89,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * If set, will enable scrolling of the search request.
      *
      * @param scroll the scroll
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setScroll(Scroll scroll) {
         request.scroll(scroll);
@@ -100,7 +100,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * If set, will enable scrolling of the search request for the specified timeout.
      *
      * @param keepAlive the keep alive
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setScroll(String keepAlive) {
         request.scroll(keepAlive);
@@ -111,7 +111,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * The routing values to control the shards that the search will be executed on.
      *
      * @param routing the routing
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setRouting(String... routing) {
         request.routing(routing);
@@ -123,7 +123,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * (not aggregations). This filter is always executed as last filtering mechanism.
      *
      * @param postFilter the post filter
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setPostFilter(QueryBuilder postFilter) {
         sourceBuilder().postFilter(postFilter);
@@ -135,7 +135,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      *
      * @param index      The index to apply the boost against
      * @param indexBoost The boost to apply to the index
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder addIndexBoost(String index, float indexBoost) {
         sourceBuilder().indexBoost(index, indexBoost);
@@ -146,7 +146,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * The stats groups this request will be aggregated under.
      *
      * @param statsGroups the stats groups
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setStats(String... statsGroups) {
         sourceBuilder().stats(Arrays.asList(statsGroups));
@@ -157,7 +157,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * The stats groups this request will be aggregated under.
      *
      * @param statsGroups the stats groups
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setStats(List<String> statsGroups) {
         sourceBuilder().stats(statsGroups);
@@ -170,7 +170,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      *
      * @param include An optional include (optionally wildcarded) pattern to filter the returned _source
      * @param exclude An optional exclude (optionally wildcarded) pattern to filter the returned _source
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setFetchSource(@Nullable String include, @Nullable String exclude) {
         sourceBuilder().fetchSource(include, exclude);
@@ -183,7 +183,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      *
      * @param name The field to get from the docvalue
      * @param format the format
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder addDocValueField(String name, String format) {
         sourceBuilder().docValueField(name, format);
@@ -195,7 +195,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * but its recommended to use non analyzed or numeric fields.
      *
      * @param name The field to get from the docvalue
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder addDocValueField(String name) {
         return addDocValueField(name, null);
@@ -205,7 +205,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * Adds a field to load and return. The field must be present in the document _source.
      *
      * @param name The field to load
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder addFetchField(String name) {
         sourceBuilder().fetchField(name, null);
@@ -217,7 +217,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      *
      * @param name The field to load
      * @param format an optional format string used when formatting values, for example a date format.
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder addFetchField(String name, String format) {
         sourceBuilder().fetchField(name, format);
@@ -228,7 +228,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * Adds a stored field to load and return (note, it must be stored) as part of the search request.
      *
      * @param field the field
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder addStoredField(String field) {
         sourceBuilder().storedField(field);
@@ -241,7 +241,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      *
      * @param name   The name that will represent this value in the return hit
      * @param script The script to use
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder addScriptField(String name, Script script) {
         sourceBuilder().scriptField(name, script);
@@ -257,7 +257,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      *               the field value in the return hit.
      * @param type   The type of derived field. All values emitted by script must be of this type
      * @param script The script to use
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder addDerivedField(String name, String type, Script script) {
         sourceBuilder().derivedField(name, type, script);
@@ -279,7 +279,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * Applies when sorting, and controls if scores will be tracked as well. Defaults to {@code false}.
      *
      * @param trackScores the track scores
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setTrackScores(boolean trackScores) {
         sourceBuilder().trackScores(trackScores);
@@ -291,7 +291,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * Defaults to {@code false}.
      *
      * @param includeNamedQueriesScore the include named queries score
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setIncludeNamedQueriesScore(boolean includeNamedQueriesScore) {
         sourceBuilder().includeNamedQueriesScores(includeNamedQueriesScore);
@@ -303,7 +303,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * To disable the stored fields entirely (source and metadata fields) use {@code storedField("_none_")}.
      *
      * @param fields the fields
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder storedFields(String... fields) {
         sourceBuilder().storedFields(Arrays.asList(fields));
@@ -314,7 +314,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * Adds an aggregation to the search operation.
      *
      * @param aggregation the aggregation
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder addAggregation(PipelineAggregationBuilder aggregation) {
         sourceBuilder().aggregation(aggregation);
@@ -325,7 +325,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * Delegates to {@link SearchSourceBuilder#suggest(SuggestBuilder)}
      *
      * @param suggestBuilder the suggest builder
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder suggest(SuggestBuilder suggestBuilder) {
         sourceBuilder().suggest(suggestBuilder);
@@ -370,7 +370,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * Sets the source of the request as a SearchSourceBuilder.
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setSource(SearchSourceBuilder source) {
         request.source(source);
@@ -383,7 +383,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * will default to the index level setting if request cache is enabled or not).
      *
      * @param requestCache the request cache
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setRequestCache(Boolean requestCache) {
         request.requestCache(requestCache);
@@ -395,7 +395,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * will default to the cluster level setting).
      *
      * @param allowPartialSearchResults the allow partial search results
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setAllowPartialSearchResults(boolean allowPartialSearchResults) {
         request.allowPartialSearchResults(allowPartialSearchResults);
@@ -406,7 +406,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * Should the query be profiled. Defaults to <code>false</code>
      *
      * @param profile the profile
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setProfile(boolean profile) {
         sourceBuilder().profile(profile);
@@ -418,7 +418,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * mechanism to reduce the memory overhead per search request if the potential number of shards in the request can be large.
      *
      * @param batchedReduceSize the batched reduce size
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setBatchedReduceSize(int batchedReduceSize) {
         this.request.setBatchedReduceSize(batchedReduceSize);
@@ -431,7 +431,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * cluster can be throttled with this number to reduce the cluster load. The default is {@code 5}.
      *
      * @param maxConcurrentShardRequests the max concurrent shard requests
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setMaxConcurrentShardRequests(int maxConcurrentShardRequests) {
         this.request.setMaxConcurrentShardRequests(maxConcurrentShardRequests);
@@ -452,7 +452,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * </ul>
      *
      * @param preFilterShardSize the pre filter shard size
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setPreFilterShardSize(int preFilterShardSize) {
         this.request.setPreFilterShardSize(preFilterShardSize);
@@ -463,7 +463,7 @@ public class SearchRequestBuilder extends ActionRequestBuilder<SearchRequest, Se
      * Request level time interval to control how long search is allowed to execute after which it is cancelled.
      *
      * @param cancelAfterTimeInterval the cancel after time interval
-     * @return the result
+     * @return this instance
      */
     public SearchRequestBuilder setCancelAfterTimeInterval(TimeValue cancelAfterTimeInterval) {
         this.request.setCancelAfterTimeInterval(cancelAfterTimeInterval);

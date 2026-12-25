@@ -63,7 +63,7 @@ public class MultiSearchRequestBuilder extends ActionRequestBuilder<MultiSearchR
      * will not be used (if set).
      *
      * @param request the request
-     * @return the result
+     * @return this instance
      */
     public MultiSearchRequestBuilder add(SearchRequest request) {
         if (request.indicesOptions() == IndicesOptions.strictExpandOpenAndForbidClosed()
@@ -79,7 +79,7 @@ public class MultiSearchRequestBuilder extends ActionRequestBuilder<MultiSearchR
      * Sets how many search requests specified in this multi search requests are allowed to be ran concurrently.
      *
      * @param maxConcurrentSearchRequests the max concurrent search requests
-     * @return the result
+     * @return this instance
      */
     public MultiSearchRequestBuilder setMaxConcurrentSearchRequests(int maxConcurrentSearchRequests) {
         request().maxConcurrentSearchRequests(maxConcurrentSearchRequests);

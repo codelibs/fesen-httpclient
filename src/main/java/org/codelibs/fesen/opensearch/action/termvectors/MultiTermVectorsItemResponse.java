@@ -75,7 +75,7 @@ public class MultiTermVectorsItemResponse implements Writeable {
     /**
      * The index name of the document.
      *
-     * @return the result
+     * @return the index
      */
     public String getIndex() {
         if (failure != null) {
@@ -87,7 +87,7 @@ public class MultiTermVectorsItemResponse implements Writeable {
     /**
      * The id of the document.
      *
-     * @return the result
+     * @return the id
      */
     public String getId() {
         if (failure != null) {

@@ -63,7 +63,7 @@ public class DeleteRepositoryRequestBuilder extends AcknowledgedRequestBuilder<
      * Sets the repository name
      *
      * @param name the repository name
-     * @return the result
+     * @return this instance
      */
     public DeleteRepositoryRequestBuilder setName(String name) {
         request.name(name);

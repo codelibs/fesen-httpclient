@@ -124,7 +124,7 @@ public class CollapseBuilder implements Writeable, ToXContentObject {
     /**
      * The name of the field to collapse against
      *
-     * @return the result
+     * @return the field
      */
     public String getField() {
         return this.field;
@@ -133,7 +133,7 @@ public class CollapseBuilder implements Writeable, ToXContentObject {
     /**
      * The inner hit options to expand the collapsed results
      *
-     * @return the result
+     * @return the inner hits
      */
     public List<InnerHitBuilder> getInnerHits() {
         return this.innerHits;
@@ -142,7 +142,7 @@ public class CollapseBuilder implements Writeable, ToXContentObject {
     /**
      * Returns the amount of group requests that are allowed to be ran concurrently in the inner_hits phase.
      *
-     * @return the result
+     * @return the max concurrent group requests
      */
     public int getMaxConcurrentGroupRequests() {
         return maxConcurrentGroupRequests;

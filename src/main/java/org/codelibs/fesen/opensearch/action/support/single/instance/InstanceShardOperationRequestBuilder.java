@@ -68,7 +68,7 @@ public abstract class InstanceShardOperationRequestBuilder<
      * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     @SuppressWarnings("unchecked")
     public final RequestBuilder setTimeout(TimeValue timeout) {
@@ -80,7 +80,7 @@ public abstract class InstanceShardOperationRequestBuilder<
      * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     @SuppressWarnings("unchecked")
     public final RequestBuilder setTimeout(String timeout) {

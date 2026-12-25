@@ -111,7 +111,7 @@ public class MultiSearchResponse extends ActionResponse implements Iterable<Mult
         /**
          * The actual failure message, null if its not a failure.
          *
-         * @return the result
+         * @return the failure message
          */
         @Nullable
         public String getFailureMessage() {
@@ -191,7 +191,7 @@ public class MultiSearchResponse extends ActionResponse implements Iterable<Mult
     /**
      * How long the msearch took.
      *
-     * @return the result
+     * @return the took
      */
     public TimeValue getTook() {
         return new TimeValue(tookInMillis);

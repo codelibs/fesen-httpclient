@@ -214,7 +214,7 @@ public class GetIndexResponse extends ActionResponse implements ToXContentObject
      * via {@link #settings()}.
      * See also {@link GetIndexRequest#includeDefaults(boolean)}
      *
-     * @return the result
+     * @return the default settings
      */
     public Map<String, Settings> defaultSettings() {
         return defaultSettings;
@@ -237,7 +237,7 @@ public class GetIndexResponse extends ActionResponse implements ToXContentObject
      *
      * @param index the index
      * @param setting the setting
-     * @return the result
+     * @return the setting
      */
     public String getSetting(String index, String setting) {
         Settings indexSettings = settings.get(index);

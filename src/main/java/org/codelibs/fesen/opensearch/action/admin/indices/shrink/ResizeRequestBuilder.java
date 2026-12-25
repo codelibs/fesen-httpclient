@@ -81,7 +81,7 @@ public class ResizeRequestBuilder extends AcknowledgedRequestBuilder<ResizeReque
      * determine if the requisite shard copies were all started before returning or timing out.
      *
      * @param waitForActiveShards number of active shard copies to wait on
-     * @return the result
+     * @return this instance
      */
     public ResizeRequestBuilder setWaitForActiveShards(ActiveShardCount waitForActiveShards) {
         this.request.setWaitForActiveShards(waitForActiveShards);
@@ -94,7 +94,7 @@ public class ResizeRequestBuilder extends AcknowledgedRequestBuilder<ResizeReque
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public ResizeRequestBuilder setWaitForActiveShards(final int waitForActiveShards) {
         return setWaitForActiveShards(ActiveShardCount.from(waitForActiveShards));
@@ -115,7 +115,7 @@ public class ResizeRequestBuilder extends AcknowledgedRequestBuilder<ResizeReque
      * Sets the maximum size of a primary shard in the new shrunken index.
      *
      * @param maxShardSize the max shard size
-     * @return the result
+     * @return this instance
      */
     public ResizeRequestBuilder setMaxShardSize(ByteSizeValue maxShardSize) {
         this.request.setMaxShardSize(maxShardSize);

@@ -170,7 +170,7 @@ public class GetResult implements Writeable, Iterable<DocumentField>, ToXContent
     /**
      * The version of the doc.
      *
-     * @return the result
+     * @return the version
      */
     public long getVersion() {
         return version;
@@ -179,7 +179,7 @@ public class GetResult implements Writeable, Iterable<DocumentField>, ToXContent
     /**
      * The source of the document (as a string).
      *
-     * @return the result
+     * @return the source as string
      */
     public String sourceAsString() {
         if (source == null) {

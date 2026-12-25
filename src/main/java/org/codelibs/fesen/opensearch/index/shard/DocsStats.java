@@ -121,7 +121,7 @@ public class DocsStats implements Writeable, ToXContentFragment {
      * Returns the total size in bytes of all documents in this stats.
      * This value may be more reliable than the size of the store in estimating the index size.
      *
-     * @return the result
+     * @return the total size in bytes
      */
     public long getTotalSizeInBytes() {
         return totalSizeInBytes;
@@ -130,7 +130,7 @@ public class DocsStats implements Writeable, ToXContentFragment {
     /**
      * Returns the average size in bytes of all documents in this stats.
      *
-     * @return the result
+     * @return the average size in bytes
      */
     public long getAverageSizeInBytes() {
         long totalDocs = count + deleted;

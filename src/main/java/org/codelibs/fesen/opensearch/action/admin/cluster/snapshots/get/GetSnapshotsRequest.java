@@ -132,7 +132,7 @@ public class GetSnapshotsRequest extends ClusterManagerNodeRequest<GetSnapshotsR
      * about each requested snapshot.
      *
      * @param verbose the verbose
-     * @return the result
+     * @return this instance
      */
     public GetSnapshotsRequest verbose(boolean verbose) {
         this.verbose = verbose;

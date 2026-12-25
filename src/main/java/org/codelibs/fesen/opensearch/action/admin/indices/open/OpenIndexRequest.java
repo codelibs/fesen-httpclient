@@ -80,7 +80,7 @@ public class OpenIndexRequest extends AcknowledgedRequest<OpenIndexRequest> impl
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return the wait for active shards
      */
     public OpenIndexRequest waitForActiveShards(final int waitForActiveShards) {
         return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));

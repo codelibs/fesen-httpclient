@@ -235,7 +235,7 @@ public abstract class DocWriteResponse extends ReplicationResponse implements Wr
      * {@link RefreshPolicy#IMMEDIATE} will always return true for this. Requests that set it to {@link RefreshPolicy#WAIT_UNTIL} will
      * only return true here if they run out of refresh listener slots (see index.max_refresh_listeners).
      *
-     * @return the result
+     * @return whether forced refresh is set
      */
     public boolean forcedRefresh() {
         return forcedRefresh;

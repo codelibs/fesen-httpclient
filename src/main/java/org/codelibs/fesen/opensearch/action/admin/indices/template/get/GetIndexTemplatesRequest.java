@@ -70,7 +70,7 @@ public class GetIndexTemplatesRequest extends ClusterManagerNodeReadRequest<GetI
      * Sets the names of the index templates.
      *
      * @param names the names
-     * @return the result
+     * @return this instance
      */
     public GetIndexTemplatesRequest names(String... names) {
         this.names = names;

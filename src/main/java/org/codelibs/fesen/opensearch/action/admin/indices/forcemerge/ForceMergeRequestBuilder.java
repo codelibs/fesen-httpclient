@@ -67,7 +67,7 @@ public class ForceMergeRequestBuilder extends BroadcastOperationRequestBuilder<
      * segments.
      *
      * @param maxNumSegments the max num segments
-     * @return the result
+     * @return this instance
      */
     public ForceMergeRequestBuilder setMaxNumSegments(int maxNumSegments) {
         request.maxNumSegments(maxNumSegments);
@@ -79,7 +79,7 @@ public class ForceMergeRequestBuilder extends BroadcastOperationRequestBuilder<
      * Defaults to full merging ({@code false}).
      *
      * @param onlyExpungeDeletes the only expunge deletes
-     * @return the result
+     * @return this instance
      */
     public ForceMergeRequestBuilder setOnlyExpungeDeletes(boolean onlyExpungeDeletes) {
         request.onlyExpungeDeletes(onlyExpungeDeletes);
@@ -90,7 +90,7 @@ public class ForceMergeRequestBuilder extends BroadcastOperationRequestBuilder<
      * Should flush be performed after the merge. Defaults to {@code true}.
      *
      * @param flush the flush
-     * @return the result
+     * @return this instance
      */
     public ForceMergeRequestBuilder setFlush(boolean flush) {
         request.flush(flush);
@@ -101,7 +101,7 @@ public class ForceMergeRequestBuilder extends BroadcastOperationRequestBuilder<
      * Should force merge only performed on primary shards. Defaults to {@code false}.
      *
      * @param primaryOnly the primary only
-     * @return the result
+     * @return this instance
      */
     public ForceMergeRequestBuilder setPrimaryOnly(boolean primaryOnly) {
         request.primaryOnly(primaryOnly);

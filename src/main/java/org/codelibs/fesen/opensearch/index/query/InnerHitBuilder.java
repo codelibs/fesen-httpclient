@@ -254,7 +254,7 @@ public final class InnerHitBuilder implements Writeable, ToXContentObject {
     /**
      * Whether to include inner hits in the search response hits if required mappings is missing
      *
-     * @return the result
+     * @return whether ignore unmapped is set
      */
     public boolean isIgnoreUnmapped() {
         return ignoreUnmapped;
@@ -317,7 +317,7 @@ public final class InnerHitBuilder implements Writeable, ToXContentObject {
     /**
      * Gets the stored fields context.
      *
-     * @return the result
+     * @return the stored fields context
      */
     public StoredFieldsContext getStoredFieldsContext() {
         return storedFieldsContext;
@@ -326,7 +326,7 @@ public final class InnerHitBuilder implements Writeable, ToXContentObject {
     /**
      * Gets the docvalue fields.
      *
-     * @return the result
+     * @return the doc value fields
      */
     public List<FieldAndFormat> getDocValueFields() {
         return docValueFields;
@@ -337,7 +337,7 @@ public final class InnerHitBuilder implements Writeable, ToXContentObject {
      *
      * @param field the field
      * @param format the format
-     * @return the result
+     * @return this instance
      */
     public InnerHitBuilder addDocValueField(String field, String format) {
         if (docValueFields == null || docValueFields.isEmpty()) {
@@ -351,7 +351,7 @@ public final class InnerHitBuilder implements Writeable, ToXContentObject {
      * Adds a field to load from doc values and return.
      *
      * @param field the field
-     * @return the result
+     * @return this instance
      */
     public InnerHitBuilder addDocValueField(String field) {
         return addDocValueField(field, null);
@@ -360,7 +360,7 @@ public final class InnerHitBuilder implements Writeable, ToXContentObject {
     /**
      * Gets the fields to load and return as part of the search request.
      *
-     * @return the result
+     * @return the fetch fields
      */
     public List<FieldAndFormat> getFetchFields() {
         return fetchFields;
@@ -370,7 +370,7 @@ public final class InnerHitBuilder implements Writeable, ToXContentObject {
      * Adds a field to load and return as part of the search request.
      *
      * @param name the name
-     * @return the result
+     * @return this instance
      */
     public InnerHitBuilder addFetchField(String name) {
         return addFetchField(name, null);
@@ -380,7 +380,7 @@ public final class InnerHitBuilder implements Writeable, ToXContentObject {
      * Adds a field to load and return as part of the search request.
      * @param name the field name.
      * @param format an optional format string used when formatting values, for example a date format.
-     * @return the result
+     * @return this instance
      */
     public InnerHitBuilder addFetchField(String name, @Nullable String format) {
         if (fetchFields == null || fetchFields.isEmpty()) {

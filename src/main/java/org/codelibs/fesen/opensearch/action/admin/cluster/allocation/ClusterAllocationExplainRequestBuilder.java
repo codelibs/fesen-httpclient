@@ -61,7 +61,7 @@ public class ClusterAllocationExplainRequestBuilder extends ClusterManagerNodeOp
      * Whether to include "YES" decider decisions in the response instead of only "NO" decisions
      *
      * @param includeYesDecisions the include yes decisions
-     * @return the result
+     * @return this instance
      */
     public ClusterAllocationExplainRequestBuilder setIncludeYesDecisions(boolean includeYesDecisions) {
         request.includeYesDecisions(includeYesDecisions);
@@ -72,7 +72,7 @@ public class ClusterAllocationExplainRequestBuilder extends ClusterManagerNodeOp
      * Whether to include information about the gathered disk information of nodes in the cluster
      *
      * @param includeDiskInfo the include disk info
-     * @return the result
+     * @return this instance
      */
     public ClusterAllocationExplainRequestBuilder setIncludeDiskInfo(boolean includeDiskInfo) {
         request.includeDiskInfo(includeDiskInfo);
@@ -84,7 +84,7 @@ public class ClusterAllocationExplainRequestBuilder extends ClusterManagerNodeOp
      * the given node.
      *
      * @param currentNode the current node
-     * @return the result
+     * @return this instance
      */
     public ClusterAllocationExplainRequestBuilder setCurrentNode(String currentNode) {
         request.setCurrentNode(currentNode);
@@ -94,7 +94,7 @@ public class ClusterAllocationExplainRequestBuilder extends ClusterManagerNodeOp
     /**
      * Signal that the first unassigned shard should be used
      *
-     * @return the result
+     * @return this instance
      */
     public ClusterAllocationExplainRequestBuilder useAnyUnassignedShard() {
         request.setIndex(null);

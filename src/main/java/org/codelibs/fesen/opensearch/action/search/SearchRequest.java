@@ -223,7 +223,7 @@ public class SearchRequest extends ActionRequest implements IndicesRequest.Repla
      * The routing values to control the shards that the search will be executed on.
      *
      * @param routings the routings
-     * @return the result
+     * @return this instance
      */
     public SearchRequest routing(String... routings) {
         this.routing = Strings.arrayToCommaDelimitedString(routings);
@@ -234,7 +234,7 @@ public class SearchRequest extends ActionRequest implements IndicesRequest.Repla
      * If set, will enable scrolling of the search request for the specified timeout.
      *
      * @param keepAlive the keep alive
-     * @return the result
+     * @return the scroll
      */
     public SearchRequest scroll(String keepAlive) {
         return scroll(new Scroll(TimeValue.parseTimeValue(keepAlive, null, getClass().getSimpleName() + ".Scroll.keepAlive")));
@@ -246,7 +246,7 @@ public class SearchRequest extends ActionRequest implements IndicesRequest.Repla
      * will default to the index level setting if request cache is enabled or not).
      *
      * @param requestCache the request cache
-     * @return the result
+     * @return this instance
      */
     public SearchRequest requestCache(Boolean requestCache) {
         this.requestCache = requestCache;
@@ -258,7 +258,7 @@ public class SearchRequest extends ActionRequest implements IndicesRequest.Repla
      * will default to the cluster level setting).
      *
      * @param allowPartialSearchResults the allow partial search results
-     * @return the result
+     * @return this instance
      */
     public SearchRequest allowPartialSearchResults(boolean allowPartialSearchResults) {
         this.allowPartialSearchResults = allowPartialSearchResults;

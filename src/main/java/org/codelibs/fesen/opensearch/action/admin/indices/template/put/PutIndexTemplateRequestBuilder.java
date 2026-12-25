@@ -71,7 +71,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * Sets the order of this template if more than one template matches.
      *
      * @param order the order
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setOrder(int order) {
         request.order(order);
@@ -82,7 +82,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * Sets the optional version of this template.
      *
      * @param version the version
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setVersion(Integer version) {
         request.version(version);
@@ -94,7 +94,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * exists, it will fail with an {@link IllegalArgumentException}.
      *
      * @param create the create
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setCreate(boolean create) {
         request.create(create);
@@ -105,7 +105,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * The settings to created the index template with.
      *
      * @param settings the settings
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setSettings(Settings settings) {
         request.settings(settings);
@@ -117,7 +117,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setSettings(String source, MediaType mediaType) {
         request.settings(source, mediaType);
@@ -128,7 +128,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * The settings to crete the index template with (either json or yaml format)
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setSettings(Map<String, Object> source) {
         request.settings(source);
@@ -140,7 +140,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      *
      * @param source The mapping source
      * @param mediaType The type/format of the source
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setMapping(String source, MediaType mediaType) {
         request.mapping(source, mediaType);
@@ -152,7 +152,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * ("field1", "type=string,store=true").
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setMapping(String... source) {
         request.mapping(source);
@@ -163,7 +163,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * Sets the aliases that will be associated with the index when it gets created
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setAliases(Map<String, Object> source) {
         request.aliases(source);
@@ -174,7 +174,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * Sets the aliases that will be associated with the index when it gets created
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setAliases(String source) {
         request.aliases(source);
@@ -185,7 +185,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * Sets the aliases that will be associated with the index when it gets created
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setAliases(XContentBuilder source) {
         request.aliases(source);
@@ -196,7 +196,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * Sets the aliases that will be associated with the index when it gets created
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setAliases(BytesReference source) {
         request.aliases(source);
@@ -218,7 +218,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * The cause for this index template creation.
      *
      * @param cause the cause
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder cause(String cause) {
         request.cause(cause);
@@ -229,7 +229,7 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
      * Adds mapping that will be added when the index template gets created.
      *
      * @param source The mapping source
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequestBuilder setMapping(XContentBuilder source) {
         request.mapping(source);

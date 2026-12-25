@@ -68,7 +68,7 @@ public class UpdateSettingsRequestBuilder extends AcknowledgedRequestBuilder<
      * Sets the settings to be updated
      *
      * @param settings the settings
-     * @return the result
+     * @return this instance
      */
     public UpdateSettingsRequestBuilder setSettings(Settings settings) {
         request.settings(settings);
@@ -80,7 +80,7 @@ public class UpdateSettingsRequestBuilder extends AcknowledgedRequestBuilder<
      *
      * @param source the source
      * @param xContentType the x content type
-     * @return the result
+     * @return this instance
      */
     public UpdateSettingsRequestBuilder setSettings(String source, XContentType xContentType) {
         request.settings(source, xContentType);
@@ -91,7 +91,7 @@ public class UpdateSettingsRequestBuilder extends AcknowledgedRequestBuilder<
      * Sets the settings to be updated
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateSettingsRequestBuilder setSettings(Map<String, Object> source) {
         request.settings(source);

@@ -142,7 +142,7 @@ public class ResizeRequest extends AcknowledgedRequest<ResizeRequest> implements
     /**
      * Returns the maximum size of a primary shard in the new shrunken index.
      *
-     * @return the result
+     * @return the max shard size
      */
     public ByteSizeValue getMaxShardSize() {
         return maxShardSize;

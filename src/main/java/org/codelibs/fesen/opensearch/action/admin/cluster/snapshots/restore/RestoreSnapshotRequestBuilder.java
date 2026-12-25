@@ -254,7 +254,7 @@ public class RestoreSnapshotRequestBuilder extends ClusterManagerNodeOperationRe
      * Sets the list of index settings and index settings groups that shouldn't be restored from snapshot
      *
      * @param ignoreIndexSettings the ignore index settings
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequestBuilder setIgnoreIndexSettings(String... ignoreIndexSettings) {
         request.ignoreIndexSettings(ignoreIndexSettings);
@@ -265,7 +265,7 @@ public class RestoreSnapshotRequestBuilder extends ClusterManagerNodeOperationRe
      * Sets the list of index settings and index settings groups that shouldn't be restored from snapshot
      *
      * @param ignoreIndexSettings the ignore index settings
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequestBuilder setIgnoreIndexSettings(List<String> ignoreIndexSettings) {
         request.ignoreIndexSettings(ignoreIndexSettings);
@@ -276,7 +276,7 @@ public class RestoreSnapshotRequestBuilder extends ClusterManagerNodeOperationRe
      * Sets the storage type
      *
      * @param storageType the storage type
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequestBuilder setStorageType(RestoreSnapshotRequest.StorageType storageType) {
         request.storageType(storageType);
@@ -287,7 +287,7 @@ public class RestoreSnapshotRequestBuilder extends ClusterManagerNodeOperationRe
      * Sets the source remote store repository name
      *
      * @param repositoryName the repository name
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequestBuilder setSourceRemoteStoreRepository(String repositoryName) {
         request.setSourceRemoteStoreRepository(repositoryName);
@@ -298,7 +298,7 @@ public class RestoreSnapshotRequestBuilder extends ClusterManagerNodeOperationRe
      * Sets the source remote translog repository name
      *
      * @param repositoryName the repository name
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequestBuilder setSourceRemoteTranslogRepository(String repositoryName) {
         request.setSourceRemoteTranslogRepository(repositoryName);
@@ -310,7 +310,7 @@ public class RestoreSnapshotRequestBuilder extends ClusterManagerNodeOperationRe
      * pre-existing data stream of the same name instead of being restored as a standalone index.
      *
      * @param attachToDataStream the attach to data stream
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequestBuilder setAttachToDataStream(boolean attachToDataStream) {
         request.attachToDataStream(attachToDataStream);

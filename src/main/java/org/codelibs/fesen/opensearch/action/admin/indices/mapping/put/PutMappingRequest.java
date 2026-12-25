@@ -131,7 +131,7 @@ public class PutMappingRequest extends AcknowledgedRequest<PutMappingRequest> im
      * mapping fields will automatically be put on the top level mapping object.
      *
      * @param source the source
-     * @return the result
+     * @return the source
      */
     public PutMappingRequest source(String... source) {
         return source(simpleMapping(source));
@@ -141,7 +141,7 @@ public class PutMappingRequest extends AcknowledgedRequest<PutMappingRequest> im
      * The mapping source definition.
      *
      * @param mappingSource the mapping source
-     * @return the result
+     * @return the source
      */
     public PutMappingRequest source(Map<String, ?> mappingSource) {
         try {

@@ -77,7 +77,7 @@ public class IndicesShardStoresRequest extends ClusterManagerNodeReadRequest<Ind
      * see {@link ClusterHealthStatus} for details.
      * Defaults to "yellow" and "red" status
      * @param shardStatuses acceptable values are "green", "yellow", "red" and "all"
-     * @return the result
+     * @return this instance
      */
     public IndicesShardStoresRequest shardStatuses(String... shardStatuses) {
         statuses = EnumSet.noneOf(ClusterHealthStatus.class);

@@ -67,7 +67,7 @@ public abstract class ReplicationRequestBuilder<
      * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     @SuppressWarnings("unchecked")
     public final RequestBuilder setTimeout(TimeValue timeout) {
@@ -79,7 +79,7 @@ public abstract class ReplicationRequestBuilder<
      * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     @SuppressWarnings("unchecked")
     public final RequestBuilder setTimeout(String timeout) {
@@ -92,7 +92,7 @@ public abstract class ReplicationRequestBuilder<
      * See {@link ReplicationRequest#waitForActiveShards(ActiveShardCount)} for details.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     @SuppressWarnings("unchecked")
     public RequestBuilder setWaitForActiveShards(ActiveShardCount waitForActiveShards) {
@@ -106,7 +106,7 @@ public abstract class ReplicationRequestBuilder<
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public RequestBuilder setWaitForActiveShards(final int waitForActiveShards) {
         return setWaitForActiveShards(ActiveShardCount.from(waitForActiveShards));

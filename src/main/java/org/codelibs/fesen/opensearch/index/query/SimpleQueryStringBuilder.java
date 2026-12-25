@@ -208,7 +208,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
     /**
      * Returns the text to parse the query from.
      *
-     * @return the result
+     * @return the value
      */
     public String value() {
         return this.queryText;
@@ -218,7 +218,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * Add a field to run the query against.
      *
      * @param field the field
-     * @return the result
+     * @return this instance
      */
     public SimpleQueryStringBuilder field(String field) {
         if (Strings.isEmpty(field)) {
@@ -233,7 +233,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      *
      * @param field the field
      * @param boost the boost
-     * @return the result
+     * @return this instance
      */
     public SimpleQueryStringBuilder field(String field, float boost) {
         if (Strings.isEmpty(field)) {
@@ -248,7 +248,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * Add several fields to run the query against with a specific boost.
      *
      * @param fields the fields
-     * @return the result
+     * @return this instance
      */
     public SimpleQueryStringBuilder fields(Map<String, Float> fields) {
         Objects.requireNonNull(fields, "fields cannot be null");
@@ -262,7 +262,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
     /**
      * Returns the fields including their respective boosts to run the query against.
      *
-     * @return the result
+     * @return the fields
      */
     public Map<String, Float> fields() {
         return this.fieldsAndWeights;
@@ -272,7 +272,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * Specify an analyzer to use for the query.
      *
      * @param analyzer the analyzer
-     * @return the result
+     * @return this instance
      */
     public SimpleQueryStringBuilder analyzer(String analyzer) {
         this.analyzer = analyzer;
@@ -282,7 +282,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
     /**
      * Returns the analyzer to use for the query.
      *
-     * @return the result
+     * @return the analyzer
      */
     public String analyzer() {
         return this.analyzer;
@@ -293,7 +293,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * operator is specified.
      *
      * @param defaultOperator the default operator
-     * @return the result
+     * @return this instance
      */
     public SimpleQueryStringBuilder defaultOperator(Operator defaultOperator) {
         this.defaultOperator = (defaultOperator != null) ? defaultOperator : DEFAULT_OPERATOR;
@@ -303,7 +303,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
     /**
      * Returns the default operator for the query.
      *
-     * @return the result
+     * @return the default operator
      */
     public Operator defaultOperator() {
         return this.defaultOperator;
@@ -314,7 +314,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * none are specified.
      *
      * @param flags the flags
-     * @return the result
+     * @return this instance
      */
     public SimpleQueryStringBuilder flags(SimpleQueryStringFlag... flags) {
         if (CollectionUtils.isEmpty(flags) == false) {
@@ -345,7 +345,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * Set the suffix to append to field names for phrase matching.
      *
      * @param suffix the suffix
-     * @return the result
+     * @return this instance
      */
     public SimpleQueryStringBuilder quoteFieldSuffix(String suffix) {
         settings.quoteFieldSuffix(suffix);
@@ -355,7 +355,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
     /**
      * Return the suffix to append to field names for phrase matching.
      *
-     * @return the result
+     * @return the quote field suffix
      */
     public String quoteFieldSuffix() {
         return settings.quoteFieldSuffix();
@@ -365,7 +365,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * Specifies whether query parsing should be lenient. Defaults to false.
      *
      * @param lenient the lenient
-     * @return the result
+     * @return this instance
      */
     public SimpleQueryStringBuilder lenient(boolean lenient) {
         this.settings.lenient(lenient);
@@ -376,7 +376,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
     /**
      * Returns whether query parsing should be lenient.
      *
-     * @return the result
+     * @return whether lenient is set
      */
     public boolean lenient() {
         return this.settings.lenient();
@@ -386,7 +386,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * Specifies whether wildcards should be analyzed. Defaults to false.
      *
      * @param analyzeWildcard the analyze wildcard
-     * @return the result
+     * @return this instance
      */
     public SimpleQueryStringBuilder analyzeWildcard(boolean analyzeWildcard) {
         this.settings.analyzeWildcard(analyzeWildcard);
@@ -396,7 +396,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
     /**
      * Returns whether wildcards should by analyzed.
      *
-     * @return the result
+     * @return whether analyze wildcard is set
      */
     public boolean analyzeWildcard() {
         return this.settings.analyzeWildcard();
@@ -407,7 +407,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * that be a Boolean query.
      *
      * @param minimumShouldMatch the minimum should match
-     * @return the result
+     * @return this instance
      */
     public SimpleQueryStringBuilder minimumShouldMatch(String minimumShouldMatch) {
         this.minimumShouldMatch = minimumShouldMatch;
@@ -418,7 +418,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * Returns the minimumShouldMatch to apply to the resulting query should
      * that be a Boolean query.
      *
-     * @return the result
+     * @return the minimum should match
      */
     public String minimumShouldMatch() {
         return minimumShouldMatch;
@@ -439,7 +439,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * Whether phrase queries should be automatically generated for multi terms synonyms.
      * Defaults to {@code true}.
      *
-     * @return the result
+     * @return whether auto generate synonyms phrase query is set
      */
     public boolean autoGenerateSynonymsPhraseQuery() {
         return settings.autoGenerateSynonymsPhraseQuery();
@@ -502,7 +502,7 @@ public class SimpleQueryStringBuilder extends AbstractQueryBuilder<SimpleQuerySt
      * If not set, Damerau-Levenshtein distance metric will be used.
      *
      * @param fuzzyTranspositions the fuzzy transpositions
-     * @return the result
+     * @return this instance
      */
     public SimpleQueryStringBuilder fuzzyTranspositions(boolean fuzzyTranspositions) {
         this.settings.fuzzyTranspositions(fuzzyTranspositions);

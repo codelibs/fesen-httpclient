@@ -57,7 +57,7 @@ public class NodesInfoRequestBuilder extends NodesOperationRequestBuilder<NodesI
     /**
      * Clears all info flags.
      *
-     * @return the result
+     * @return this instance
      */
     public NodesInfoRequestBuilder clear() {
         request.clear();
@@ -67,7 +67,7 @@ public class NodesInfoRequestBuilder extends NodesOperationRequestBuilder<NodesI
     /**
      * Sets to return all the data.
      *
-     * @return the result
+     * @return this instance
      */
     public NodesInfoRequestBuilder all() {
         request.all();

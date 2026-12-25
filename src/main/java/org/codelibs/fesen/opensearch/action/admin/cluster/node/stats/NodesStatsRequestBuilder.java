@@ -61,7 +61,7 @@ public class NodesStatsRequestBuilder extends NodesOperationRequestBuilder<
     /**
      * Clears all stats flags.
      *
-     * @return the result
+     * @return this instance
      */
     public NodesStatsRequestBuilder clear() {
         request.clear();
@@ -72,7 +72,7 @@ public class NodesStatsRequestBuilder extends NodesOperationRequestBuilder<
      * Should the node indices stats be returned.
      *
      * @param indices the indices
-     * @return the result
+     * @return this instance
      */
     public NodesStatsRequestBuilder setIndices(boolean indices) {
         request.indices(indices);

@@ -100,7 +100,7 @@ public class MultiGetRequestBuilder extends ActionRequestBuilder<MultiGetRequest
      * will be used across different requests.
      *
      * @param preference the preference
-     * @return the result
+     * @return this instance
      */
     public MultiGetRequestBuilder setPreference(String preference) {
         request.preference(preference);
@@ -113,7 +113,7 @@ public class MultiGetRequestBuilder extends ActionRequestBuilder<MultiGetRequest
      * to {@code false}.
      *
      * @param refresh the refresh
-     * @return the result
+     * @return this instance
      */
     public MultiGetRequestBuilder setRefresh(boolean refresh) {
         request.refresh(refresh);

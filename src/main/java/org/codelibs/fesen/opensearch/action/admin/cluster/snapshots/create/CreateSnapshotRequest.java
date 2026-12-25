@@ -126,7 +126,7 @@ public class CreateSnapshotRequest extends ClusterManagerNodeRequest<CreateSnaps
      * Sets the snapshot name
      *
      * @param snapshot snapshot name
-     * @return the result
+     * @return this instance
      */
     public CreateSnapshotRequest snapshot(String snapshot) {
         this.snapshot = snapshot;

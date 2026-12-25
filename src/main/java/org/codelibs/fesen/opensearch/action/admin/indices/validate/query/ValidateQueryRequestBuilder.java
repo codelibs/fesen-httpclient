@@ -62,7 +62,7 @@ public class ValidateQueryRequestBuilder extends BroadcastOperationRequestBuilde
      * Indicates whether the query should be rewritten into primitive queries
      *
      * @param rewrite the rewrite
-     * @return the result
+     * @return this instance
      */
     public ValidateQueryRequestBuilder setRewrite(boolean rewrite) {
         request.rewrite(rewrite);
@@ -73,7 +73,7 @@ public class ValidateQueryRequestBuilder extends BroadcastOperationRequestBuilde
      * Indicates whether the query should be validated on all shards
      *
      * @param rewrite the rewrite
-     * @return the result
+     * @return this instance
      */
     public ValidateQueryRequestBuilder setAllShards(boolean rewrite) {
         request.allShards(rewrite);

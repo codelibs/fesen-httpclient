@@ -65,7 +65,7 @@ public abstract class ClusterManagerNodeReadOperationRequestBuilder<
      * Specifies if the request should be executed on local node rather than on master
      *
      * @param local the local
-     * @return the result
+     * @return this instance
      */
     @SuppressWarnings("unchecked")
     public final RequestBuilder setLocal(boolean local) {

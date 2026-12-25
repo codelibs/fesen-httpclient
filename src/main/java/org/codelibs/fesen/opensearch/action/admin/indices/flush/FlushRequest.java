@@ -77,7 +77,7 @@ public class FlushRequest extends BroadcastRequest<FlushRequest> {
      * The default is <code>true</code>
      *
      * @param waitIfOngoing the wait if ongoing
-     * @return the result
+     * @return this instance
      */
     public FlushRequest waitIfOngoing(boolean waitIfOngoing) {
         this.waitIfOngoing = waitIfOngoing;

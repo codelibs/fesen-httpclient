@@ -72,7 +72,7 @@ public class GetFieldMappingsRequestBuilder extends ActionRequestBuilder<GetFiel
      * Indicates whether default mapping settings should be returned
      *
      * @param includeDefaults the include defaults
-     * @return the result
+     * @return this instance
      */
     public GetFieldMappingsRequestBuilder includeDefaults(boolean includeDefaults) {
         request.includeDefaults(includeDefaults);

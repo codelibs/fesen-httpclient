@@ -72,7 +72,7 @@ public class ClusterAllocationExplainResponse extends ActionResponse {
     /**
      * Return the explanation for shard allocation in the cluster
      *
-     * @return the result
+     * @return the explanation
      */
     public ClusterAllocationExplanation getExplanation() {
         return this.cae;

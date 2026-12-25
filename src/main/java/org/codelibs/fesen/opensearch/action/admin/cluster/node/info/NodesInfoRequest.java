@@ -69,7 +69,7 @@ public class NodesInfoRequest extends BaseNodesRequest<NodesInfoRequest> {
     /**
      * Clears all info flags.
      *
-     * @return the result
+     * @return this instance
      */
     public NodesInfoRequest clear() {
         requestedMetrics.clear();
@@ -80,7 +80,7 @@ public class NodesInfoRequest extends BaseNodesRequest<NodesInfoRequest> {
      * Sets to return data for all the metrics.
      * See {@link Metric}
      *
-     * @return the result
+     * @return this instance
      */
     public NodesInfoRequest all() {
         requestedMetrics.addAll(Metric.allMetrics());
@@ -91,7 +91,7 @@ public class NodesInfoRequest extends BaseNodesRequest<NodesInfoRequest> {
      * Add metric
      *
      * @param metric the metric
-     * @return the result
+     * @return the add metric
      */
     public NodesInfoRequest addMetric(String metric) {
         if (Metric.allMetrics().contains(metric) == false) {
@@ -105,7 +105,7 @@ public class NodesInfoRequest extends BaseNodesRequest<NodesInfoRequest> {
      * Add multiple metrics
      *
      * @param metrics the metrics
-     * @return the result
+     * @return the add metrics
      */
     public NodesInfoRequest addMetrics(String... metrics) {
         SortedSet<String> metricsSet = new TreeSet<>(Arrays.asList(metrics));
@@ -122,7 +122,7 @@ public class NodesInfoRequest extends BaseNodesRequest<NodesInfoRequest> {
      * Remove metric
      *
      * @param metric the metric
-     * @return the result
+     * @return the remove metric
      */
     public NodesInfoRequest removeMetric(String metric) {
         if (Metric.allMetrics().contains(metric) == false) {

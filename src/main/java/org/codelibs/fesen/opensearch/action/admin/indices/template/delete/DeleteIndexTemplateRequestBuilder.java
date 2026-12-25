@@ -62,7 +62,7 @@ public class DeleteIndexTemplateRequestBuilder extends ClusterManagerNodeOperati
      * Sets the name of the index template to delete.
      *
      * @param name the name
-     * @return the result
+     * @return this instance
      */
     public DeleteIndexTemplateRequestBuilder setName(String name) {
         request.name(name);

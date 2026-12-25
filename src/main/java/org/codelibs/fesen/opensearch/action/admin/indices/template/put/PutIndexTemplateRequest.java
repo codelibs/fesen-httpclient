@@ -126,7 +126,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * Sets the name of the index template.
      *
      * @param name the name
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequest name(String name) {
         this.name = name;
@@ -178,7 +178,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * exists, it will fail with an {@link IllegalArgumentException}.
      *
      * @param create the create
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequest create(boolean create) {
         this.create = create;
@@ -189,7 +189,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * The settings to create the index template with.
      *
      * @param settings the settings
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequest settings(Settings settings) {
         this.settings = settings;
@@ -201,7 +201,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequest settings(String source, MediaType mediaType) {
         this.settings = Settings.builder().loadFromSource(source, mediaType).build();
@@ -212,7 +212,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * The settings to create the index template with (either json or yaml format).
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequest settings(Map<String, Object> source) {
         this.settings = Settings.builder().loadFromMap(source).build();
@@ -232,7 +232,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * The cause for this index template creation.
      *
      * @param cause the cause
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequest cause(String cause) {
         this.cause = cause;
@@ -244,7 +244,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      *
      * @param source The mapping source
      * @param mediaType The type of content contained within the source
-     * @return the result
+     * @return the mapping
      */
     public PutIndexTemplateRequest mapping(String source, MediaType mediaType) {
         return mapping(new BytesArray(source), mediaType);
@@ -254,7 +254,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * Adds mapping that will be added when the index gets created.
      *
      * @param source The mapping source
-     * @return the result
+     * @return the mapping
      */
     public PutIndexTemplateRequest mapping(XContentBuilder source) {
         return mapping(BytesReference.bytes(source), source.contentType());
@@ -265,7 +265,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      *
      * @param source The mapping source
      * @param mediaType the source content type
-     * @return the result
+     * @return the mapping
      */
     public PutIndexTemplateRequest mapping(BytesReference source, MediaType mediaType) {
         Objects.requireNonNull(mediaType);
@@ -277,7 +277,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * Adds mapping that will be added when the index gets created.
      *
      * @param source The mapping source
-     * @return the result
+     * @return the mapping
      */
     public PutIndexTemplateRequest mapping(Map<String, Object> source) {
         if (source.size() != 1 || source.containsKey(MapperService.SINGLE_MAPPING_NAME) == false) {
@@ -298,7 +298,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * ("field1", "type=string,store=true").
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public PutIndexTemplateRequest mapping(String... source) {
         mapping(PutMappingRequest.simpleMapping(source));
@@ -327,7 +327,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * Sets the aliases that will be associated with the index when it gets created
      *
      * @param source the source
-     * @return the result
+     * @return the aliases
      */
     public PutIndexTemplateRequest aliases(Map<String, ?> source) {
         try {
@@ -343,7 +343,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * Sets the aliases that will be associated with the index when it gets created
      *
      * @param source the source
-     * @return the result
+     * @return the aliases
      */
     public PutIndexTemplateRequest aliases(XContentBuilder source) {
         return aliases(BytesReference.bytes(source));
@@ -353,7 +353,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * Sets the aliases that will be associated with the index when it gets created
      *
      * @param source the source
-     * @return the result
+     * @return the aliases
      */
     public PutIndexTemplateRequest aliases(String source) {
         return aliases(new BytesArray(source));
@@ -363,7 +363,7 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
      * Sets the aliases that will be associated with the index when it gets created
      *
      * @param source the source
-     * @return the result
+     * @return the aliases
      */
     public PutIndexTemplateRequest aliases(BytesReference source) {
         // EMPTY is safe here because we never call namedObject

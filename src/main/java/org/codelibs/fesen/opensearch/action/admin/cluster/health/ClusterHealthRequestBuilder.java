@@ -112,7 +112,7 @@ public class ClusterHealthRequestBuilder extends ClusterManagerNodeReadOperation
      * to wait until the number of relocating shards in the cluster is 0.
      *
      * @param waitForRelocatingShards the wait for relocating shards
-     * @return the result
+     * @return this instance
      */
     public ClusterHealthRequestBuilder setWaitForNoRelocatingShards(boolean waitForRelocatingShards) {
         request.waitForNoRelocatingShards(waitForRelocatingShards);
@@ -126,7 +126,7 @@ public class ClusterHealthRequestBuilder extends ClusterManagerNodeReadOperation
      * to wait until the number of initializing shards in the cluster is 0.
      *
      * @param waitForNoInitializingShards the wait for no initializing shards
-     * @return the result
+     * @return this instance
      */
     public ClusterHealthRequestBuilder setWaitForNoInitializingShards(boolean waitForNoInitializingShards) {
         request.waitForNoInitializingShards(waitForNoInitializingShards);
@@ -142,7 +142,7 @@ public class ClusterHealthRequestBuilder extends ClusterManagerNodeReadOperation
      * total number of shard copies that would exist across all indices in the cluster.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public ClusterHealthRequestBuilder setWaitForActiveShards(ActiveShardCount waitForActiveShards) {
         if (waitForActiveShards.equals(ActiveShardCount.DEFAULT)) {
@@ -160,7 +160,7 @@ public class ClusterHealthRequestBuilder extends ClusterManagerNodeReadOperation
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public ClusterHealthRequestBuilder setWaitForActiveShards(int waitForActiveShards) {
         request.waitForActiveShards(waitForActiveShards);
@@ -171,7 +171,7 @@ public class ClusterHealthRequestBuilder extends ClusterManagerNodeReadOperation
      * Waits for N number of nodes. Use "12" for exact mapping, "&gt;12" and "&lt;12" for range.
      *
      * @param waitForNodes the wait for nodes
-     * @return the result
+     * @return this instance
      */
     public ClusterHealthRequestBuilder setWaitForNodes(String waitForNodes) {
         request.waitForNodes(waitForNodes);
@@ -215,7 +215,7 @@ public class ClusterHealthRequestBuilder extends ClusterManagerNodeReadOperation
      * Specifies if the local request should ensure that the local node is commissioned
      *
      * @param ensureNodeCommissioned the ensure node commissioned
-     * @return the result
+     * @return this instance
      */
     public final ClusterHealthRequestBuilder setEnsureNodeWeighedIn(boolean ensureNodeCommissioned) {
         request.ensureNodeWeighedIn(ensureNodeCommissioned);

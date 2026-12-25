@@ -93,7 +93,7 @@ public class GetSettingsResponse extends ActionResponse implements ToXContentObj
      * via {@link #getIndexToSettings()}.
      * See also {@link GetSettingsRequest#includeDefaults(boolean)}
      *
-     * @return the result
+     * @return the index to default settings
      */
     public Map<String, Settings> getIndexToDefaultSettings() {
         return indexToDefaultSettings;

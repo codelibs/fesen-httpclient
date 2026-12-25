@@ -65,7 +65,7 @@ public final class QueryBuilders {
      *
      * @param fieldNames The field names.
      * @param text       The query text (to be analyzed).
-     * @return the result
+     * @return this instance
      */
     public static MultiMatchQueryBuilder multiMatchQuery(Object text, String... fieldNames) {
         return new MultiMatchQueryBuilder(text, fieldNames); // BOOLEAN is the default
@@ -76,7 +76,7 @@ public final class QueryBuilders {
      *
      * @param name The field name.
      * @param text The query text (to be analyzed).
-     * @return the result
+     * @return this instance
      */
     public static MatchBoolPrefixQueryBuilder matchBoolPrefixQuery(String name, Object text) {
         return new MatchBoolPrefixQueryBuilder(name, text);
@@ -98,7 +98,7 @@ public final class QueryBuilders {
      * @param name The field name
      * @param origin The origin of the distance calculation. Can be a long, string or {@link GeoPoint}, depending on field type.
      * @param pivot The distance from the origin at which relevance scores receive half of the boost value.
-     * @return the result
+     * @return this instance
      */
     public static DistanceFeatureQueryBuilder distanceFeatureQuery(String name, Origin origin, String pivot) {
         return new DistanceFeatureQueryBuilder(name, origin, pivot);
@@ -109,7 +109,7 @@ public final class QueryBuilders {
      *
      * @param name  The name of the field
      * @param value The value of the term
-     * @return the result
+     * @return this instance
      */
     public static TermQueryBuilder termQuery(String name, long value) {
         return new TermQueryBuilder(name, value);
@@ -120,7 +120,7 @@ public final class QueryBuilders {
      *
      * @param name  The name of the field
      * @param value The value of the term
-     * @return the result
+     * @return this instance
      */
     public static TermQueryBuilder termQuery(String name, float value) {
         return new TermQueryBuilder(name, value);
@@ -131,7 +131,7 @@ public final class QueryBuilders {
      *
      * @param name  The name of the field
      * @param value The value of the term
-     * @return the result
+     * @return this instance
      */
     public static TermQueryBuilder termQuery(String name, double value) {
         return new TermQueryBuilder(name, value);
@@ -145,7 +145,7 @@ public final class QueryBuilders {
      *
      * @see #matchQuery(String, Object)
      * @see #rangeQuery(String)
-     * @return the result
+     * @return this instance
      */
     public static FuzzyQueryBuilder fuzzyQuery(String name, Object value) {
         return new FuzzyQueryBuilder(name, value);
@@ -158,7 +158,7 @@ public final class QueryBuilders {
      * supported syntax.
      *
      * @param queryString the query string
-     * @return the result
+     * @return this instance
      */
     public static SimpleQueryStringBuilder simpleQueryStringQuery(String queryString) {
         return new SimpleQueryStringBuilder(queryString);
@@ -171,7 +171,7 @@ public final class QueryBuilders {
      *
      * @param positiveQuery the positive query
      * @param negativeQuery the negative query
-     * @return the result
+     * @return this instance
      */
     public static BoostingQueryBuilder boostingQuery(QueryBuilder positiveQuery, QueryBuilder negativeQuery) {
         return new BoostingQueryBuilder(positiveQuery, negativeQuery);
@@ -267,7 +267,7 @@ public final class QueryBuilders {
     /** Creates a new {@code span_within} builder.
     * @param big the big clause, it must enclose {@code little} for a match.
     * @param little the little clause, it must be contained within {@code big} for a match.
-     * @return the result
+     * @return this instance
     */
     public static SpanWithinQueryBuilder spanWithinQuery(SpanQueryBuilder big, SpanQueryBuilder little) {
         return new SpanWithinQueryBuilder(big, little);
@@ -277,7 +277,7 @@ public final class QueryBuilders {
      * Creates a new {@code span_containing} builder.
      * @param big the big clause, it must enclose {@code little} for a match.
      * @param little the little clause, it must be contained within {@code big} for a match.
-     * @return the result
+     * @return this instance
      */
     public static SpanContainingQueryBuilder spanContainingQuery(SpanQueryBuilder big, SpanQueryBuilder little) {
         return new SpanContainingQueryBuilder(big, little);
@@ -291,7 +291,7 @@ public final class QueryBuilders {
      * @param multiTermQueryBuilder The {@link MultiTermQueryBuilder} that
      *                              backs the created builder.
      *
-     * @return the result
+     * @return this instance
      */
 
     public static SpanMultiTermQueryBuilder spanMultiTermQueryBuilder(MultiTermQueryBuilder multiTermQueryBuilder) {
@@ -314,7 +314,7 @@ public final class QueryBuilders {
      * query boost for every document in the query.
      *
      * @param queryBuilder The query to wrap in a constant score query
-     * @return the result
+     * @return this instance
      */
     public static ConstantScoreQueryBuilder constantScoreQuery(QueryBuilder queryBuilder) {
         return new ConstantScoreQueryBuilder(queryBuilder);
@@ -335,7 +335,7 @@ public final class QueryBuilders {
      * which is checked against the "_all" field.
      * @param likeTexts the text to use when generating the 'More Like This' query.
      * @param likeItems the documents to use when generating the 'More Like This' query.
-     * @return the result
+     * @return this instance
      */
     public static MoreLikeThisQueryBuilder moreLikeThisQuery(String[] likeTexts, Item[] likeItems) {
         return moreLikeThisQuery(null, likeTexts, likeItems);
@@ -345,7 +345,7 @@ public final class QueryBuilders {
      * A more like this query that finds documents that are "like" the provided texts
      * which is checked against the "_all" field.
      * @param likeTexts the text to use when generating the 'More Like This' query.
-     * @return the result
+     * @return this instance
      */
     public static MoreLikeThisQueryBuilder moreLikeThisQuery(String[] likeTexts) {
         return moreLikeThisQuery(null, likeTexts, null);
@@ -355,7 +355,7 @@ public final class QueryBuilders {
      * A more like this query that finds documents that are "like" the provided documents
      * which is checked against the "_all" field.
      * @param likeItems the documents to use when generating the 'More Like This' query.
-     * @return the result
+     * @return this instance
      */
     public static MoreLikeThisQueryBuilder moreLikeThisQuery(Item[] likeItems) {
         return moreLikeThisQuery(null, null, likeItems);
@@ -365,7 +365,7 @@ public final class QueryBuilders {
      * A Query builder which allows building a query thanks to a JSON string or binary data.
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public static WrapperQueryBuilder wrapperQuery(String source) {
         return new WrapperQueryBuilder(source);
@@ -375,7 +375,7 @@ public final class QueryBuilders {
      * A Query builder which allows building a query thanks to a JSON string or binary data.
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public static WrapperQueryBuilder wrapperQuery(BytesReference source) {
         return new WrapperQueryBuilder(source);
@@ -385,7 +385,7 @@ public final class QueryBuilders {
      * A Query builder which allows building a query thanks to a JSON string or binary data.
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public static WrapperQueryBuilder wrapperQuery(byte[] source) {
         return new WrapperQueryBuilder(source);
@@ -396,7 +396,7 @@ public final class QueryBuilders {
      *
      * @param name the name
      * @param termsLookup the terms lookup
-     * @return the result
+     * @return this instance
      */
     public static TermsQueryBuilder termsLookupQuery(String name, TermsLookup termsLookup) {
         return new TermsQueryBuilder(name, termsLookup);
@@ -406,7 +406,7 @@ public final class QueryBuilders {
      * A builder for filter based on a script.
      *
      * @param script The script to filter by.
-     * @return the result
+     * @return this instance
      */
     public static ScriptQueryBuilder scriptQuery(Script script) {
         return new ScriptQueryBuilder(script);
@@ -416,7 +416,7 @@ public final class QueryBuilders {
      * A filter to filter based on a bounding box defined by top left and bottom right locations / points
      *
      * @param name The location field name.
-     * @return the result
+     * @return this instance
      */
     public static GeoBoundingBoxQueryBuilder geoBoundingBoxQuery(String name) {
         return new GeoBoundingBoxQueryBuilder(name);
@@ -427,7 +427,7 @@ public final class QueryBuilders {
      *
      * @param name The location field name.
      * @param points the points
-     * @return the result
+     * @return this instance
      */
     public static GeoPolygonQueryBuilder geoPolygonQuery(String name, List<GeoPoint> points) {
         return new GeoPolygonQueryBuilder(name, points);
@@ -438,7 +438,7 @@ public final class QueryBuilders {
      *
      * @param name  The shape field name
      * @param shape Shape to use in the filter
-     * @return the result
+     * @return this instance
      * @throws IOException if an I/O error occurs
      */
     public static GeoShapeQueryBuilder geoShapeQuery(String name, Geometry shape) throws IOException {
@@ -461,7 +461,7 @@ public final class QueryBuilders {
      *
      * @param name  The shape field name
      * @param shape Shape to use in the filter
-     * @return the result
+     * @return this instance
      * @throws IOException if an I/O error occurs
      */
     public static GeoShapeQueryBuilder geoIntersectionQuery(String name, Geometry shape) throws IOException {
@@ -488,7 +488,7 @@ public final class QueryBuilders {
      *
      * @param name  The shape field name
      * @param shape Shape to use in the filter
-     * @return the result
+     * @return this instance
      * @throws IOException if an I/O error occurs
      */
     public static GeoShapeQueryBuilder geoWithinQuery(String name, Geometry shape) throws IOException {
@@ -515,7 +515,7 @@ public final class QueryBuilders {
      *
      * @param name  The shape field name
      * @param shape Shape to use in the filter
-     * @return the result
+     * @return this instance
      * @throws IOException if an I/O error occurs
      */
     public static GeoShapeQueryBuilder geoDisjointQuery(String name, Geometry shape) throws IOException {
@@ -541,7 +541,7 @@ public final class QueryBuilders {
      *  A query that contains a template with holder that should be resolved by search processors
      *
      * @param content The content of the template
-     * @return the result
+     * @return this instance
      */
     public static TemplateQueryBuilder templateQuery(Map<String, Object> content) {
         return new TemplateQueryBuilder(content);

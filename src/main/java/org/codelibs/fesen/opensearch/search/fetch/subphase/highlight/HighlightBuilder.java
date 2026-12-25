@@ -141,7 +141,7 @@ public class HighlightBuilder extends AbstractHighlighterBuilder<HighlightBuilde
      * default number of fragments of 5 using the default encoder
      *
      * @param name The field to highlight
-     * @return the result
+     * @return this instance
      */
     public HighlightBuilder field(String name) {
         return field(new Field(name));
@@ -153,7 +153,7 @@ public class HighlightBuilder extends AbstractHighlighterBuilder<HighlightBuilde
      *
      * @param name         The field to highlight
      * @param fragmentSize The size of a fragment in characters
-     * @return the result
+     * @return this instance
      */
     public HighlightBuilder field(String name, int fragmentSize) {
         return field(new Field(name).fragmentSize(fragmentSize));
@@ -166,7 +166,7 @@ public class HighlightBuilder extends AbstractHighlighterBuilder<HighlightBuilde
      * @param name              The field to highlight
      * @param fragmentSize      The size of a fragment in characters
      * @param numberOfFragments The (maximum) number of fragments
-     * @return the result
+     * @return this instance
      */
     public HighlightBuilder field(String name, int fragmentSize, int numberOfFragments) {
         return field(new Field(name).fragmentSize(fragmentSize).numOfFragments(numberOfFragments));
@@ -180,7 +180,7 @@ public class HighlightBuilder extends AbstractHighlighterBuilder<HighlightBuilde
      * @param fragmentSize      The size of a fragment in characters
      * @param numberOfFragments The (maximum) number of fragments
      * @param fragmentOffset    The offset from the start of the fragment to the start of the highlight
-     * @return the result
+     * @return this instance
      */
     public HighlightBuilder field(String name, int fragmentSize, int numberOfFragments, int fragmentOffset) {
         return field(new Field(name).fragmentSize(fragmentSize).numOfFragments(numberOfFragments).fragmentOffset(fragmentOffset));
@@ -189,7 +189,7 @@ public class HighlightBuilder extends AbstractHighlighterBuilder<HighlightBuilde
     /**
      * Getter for {@link #encoder(String)}
      *
-     * @return the result
+     * @return the encoder
      */
     public String encoder() {
         return this.encoder;
@@ -198,7 +198,7 @@ public class HighlightBuilder extends AbstractHighlighterBuilder<HighlightBuilde
     /**
      * Gets value set with {@link #useExplicitFieldOrder(boolean)}
      *
-     * @return the result
+     * @return the use explicit field order
      */
     public Boolean useExplicitFieldOrder() {
         return this.useExplicitFieldOrder;

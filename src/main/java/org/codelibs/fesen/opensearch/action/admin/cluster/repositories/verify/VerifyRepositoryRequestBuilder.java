@@ -62,7 +62,7 @@ public class VerifyRepositoryRequestBuilder extends ClusterManagerNodeOperationR
      * Sets the repository name
      *
      * @param name the repository name
-     * @return the result
+     * @return this instance
      */
     public VerifyRepositoryRequestBuilder setName(String name) {
         request.name(name);

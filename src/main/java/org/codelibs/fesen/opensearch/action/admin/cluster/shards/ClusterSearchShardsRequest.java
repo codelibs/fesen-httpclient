@@ -84,7 +84,7 @@ public class ClusterSearchShardsRequest extends ClusterManagerNodeReadRequest<Cl
      * A comma separated list of routing values to control the shards the search will be executed on.
      *
      * @param routing the routing
-     * @return the result
+     * @return this instance
      */
     public ClusterSearchShardsRequest routing(String routing) {
         this.routing = routing;
@@ -95,7 +95,7 @@ public class ClusterSearchShardsRequest extends ClusterManagerNodeReadRequest<Cl
      * The routing values to control the shards that the search will be executed on.
      *
      * @param routings the routings
-     * @return the result
+     * @return this instance
      */
     public ClusterSearchShardsRequest routing(String... routings) {
         this.routing = Strings.arrayToCommaDelimitedString(routings);
@@ -109,7 +109,7 @@ public class ClusterSearchShardsRequest extends ClusterManagerNodeReadRequest<Cl
      * will be used across different requests.
      *
      * @param preference the preference
-     * @return the result
+     * @return this instance
      */
     public ClusterSearchShardsRequest preference(String preference) {
         this.preference = preference;

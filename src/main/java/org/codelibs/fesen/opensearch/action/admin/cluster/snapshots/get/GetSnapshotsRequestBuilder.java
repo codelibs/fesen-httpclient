@@ -114,7 +114,7 @@ public class GetSnapshotsRequestBuilder extends ClusterManagerNodeOperationReque
      * about each requested snapshot.
      *
      * @param verbose the verbose
-     * @return the result
+     * @return this instance
      */
     public GetSnapshotsRequestBuilder setVerbose(boolean verbose) {
         request.verbose(verbose);

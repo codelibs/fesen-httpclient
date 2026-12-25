@@ -65,7 +65,7 @@ public class ClusterRerouteRequest extends AcknowledgedRequest<ClusterRerouteReq
      * actually applying them to the cluster state, and getting the resulting cluster state back.
      *
      * @param dryRun the dry run
-     * @return the result
+     * @return this instance
      */
     public ClusterRerouteRequest dryRun(boolean dryRun) {
         this.dryRun = dryRun;
@@ -78,7 +78,7 @@ public class ClusterRerouteRequest extends AcknowledgedRequest<ClusterRerouteReq
      * but human-readable.
      *
      * @param explain the explain
-     * @return the result
+     * @return this instance
      */
     public ClusterRerouteRequest explain(boolean explain) {
         this.explain = explain;
@@ -90,7 +90,7 @@ public class ClusterRerouteRequest extends AcknowledgedRequest<ClusterRerouteReq
      * request will retry allocating shards that can't currently be allocated due to too many allocation failures.
      *
      * @param retryFailed the retry failed
-     * @return the result
+     * @return this instance
      */
     public ClusterRerouteRequest setRetryFailed(boolean retryFailed) {
         this.retryFailed = retryFailed;

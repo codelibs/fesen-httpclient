@@ -113,7 +113,7 @@ public class FieldCapabilitiesResponse extends ActionResponse implements ToXCont
     /**
      * Get the concrete list of indices that were requested.
      *
-     * @return the result
+     * @return the indices
      */
     public String[] getIndices() {
         return indices;
@@ -122,7 +122,7 @@ public class FieldCapabilitiesResponse extends ActionResponse implements ToXCont
     /**
      * Get the field capabilities map.
      *
-     * @return the result
+     * @return the get
      */
     public Map<String, Map<String, FieldCapabilities>> get() {
         return responseMap;

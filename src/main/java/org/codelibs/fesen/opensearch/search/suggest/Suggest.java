@@ -133,7 +133,7 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
     /**
      * The number of suggestions in this {@link Suggest} result
      *
-     * @return the result
+     * @return the size
      */
     public int size() {
         return suggestions.size();
@@ -163,7 +163,7 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
     /**
      * Whether any suggestions had query hits
      *
-     * @return the result
+     * @return whether score docs is set
      */
     public boolean hasScoreDocs() {
         return hasScoreDocs;
@@ -191,7 +191,7 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
      * this parsing method assumes that the leading "suggest" field name has already been parsed by the caller
      *
      * @param parser the parser
-     * @return the result
+     * @return the from x content
      * @throws IOException if an I/O error occurs
      */
     public static Suggest fromXContent(XContentParser parser) throws IOException {
@@ -341,7 +341,7 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
          * <p>
          * This class is now serialized as a NamedWriteable and this method only remains for backwards compatibility
          *
-         * @return the result
+         * @return the writeable type
          */
         @Deprecated
         public int getWriteableType() {
@@ -385,7 +385,7 @@ public class Suggest implements Iterable<Suggest.Suggestion<? extends Entry<? ex
          * For internal usage.
          *
          * @param toReduce the to reduce
-         * @return the result
+         * @return the reduce
          */
         public Suggestion<T> reduce(List<Suggestion<T>> toReduce) {
             if (toReduce.size() == 1) {

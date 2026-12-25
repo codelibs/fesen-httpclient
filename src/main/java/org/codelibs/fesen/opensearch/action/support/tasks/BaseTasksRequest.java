@@ -86,7 +86,7 @@ public class BaseTasksRequest<Request extends BaseTasksRequest<Request>> extends
      * Sets the list of action masks for the actions that should be returned
      *
      * @param actions the actions
-     * @return the result
+     * @return this instance
      */
     @SuppressWarnings("unchecked")
     public final Request setActions(String... actions) {

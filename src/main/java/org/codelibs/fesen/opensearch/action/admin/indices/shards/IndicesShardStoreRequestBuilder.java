@@ -54,7 +54,7 @@ public class IndicesShardStoreRequestBuilder extends ClusterManagerNodeReadOpera
      * Sets the indices for the shard stores request
      *
      * @param indices the indices
-     * @return the result
+     * @return this instance
      */
     public IndicesShardStoreRequestBuilder setIndices(String... indices) {
         request.indices(indices);
@@ -66,7 +66,7 @@ public class IndicesShardStoreRequestBuilder extends ClusterManagerNodeReadOpera
      * @param shardStatuses acceptable values are "green", "yellow", "red" and "all"
      * see {@link ClusterHealthStatus} for details
      *
-     * @return the result
+     * @return this instance
      */
     public IndicesShardStoreRequestBuilder setShardStatuses(String... shardStatuses) {
         request.shardStatuses(shardStatuses);

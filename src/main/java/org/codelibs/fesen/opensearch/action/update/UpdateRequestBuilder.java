@@ -74,7 +74,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * and not the id.
      *
      * @param routing the routing
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setRouting(String routing) {
         request.routing(routing);
@@ -93,7 +93,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      *            An optional exclude (optionally wildcarded) pattern to filter
      *            the returned _source
      *
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setFetchSource(@Nullable String include, @Nullable String exclude) {
         request.fetchSource(include, exclude);
@@ -112,7 +112,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      *            An optional list of exclude (optionally wildcarded) pattern to
      *            filter the returned _source
      *
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setFetchSource(@Nullable String[] includes, @Nullable String[] excludes) {
         request.fetchSource(includes, excludes);
@@ -123,7 +123,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * Indicates whether the response should contain the updated _source.
      *
      * @param fetchSource the fetch source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setFetchSource(boolean fetchSource) {
         request.fetchSource(fetchSource);
@@ -135,7 +135,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * version exists and no changes happened on the doc since then.
      *
      * @param version the version
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setVersion(long version) {
         request.version(version);
@@ -146,7 +146,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * Sets the versioning type. Defaults to {@link org.codelibs.fesen.opensearch.index.VersionType#INTERNAL}.
      *
      * @param versionType the version type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setVersionType(VersionType versionType) {
         request.versionType(versionType);
@@ -161,7 +161,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * {@link org.codelibs.fesen.opensearch.index.engine.VersionConflictEngineException} will be thrown.
      *
      * @param seqNo the seq no
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setIfSeqNo(long seqNo) {
         request.setIfSeqNo(seqNo);
@@ -176,7 +176,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * {@link org.codelibs.fesen.opensearch.index.engine.VersionConflictEngineException} will be thrown.
      *
      * @param term the term
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setIfPrimaryTerm(long term) {
         request.setIfPrimaryTerm(term);
@@ -188,7 +188,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * See {@link ReplicationRequest#waitForActiveShards(ActiveShardCount)} for details.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setWaitForActiveShards(ActiveShardCount waitForActiveShards) {
         request.waitForActiveShards(waitForActiveShards);
@@ -201,7 +201,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setWaitForActiveShards(final int waitForActiveShards) {
         return setWaitForActiveShards(ActiveShardCount.from(waitForActiveShards));
@@ -211,7 +211,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * Sets the doc to use for updates when a script is not specified.
      *
      * @param indexRequest the index request
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setDoc(IndexRequest indexRequest) {
         request.doc(indexRequest);
@@ -222,7 +222,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * Sets the doc to use for updates when a script is not specified.
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setDoc(Map<String, Object> source) {
         request.doc(source);
@@ -234,7 +234,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      *
      * @param source the source
      * @param contentType the content type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setDoc(Map<String, Object> source, MediaType contentType) {
         request.doc(source, contentType);
@@ -246,7 +246,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setDoc(String source, MediaType mediaType) {
         request.doc(source, mediaType);
@@ -258,7 +258,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setDoc(byte[] source, MediaType mediaType) {
         request.doc(source, mediaType);
@@ -272,7 +272,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * @param offset the offset
      * @param length the length
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setDoc(byte[] source, int offset, int length, MediaType mediaType) {
         request.doc(source, offset, length, mediaType);
@@ -285,7 +285,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      *
      * @param mediaType the media type
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setDoc(MediaType mediaType, Object... source) {
         request.doc(mediaType, source);
@@ -297,7 +297,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * DocumentMissingException is thrown.
      *
      * @param indexRequest the index request
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setUpsert(IndexRequest indexRequest) {
         request.upsert(indexRequest);
@@ -308,7 +308,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * Sets the doc source of the update request to be used when the document does not exists.
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setUpsert(XContentBuilder source) {
         request.upsert(source);
@@ -320,7 +320,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setUpsert(Map<String, Object> source, MediaType mediaType) {
         request.upsert(source, mediaType);
@@ -332,7 +332,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setUpsert(String source, MediaType mediaType) {
         request.upsert(source, mediaType);
@@ -344,7 +344,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setUpsert(byte[] source, MediaType mediaType) {
         request.upsert(source, mediaType);
@@ -358,7 +358,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * @param offset the offset
      * @param length the length
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setUpsert(byte[] source, int offset, int length, MediaType mediaType) {
         request.upsert(source, offset, length, mediaType);
@@ -370,7 +370,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * includes field and value pairs.
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setUpsert(Object... source) {
         request.upsert(source);
@@ -383,7 +383,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      *
      * @param mediaType the media type
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setUpsert(MediaType mediaType, Object... source) {
         request.upsert(mediaType, source);
@@ -395,7 +395,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * Defaults to true.
      *
      * @param detectNoop the detect noop
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setDetectNoop(boolean detectNoop) {
         request.detectNoop(detectNoop);
@@ -406,7 +406,7 @@ public class UpdateRequestBuilder extends InstanceShardOperationRequestBuilder<U
      * Sets whether the script should be run in the case of an insert
      *
      * @param scriptedUpsert the scripted upsert
-     * @return the result
+     * @return this instance
      */
     public UpdateRequestBuilder setScriptedUpsert(boolean scriptedUpsert) {
         request.scriptedUpsert(scriptedUpsert);

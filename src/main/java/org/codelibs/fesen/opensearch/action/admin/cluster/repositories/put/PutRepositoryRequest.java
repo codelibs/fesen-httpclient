@@ -91,7 +91,7 @@ public class PutRepositoryRequest extends AcknowledgedRequest<PutRepositoryReque
      * Sets the name of the repository.
      *
      * @param name repository name
-     * @return the result
+     * @return this instance
      */
     public PutRepositoryRequest name(String name) {
         this.name = name;
@@ -154,7 +154,7 @@ public class PutRepositoryRequest extends AcknowledgedRequest<PutRepositoryReque
      * Sets whether or not the repository should be verified after creation
      *
      * @param verify the verify
-     * @return the result
+     * @return this instance
      */
     public PutRepositoryRequest verify(boolean verify) {
         this.verify = verify;
@@ -185,7 +185,7 @@ public class PutRepositoryRequest extends AcknowledgedRequest<PutRepositoryReque
      * Parses repository definition.
      *
      * @param repositoryDefinition repository definition
-     * @return the result
+     * @return the source
      */
     public PutRepositoryRequest source(Map<String, Object> repositoryDefinition) {
         for (Map.Entry<String, Object> entry : repositoryDefinition.entrySet()) {

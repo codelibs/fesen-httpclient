@@ -79,7 +79,7 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
      * Sets the index where the document is located.
      *
      * @param index the index
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequestBuilder setIndex(String index) {
         request.index(index);
@@ -90,7 +90,7 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
      * Sets the id of the document.
      *
      * @param id the id
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequestBuilder setId(String id) {
         request.id(id);
@@ -101,7 +101,7 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
      * Sets the artificial document from which to generate term vectors.
      *
      * @param xContent the x content
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequestBuilder setDoc(XContentBuilder xContent) {
         request.doc(xContent);
@@ -112,7 +112,7 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
      * Sets the routing. Required if routing isn't id based.
      *
      * @param routing the routing
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequestBuilder setRouting(String routing) {
         request.routing(routing);
@@ -126,7 +126,7 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
      * will be used across different requests.
      *
      * @param preference the preference
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequestBuilder setPreference(String preference) {
         request.preference(preference);
@@ -138,7 +138,7 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
      * skip offsets.
      *
      * @param offsets the offsets
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequestBuilder setOffsets(boolean offsets) {
         request.offsets(offsets);
@@ -149,7 +149,7 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
      * Sets whether to return the positions for each term if stored or skip.
      *
      * @param positions the positions
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequestBuilder setPositions(boolean positions) {
         request.positions(positions);
@@ -160,7 +160,7 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
      * Sets whether to return the payloads for each term or skip.
      *
      * @param payloads the payloads
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequestBuilder setPayloads(boolean payloads) {
         request.payloads(payloads);
@@ -171,7 +171,7 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
      * Sets whether to return the term statistics for each term in the shard or skip.
      *
      * @param termStatistics the term statistics
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequestBuilder setTermStatistics(boolean termStatistics) {
         request.termStatistics(termStatistics);
@@ -182,7 +182,7 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
      * Sets whether to return the field statistics for each term in the shard or skip.
      *
      * @param fieldStatistics the field statistics
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequestBuilder setFieldStatistics(boolean fieldStatistics) {
         request.fieldStatistics(fieldStatistics);
@@ -193,7 +193,7 @@ public class TermVectorsRequestBuilder extends ActionRequestBuilder<TermVectorsR
      * Sets whether term vectors are generated real-time.
      *
      * @param realtime the realtime
-     * @return the result
+     * @return this instance
      */
     public TermVectorsRequestBuilder setRealtime(boolean realtime) {
         request.realtime(realtime);

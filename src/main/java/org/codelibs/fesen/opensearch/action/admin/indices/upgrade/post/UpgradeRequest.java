@@ -84,7 +84,7 @@ public class UpgradeRequest extends BroadcastRequest<UpgradeRequest> {
      * See {@link #upgradeOnlyAncientSegments()}
      *
      * @param upgradeOnlyAncientSegments the upgrade only ancient segments
-     * @return the result
+     * @return this instance
      */
     public UpgradeRequest upgradeOnlyAncientSegments(boolean upgradeOnlyAncientSegments) {
         this.upgradeOnlyAncientSegments = upgradeOnlyAncientSegments;

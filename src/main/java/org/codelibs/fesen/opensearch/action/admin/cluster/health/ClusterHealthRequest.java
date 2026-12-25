@@ -141,7 +141,7 @@ public class ClusterHealthRequest extends ClusterManagerNodeReadRequest<ClusterH
      * to wait until the number of relocating shards in the cluster is 0.
      *
      * @param waitForNoRelocatingShards the wait for no relocating shards
-     * @return the result
+     * @return this instance
      */
     public ClusterHealthRequest waitForNoRelocatingShards(boolean waitForNoRelocatingShards) {
         this.waitForNoRelocatingShards = waitForNoRelocatingShards;
@@ -155,7 +155,7 @@ public class ClusterHealthRequest extends ClusterManagerNodeReadRequest<ClusterH
      * to wait until the number of initializing shards in the cluster is 0.
      *
      * @param waitForNoInitializingShards the wait for no initializing shards
-     * @return the result
+     * @return this instance
      */
     public ClusterHealthRequest waitForNoInitializingShards(boolean waitForNoInitializingShards) {
         this.waitForNoInitializingShards = waitForNoInitializingShards;
@@ -171,7 +171,7 @@ public class ClusterHealthRequest extends ClusterManagerNodeReadRequest<ClusterH
      * total number of shard copies to wait for.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return the wait for active shards
      */
     public ClusterHealthRequest waitForActiveShards(ActiveShardCount waitForActiveShards) {
         if (waitForActiveShards.equals(ActiveShardCount.DEFAULT)) {
@@ -189,7 +189,7 @@ public class ClusterHealthRequest extends ClusterManagerNodeReadRequest<ClusterH
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return the wait for active shards
      */
     public ClusterHealthRequest waitForActiveShards(final int waitForActiveShards) {
         return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));
@@ -199,7 +199,7 @@ public class ClusterHealthRequest extends ClusterManagerNodeReadRequest<ClusterH
      * Waits for N number of nodes. Use "12" for exact mapping, "&gt;12" and "&lt;12" for range.
      *
      * @param waitForNodes the wait for nodes
-     * @return the result
+     * @return this instance
      */
     public ClusterHealthRequest waitForNodes(String waitForNodes) {
         this.waitForNodes = waitForNodes;

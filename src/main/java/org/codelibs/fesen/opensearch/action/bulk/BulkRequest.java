@@ -122,7 +122,7 @@ public class BulkRequest extends ActionRequest implements CompositeIndicesReques
      * Adds a list of requests to be executed. Either index or delete requests.
      *
      * @param requests the requests
-     * @return the result
+     * @return the add
      */
     public BulkRequest add(DocWriteRequest<?>... requests) {
         for (DocWriteRequest<?> request : requests) {
@@ -159,7 +159,7 @@ public class BulkRequest extends ActionRequest implements CompositeIndicesReques
      * Adds a list of requests to be executed. Either index or delete requests.
      *
      * @param requests the requests
-     * @return the result
+     * @return the add
      */
     public BulkRequest add(Iterable<DocWriteRequest<?>> requests) {
         for (DocWriteRequest<?> request : requests) {
@@ -173,7 +173,7 @@ public class BulkRequest extends ActionRequest implements CompositeIndicesReques
      * See {@link ReplicationRequest#waitForActiveShards(ActiveShardCount)} for details.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public BulkRequest waitForActiveShards(ActiveShardCount waitForActiveShards) {
         this.waitForActiveShards = waitForActiveShards;
@@ -186,7 +186,7 @@ public class BulkRequest extends ActionRequest implements CompositeIndicesReques
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return the wait for active shards
      */
     public BulkRequest waitForActiveShards(final int waitForActiveShards) {
         return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));
@@ -196,7 +196,7 @@ public class BulkRequest extends ActionRequest implements CompositeIndicesReques
      * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     public final BulkRequest timeout(TimeValue timeout) {
         this.timeout = timeout;
@@ -207,7 +207,7 @@ public class BulkRequest extends ActionRequest implements CompositeIndicesReques
      * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return the timeout
      */
     public final BulkRequest timeout(String timeout) {
         return timeout(TimeValue.parseTimeValue(timeout, null, getClass().getSimpleName() + ".timeout"));

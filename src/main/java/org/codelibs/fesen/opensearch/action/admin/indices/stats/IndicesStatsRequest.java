@@ -64,7 +64,7 @@ public class IndicesStatsRequest extends BroadcastRequest<IndicesStatsRequest> {
     /**
      * Sets all flags to return all stats.
      *
-     * @return the result
+     * @return this instance
      */
     public IndicesStatsRequest all() {
         flags.all();
@@ -74,7 +74,7 @@ public class IndicesStatsRequest extends BroadcastRequest<IndicesStatsRequest> {
     /**
      * Clears all stats.
      *
-     * @return the result
+     * @return this instance
      */
     public IndicesStatsRequest clear() {
         flags.clear();
@@ -85,7 +85,7 @@ public class IndicesStatsRequest extends BroadcastRequest<IndicesStatsRequest> {
      * Sets the underlying stats flags.
      *
      * @param flags the flags
-     * @return the result
+     * @return this instance
      */
     public IndicesStatsRequest flags(CommonStatsFlags flags) {
         this.flags = flags;
@@ -97,7 +97,7 @@ public class IndicesStatsRequest extends BroadcastRequest<IndicesStatsRequest> {
      * when enabled.
      *
      * @param groups the groups
-     * @return the result
+     * @return this instance
      */
     public IndicesStatsRequest groups(String... groups) {
         flags.groups(groups);

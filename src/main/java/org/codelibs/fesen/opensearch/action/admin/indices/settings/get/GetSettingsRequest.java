@@ -65,7 +65,7 @@ public class GetSettingsRequest extends ClusterManagerNodeReadRequest<GetSetting
      * This flag is specific to the rest client.
      *
      * @param includeDefaults the include defaults
-     * @return the result
+     * @return this instance
      */
     public GetSettingsRequest includeDefaults(boolean includeDefaults) {
         this.includeDefaults = includeDefaults;

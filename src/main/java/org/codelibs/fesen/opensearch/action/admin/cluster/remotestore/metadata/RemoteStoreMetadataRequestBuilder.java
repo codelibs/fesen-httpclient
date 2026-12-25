@@ -38,7 +38,7 @@ public class RemoteStoreMetadataRequestBuilder extends BroadcastOperationRequest
      * Sets timeout of request.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     public final RemoteStoreMetadataRequestBuilder setTimeout(TimeValue timeout) {
         request.timeout(timeout);
@@ -49,7 +49,7 @@ public class RemoteStoreMetadataRequestBuilder extends BroadcastOperationRequest
      * Sets shards preference of request.
      *
      * @param shards the shards
-     * @return the result
+     * @return this instance
      */
     public final RemoteStoreMetadataRequestBuilder setShards(String... shards) {
         request.shards(shards);

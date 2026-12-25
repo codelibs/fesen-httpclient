@@ -52,7 +52,7 @@ public class ClusterStateRequestBuilder extends ClusterManagerNodeReadOperationR
     /**
      * Include all data
      *
-     * @return the result
+     * @return this instance
      */
     public ClusterStateRequestBuilder all() {
         request.all();
@@ -62,7 +62,7 @@ public class ClusterStateRequestBuilder extends ClusterManagerNodeReadOperationR
     /**
      * Do not include any data
      *
-     * @return the result
+     * @return this instance
      */
     public ClusterStateRequestBuilder clear() {
         request.clear();
@@ -85,7 +85,7 @@ public class ClusterStateRequestBuilder extends ClusterManagerNodeReadOperationR
      * to {@code true}.
      *
      * @param filter the filter
-     * @return the result
+     * @return this instance
      */
     public ClusterStateRequestBuilder setMetadata(boolean filter) {
         request.metadata(filter);
@@ -97,7 +97,7 @@ public class ClusterStateRequestBuilder extends ClusterManagerNodeReadOperationR
      * to {@code true}.
      *
      * @param filter the filter
-     * @return the result
+     * @return this instance
      */
     public ClusterStateRequestBuilder setNodes(boolean filter) {
         request.nodes(filter);
@@ -109,7 +109,7 @@ public class ClusterStateRequestBuilder extends ClusterManagerNodeReadOperationR
      * to {@code true}.
      *
      * @param filter the filter
-     * @return the result
+     * @return this instance
      */
     public ClusterStateRequestBuilder setCustoms(boolean filter) {
         request.customs(filter);
@@ -121,7 +121,7 @@ public class ClusterStateRequestBuilder extends ClusterManagerNodeReadOperationR
      * to {@code true}.
      *
      * @param filter the filter
-     * @return the result
+     * @return this instance
      */
     public ClusterStateRequestBuilder setRoutingTable(boolean filter) {
         request.routingTable(filter);
@@ -133,7 +133,7 @@ public class ClusterStateRequestBuilder extends ClusterManagerNodeReadOperationR
      * for. Defaults to all indices.
      *
      * @param indices the indices
-     * @return the result
+     * @return this instance
      */
     public ClusterStateRequestBuilder setIndices(String... indices) {
         request.indices(indices);
@@ -143,7 +143,7 @@ public class ClusterStateRequestBuilder extends ClusterManagerNodeReadOperationR
     /**
      * Causes the request to wait for the metadata version to advance to at least the given version.
      * @param waitForMetadataVersion The metadata version for which to wait
-     * @return the result
+     * @return this instance
      */
     public ClusterStateRequestBuilder setWaitForMetadataVersion(long waitForMetadataVersion) {
         request.waitForMetadataVersion(waitForMetadataVersion);
@@ -154,7 +154,7 @@ public class ClusterStateRequestBuilder extends ClusterManagerNodeReadOperationR
      * If {@link ClusterStateRequest#waitForMetadataVersion()} is set then this determines how long to wait
      *
      * @param waitForTimeout the wait for timeout
-     * @return the result
+     * @return this instance
      */
     public ClusterStateRequestBuilder setWaitForTimeOut(TimeValue waitForTimeout) {
         request.waitForTimeout(waitForTimeout);

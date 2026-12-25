@@ -89,7 +89,7 @@ public class UpdateByQueryRequest extends AbstractBulkIndexByScrollRequest<Updat
      * The scroll size to control number of documents processed per batch
      *
      * @param size the size
-     * @return the result
+     * @return this instance
      */
     public UpdateByQueryRequest setBatchSize(int size) {
         getSearchRequest().source().size(size);
@@ -100,7 +100,7 @@ public class UpdateByQueryRequest extends AbstractBulkIndexByScrollRequest<Updat
     /**
      * Gets the batch size for this request
      *
-     * @return the result
+     * @return the batch size
      */
     public int getBatchSize() {
         return getSearchRequest().source().size();

@@ -53,7 +53,7 @@ public class SortBuilders {
      *
      * @param script The script to use.
      * @param type   The type, can either be "string" or "number".
-     * @return the result
+     * @return this instance
      */
     public static ScriptSortBuilder scriptSort(Script script, ScriptSortType type) {
         return new ScriptSortBuilder(script, type);
@@ -67,7 +67,7 @@ public class SortBuilders {
      * @param lon Longitude of the point to create the range distance facets from.
      *
      *
-     * @return the result
+     * @return this instance
      */
     public static GeoDistanceSortBuilder geoDistanceSort(String fieldName, double lat, double lon) {
         return new GeoDistanceSortBuilder(fieldName, lat, lon);
@@ -78,7 +78,7 @@ public class SortBuilders {
      *
      * @param fieldName The geo point like field name.
      * @param points The points to create the range distance facets from.
-     * @return the result
+     * @return this instance
      */
     public static GeoDistanceSortBuilder geoDistanceSort(String fieldName, GeoPoint... points) {
         return new GeoDistanceSortBuilder(fieldName, points);
@@ -89,7 +89,7 @@ public class SortBuilders {
      *
      * @param fieldName The geo point like field name.
      * @param geohashes The points to create the range distance facets from.
-     * @return the result
+     * @return this instance
      */
     public static GeoDistanceSortBuilder geoDistanceSort(String fieldName, String... geohashes) {
         return new GeoDistanceSortBuilder(fieldName, geohashes);

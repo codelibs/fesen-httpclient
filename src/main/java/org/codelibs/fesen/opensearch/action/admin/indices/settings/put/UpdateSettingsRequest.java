@@ -112,7 +112,7 @@ public class UpdateSettingsRequest extends AcknowledgedRequest<UpdateSettingsReq
      * Sets the settings to be updated
      *
      * @param settings the settings
-     * @return the result
+     * @return this instance
      */
     public UpdateSettingsRequest settings(Settings settings) {
         this.settings = settings;
@@ -124,7 +124,7 @@ public class UpdateSettingsRequest extends AcknowledgedRequest<UpdateSettingsReq
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateSettingsRequest settings(String source, MediaType mediaType) {
         this.settings = Settings.builder().loadFromSource(source, mediaType).build();
@@ -136,7 +136,7 @@ public class UpdateSettingsRequest extends AcknowledgedRequest<UpdateSettingsReq
      * unchanged.
      *
      * @param preserveExisting the preserve existing
-     * @return the result
+     * @return this instance
      */
     public UpdateSettingsRequest setPreserveExisting(boolean preserveExisting) {
         this.preserveExisting = preserveExisting;
@@ -147,7 +147,7 @@ public class UpdateSettingsRequest extends AcknowledgedRequest<UpdateSettingsReq
      * Sets the settings to be updated (either json or yaml format)
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateSettingsRequest settings(Map<String, ?> source) {
         this.settings = Settings.builder().loadFromMap(source).build();

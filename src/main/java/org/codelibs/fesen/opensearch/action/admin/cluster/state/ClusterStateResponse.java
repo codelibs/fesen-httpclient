@@ -84,7 +84,7 @@ public class ClusterStateResponse extends ActionResponse {
     /**
      * The name of the cluster.
      *
-     * @return the result
+     * @return the cluster name
      */
     public ClusterName getClusterName() {
         return this.clusterName;
@@ -94,7 +94,7 @@ public class ClusterStateResponse extends ActionResponse {
      * Returns whether the request timed out waiting for a cluster state with a metadata version equal or
      * higher than the specified metadata.
      *
-     * @return the result
+     * @return whether wait for timed out is set
      */
     public boolean isWaitForTimedOut() {
         return waitForTimedOut;

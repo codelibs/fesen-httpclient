@@ -84,7 +84,7 @@ public class GetResponse extends ActionResponse implements Iterable<DocumentFiel
     /**
      * The index the document was fetched from.
      *
-     * @return the result
+     * @return the index
      */
     public String getIndex() {
         return getResult.getIndex();
@@ -93,7 +93,7 @@ public class GetResponse extends ActionResponse implements Iterable<DocumentFiel
     /**
      * The id of the document.
      *
-     * @return the result
+     * @return the id
      */
     public String getId() {
         return getResult.getId();
@@ -102,7 +102,7 @@ public class GetResponse extends ActionResponse implements Iterable<DocumentFiel
     /**
      * The version of the doc.
      *
-     * @return the result
+     * @return the version
      */
     public long getVersion() {
         return getResult.getVersion();
@@ -111,7 +111,7 @@ public class GetResponse extends ActionResponse implements Iterable<DocumentFiel
     /**
      * The sequence number assigned to the last operation that has changed this document, if found.
      *
-     * @return the result
+     * @return the seq no
      */
     public long getSeqNo() {
         return getResult.getSeqNo();
@@ -120,7 +120,7 @@ public class GetResponse extends ActionResponse implements Iterable<DocumentFiel
     /**
      * The primary term of the last primary that has changed this document, if found.
      *
-     * @return the result
+     * @return the primary term
      */
     public long getPrimaryTerm() {
         return getResult.getPrimaryTerm();
@@ -130,7 +130,7 @@ public class GetResponse extends ActionResponse implements Iterable<DocumentFiel
      * Returns the internal source bytes, as they are returned without munging (for example,
      * might still be compressed).
      *
-     * @return the result
+     * @return the source internal
      */
     public BytesReference getSourceInternal() {
         return getResult.internalSourceRef();
@@ -139,7 +139,7 @@ public class GetResponse extends ActionResponse implements Iterable<DocumentFiel
     /**
      * The source of the document (as a string).
      *
-     * @return the result
+     * @return the source as string
      */
     public String getSourceAsString() {
         return getResult.sourceAsString();

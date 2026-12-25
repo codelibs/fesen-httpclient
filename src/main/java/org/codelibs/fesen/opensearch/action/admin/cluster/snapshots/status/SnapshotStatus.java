@@ -120,7 +120,7 @@ public class SnapshotStatus implements ToXContentObject, Writeable {
     /**
      * Returns snapshot
      *
-     * @return the result
+     * @return the snapshot
      */
     public Snapshot getSnapshot() {
         return snapshot;
@@ -129,7 +129,7 @@ public class SnapshotStatus implements ToXContentObject, Writeable {
     /**
      * Returns snapshot state
      *
-     * @return the result
+     * @return the state
      */
     public State getState() {
         return state;
@@ -139,7 +139,7 @@ public class SnapshotStatus implements ToXContentObject, Writeable {
      * Returns true if global state is included in the snapshot, false otherwise.
      * Can be null if this information is unknown.
      *
-     * @return the result
+     * @return the include global state
      */
     public Boolean includeGlobalState() {
         return includeGlobalState;
@@ -148,7 +148,7 @@ public class SnapshotStatus implements ToXContentObject, Writeable {
     /**
      * Returns list of snapshot shards
      *
-     * @return the result
+     * @return the shards
      */
     public List<SnapshotIndexShardStatus> getShards() {
         return shards;
@@ -166,7 +166,7 @@ public class SnapshotStatus implements ToXContentObject, Writeable {
     /**
      * Returns number of files in the snapshot
      *
-     * @return the result
+     * @return the stats
      */
     public SnapshotStats getStats() {
         return stats;

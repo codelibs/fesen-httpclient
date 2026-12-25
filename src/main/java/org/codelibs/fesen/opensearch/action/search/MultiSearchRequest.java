@@ -89,7 +89,7 @@ public class MultiSearchRequest extends ActionRequest implements CompositeIndice
      * same order as the search requests.
      *
      * @param request the request
-     * @return the result
+     * @return this instance
      */
     public MultiSearchRequest add(SearchRequest request) {
         requests.add(request);
@@ -100,7 +100,7 @@ public class MultiSearchRequest extends ActionRequest implements CompositeIndice
      * Sets how many search requests specified in this multi search requests are allowed to be ran concurrently.
      *
      * @param maxConcurrentSearchRequests the max concurrent search requests
-     * @return the result
+     * @return the max concurrent search requests
      */
     public MultiSearchRequest maxConcurrentSearchRequests(int maxConcurrentSearchRequests) {
         if (maxConcurrentSearchRequests < 1) {

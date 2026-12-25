@@ -212,7 +212,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
 
     /**
      * @deprecated Use {@link #script()} instead
-     * @return the result
+     * @return the script string
      */
     @Deprecated
     public String scriptString() {
@@ -228,7 +228,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * @param script the script
      * @param scriptType the script type
      * @param scriptParams the script params
-     * @return the result
+     * @return this instance
      */
     @Deprecated
     public UpdateRequest script(String script, ScriptType scriptType, @Nullable Map<String, Object> scriptParams) {
@@ -251,7 +251,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      *            The script parameters
      *
      * @deprecated Use {@link #script(Script)} instead
-     * @return the result
+     * @return this instance
      */
     @Deprecated
     public UpdateRequest script(
@@ -276,7 +276,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      *            An optional exclude (optionally wildcarded) pattern to filter
      *            the returned _source
      *
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest fetchSource(@Nullable String include, @Nullable String exclude) {
         FetchSourceContext context = this.fetchSourceContext == null ? FetchSourceContext.FETCH_SOURCE : this.fetchSourceContext;
@@ -298,7 +298,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      *            An optional list of exclude (optionally wildcarded) pattern to
      *            filter the returned _source
      *
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest fetchSource(@Nullable String[] includes, @Nullable String[] excludes) {
         FetchSourceContext context = this.fetchSourceContext == null ? FetchSourceContext.FETCH_SOURCE : this.fetchSourceContext;
@@ -310,7 +310,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * Indicates whether the response should contain the updated _source.
      *
      * @param fetchSource the fetch source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest fetchSource(boolean fetchSource) {
         FetchSourceContext context = this.fetchSourceContext == null ? FetchSourceContext.FETCH_SOURCE : this.fetchSourceContext;
@@ -322,7 +322,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * Gets the {@link FetchSourceContext} which defines how the _source should
      * be fetched.
      *
-     * @return the result
+     * @return the fetch source
      */
     public FetchSourceContext fetchSource() {
         return fetchSourceContext;
@@ -333,7 +333,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * See {@link ReplicationRequest#waitForActiveShards(ActiveShardCount)} for details.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest waitForActiveShards(ActiveShardCount waitForActiveShards) {
         this.waitForActiveShards = waitForActiveShards;
@@ -346,7 +346,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return the wait for active shards
      */
     public UpdateRequest waitForActiveShards(final int waitForActiveShards) {
         return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));
@@ -356,7 +356,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * Sets the doc to use for updates when a script is not specified.
      *
      * @param doc the doc
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest doc(IndexRequest doc) {
         this.doc = doc;
@@ -367,7 +367,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * Sets the doc to use for updates when a script is not specified.
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest doc(Map<String, Object> source) {
         safeDoc().source(source);
@@ -379,7 +379,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest doc(Map<String, Object> source, MediaType mediaType) {
         safeDoc().source(source, mediaType);
@@ -391,7 +391,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest doc(String source, MediaType mediaType) {
         safeDoc().source(source, mediaType);
@@ -403,7 +403,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest doc(byte[] source, MediaType mediaType) {
         safeDoc().source(source, mediaType);
@@ -417,7 +417,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * @param offset the offset
      * @param length the length
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest doc(byte[] source, int offset, int length, MediaType mediaType) {
         safeDoc().source(source, offset, length, mediaType);
@@ -430,7 +430,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      *
      * @param mediaType the media type
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest doc(MediaType mediaType, Object... source) {
         safeDoc().source(mediaType, source);
@@ -442,7 +442,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * DocumentMissingException is thrown.
      *
      * @param upsertRequest the upsert request
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest upsert(IndexRequest upsertRequest) {
         this.upsertRequest = upsertRequest;
@@ -453,7 +453,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * Sets the doc source of the update request to be used when the document does not exists.
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest upsert(XContentBuilder source) {
         safeUpsertRequest().source(source);
@@ -465,7 +465,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest upsert(Map<String, Object> source, MediaType mediaType) {
         safeUpsertRequest().source(source, mediaType);
@@ -477,7 +477,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest upsert(String source, MediaType mediaType) {
         safeUpsertRequest().source(source, mediaType);
@@ -489,7 +489,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest upsert(byte[] source, MediaType mediaType) {
         safeUpsertRequest().source(source, mediaType);
@@ -503,7 +503,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * @param offset the offset
      * @param length the length
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest upsert(byte[] source, int offset, int length, MediaType mediaType) {
         safeUpsertRequest().source(source, offset, length, mediaType);
@@ -515,7 +515,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      * includes field and value pairs.
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest upsert(Object... source) {
         safeUpsertRequest().source(source);
@@ -528,7 +528,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
      *
      * @param mediaType the media type
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public UpdateRequest upsert(MediaType mediaType, Object... source) {
         safeUpsertRequest().source(mediaType, source);
@@ -538,7 +538,7 @@ public class UpdateRequest extends InstanceShardOperationRequest<UpdateRequest>
     /**
      * Should this update attempt to detect if it is a noop? Defaults to true.
      *
-     * @return the result
+     * @return whether detect noop is set
      */
     public boolean detectNoop() {
         return detectNoop;

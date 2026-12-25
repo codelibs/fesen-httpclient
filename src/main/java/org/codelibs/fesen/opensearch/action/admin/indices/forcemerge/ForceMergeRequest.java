@@ -119,7 +119,7 @@ public class ForceMergeRequest extends BroadcastRequest<ForceMergeRequest> {
      * process to merge down to half the configured number of segments.
      *
      * @param maxNumSegments the max num segments
-     * @return the result
+     * @return this instance
      */
     public ForceMergeRequest maxNumSegments(int maxNumSegments) {
         this.maxNumSegments = maxNumSegments;
@@ -131,7 +131,7 @@ public class ForceMergeRequest extends BroadcastRequest<ForceMergeRequest> {
      * Defaults to full merging ({@code false}).
      *
      * @param onlyExpungeDeletes the only expunge deletes
-     * @return the result
+     * @return this instance
      */
     public ForceMergeRequest onlyExpungeDeletes(boolean onlyExpungeDeletes) {
         this.onlyExpungeDeletes = onlyExpungeDeletes;
@@ -142,7 +142,7 @@ public class ForceMergeRequest extends BroadcastRequest<ForceMergeRequest> {
      * Should flush be performed after the merge. Defaults to {@code true}.
      *
      * @param flush the flush
-     * @return the result
+     * @return this instance
      */
     public ForceMergeRequest flush(boolean flush) {
         this.flush = flush;

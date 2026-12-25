@@ -136,7 +136,7 @@ public class SliceBuilder implements Writeable, ToXContentObject {
     /**
      * The name of the field to slice against
      *
-     * @return the result
+     * @return the field
      */
     public String getField() {
         return this.field;
@@ -145,7 +145,7 @@ public class SliceBuilder implements Writeable, ToXContentObject {
     /**
      * The id of the slice.
      *
-     * @return the result
+     * @return the id
      */
     public int getId() {
         return id;
@@ -154,7 +154,7 @@ public class SliceBuilder implements Writeable, ToXContentObject {
     /**
      * The maximum number of slices.
      *
-     * @return the result
+     * @return the max
      */
     public int getMax() {
         return max;

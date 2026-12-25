@@ -118,7 +118,7 @@ public class QueryRescorerBuilder extends RescorerBuilder<QueryRescorerBuilder> 
     /**
      * Gets the original query weight for rescoring. The default is {@code 1.0}
      *
-     * @return the result
+     * @return the query weight
      */
     public float getQueryWeight() {
         return this.queryWeight;
@@ -127,7 +127,7 @@ public class QueryRescorerBuilder extends RescorerBuilder<QueryRescorerBuilder> 
     /**
      * Gets the original query weight for rescoring. The default is {@code 1.0}
      *
-     * @return the result
+     * @return the rescore query weight
      */
     public float getRescoreQueryWeight() {
         return this.rescoreQueryWeight;
@@ -136,7 +136,7 @@ public class QueryRescorerBuilder extends RescorerBuilder<QueryRescorerBuilder> 
     /**
      * Gets the original query score mode. The default is {@code total}
      *
-     * @return the result
+     * @return the score mode
      */
     public QueryRescoreMode getScoreMode() {
         return this.scoreMode;

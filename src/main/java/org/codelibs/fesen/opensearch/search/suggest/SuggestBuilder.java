@@ -91,7 +91,7 @@ public class SuggestBuilder implements Writeable, ToXContentObject {
     /**
      * Gets the global suggest text
      *
-     * @return the result
+     * @return the global text
      */
     @Nullable
     public String getGlobalText() {
@@ -102,7 +102,7 @@ public class SuggestBuilder implements Writeable, ToXContentObject {
      * Get all the <code>Suggestions</code> that were added to the global {@link SuggestBuilder},
      * together with their names
      *
-     * @return the result
+     * @return the suggestions
      */
     public Map<String, SuggestionBuilder<?>> getSuggestions() {
         return suggestions;

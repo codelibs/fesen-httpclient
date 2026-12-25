@@ -89,7 +89,7 @@ public class SearchScrollRequest extends ActionRequest implements ToXContentObje
      * If set, will enable scrolling of the search request for the specified timeout.
      *
      * @param keepAlive the keep alive
-     * @return the result
+     * @return the scroll
      */
     public SearchScrollRequest scroll(String keepAlive) {
         return scroll(new Scroll(TimeValue.parseTimeValue(keepAlive, null, getClass().getSimpleName() + ".keepAlive")));

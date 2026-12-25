@@ -139,7 +139,7 @@ public class MultiGetRequest extends ActionRequest
          * The routing associated with this document.
          *
          * @param routing the routing
-         * @return the result
+         * @return this instance
          */
         public Item routing(String routing) {
             this.routing = routing;
@@ -368,7 +368,7 @@ public class MultiGetRequest extends ActionRequest
      * will be used across different requests.
      *
      * @param preference the preference
-     * @return the result
+     * @return this instance
      */
     public MultiGetRequest preference(String preference) {
         this.preference = preference;

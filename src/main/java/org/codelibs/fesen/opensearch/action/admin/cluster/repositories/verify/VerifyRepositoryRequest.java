@@ -70,7 +70,7 @@ public class VerifyRepositoryRequest extends AcknowledgedRequest<VerifyRepositor
      * Sets the name of the repository to unregister.
      *
      * @param name name of the repository
-     * @return the result
+     * @return this instance
      */
     public VerifyRepositoryRequest name(String name) {
         this.name = name;

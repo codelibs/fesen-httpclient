@@ -69,7 +69,7 @@ public class CloseIndexRequestBuilder extends AcknowledgedRequestBuilder<CloseIn
      * to be active before returning.
      *
      * @param waitForActiveShards number of active shard copies to wait on
-     * @return the result
+     * @return this instance
      */
     public CloseIndexRequestBuilder setWaitForActiveShards(final ActiveShardCount waitForActiveShards) {
         request.waitForActiveShards(waitForActiveShards);
@@ -82,7 +82,7 @@ public class CloseIndexRequestBuilder extends AcknowledgedRequestBuilder<CloseIn
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public CloseIndexRequestBuilder setWaitForActiveShards(final int waitForActiveShards) {
         return setWaitForActiveShards(ActiveShardCount.from(waitForActiveShards));

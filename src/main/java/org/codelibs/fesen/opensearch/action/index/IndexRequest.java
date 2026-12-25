@@ -215,7 +215,7 @@ public class IndexRequest extends ReplicatedWriteRequest<IndexRequest> implement
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return the source
      */
     public IndexRequest source(byte[] source, MediaType mediaType) {
         return source(source, 0, source.length, mediaType);
@@ -229,7 +229,7 @@ public class IndexRequest extends ReplicatedWriteRequest<IndexRequest> implement
      * @param offset    The offset in the byte array
      * @param length    The length of the data
      * @param mediaType The data format over the wire
-     * @return the result
+     * @return the source
      */
     public IndexRequest source(byte[] source, int offset, int length, MediaType mediaType) {
         return source(new BytesArray(source, offset, length), mediaType);

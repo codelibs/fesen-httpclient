@@ -240,7 +240,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
     /**
      * Returns list of indices that should be restored from snapshot
      *
-     * @return the result
+     * @return the indices
      */
     public String[] indices() {
         return indices;
@@ -298,7 +298,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      * See {@link #renamePattern(String)} for more information.
      *
      * @param renameReplacement rename replacement
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequest renameReplacement(String renameReplacement) {
         this.renameReplacement = renameReplacement;
@@ -344,7 +344,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      * See {@link #renameAliasPattern(String)} for more information.
      *
      * @param renameAliasReplacement rename replacement
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequest renameAliasReplacement(String renameAliasReplacement) {
         this.renameAliasReplacement = renameAliasReplacement;
@@ -384,7 +384,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      * Sets the list of index settings and index settings groups that shouldn't be restored from snapshot
      *
      * @param ignoreIndexSettings the ignore index settings
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequest ignoreIndexSettings(String... ignoreIndexSettings) {
         this.ignoreIndexSettings = ignoreIndexSettings;
@@ -395,7 +395,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      * Sets the list of index settings and index settings groups that shouldn't be restored from snapshot
      *
      * @param ignoreIndexSettings the ignore index settings
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequest ignoreIndexSettings(List<String> ignoreIndexSettings) {
         this.ignoreIndexSettings = ignoreIndexSettings.toArray(new String[0]);
@@ -405,7 +405,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
     /**
      * Returns the list of index settings and index settings groups that shouldn't be restored from snapshot
      *
-     * @return the result
+     * @return the ignore index settings
      */
     public String[] ignoreIndexSettings() {
         return ignoreIndexSettings;
@@ -457,7 +457,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      * Sets settings that should be added/changed in all restored indices
      *
      * @param settings the settings
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequest indexSettings(Settings settings) {
         this.indexSettings = settings;
@@ -468,7 +468,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      * Sets settings that should be added/changed in all restored indices
      *
      * @param settings the settings
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequest indexSettings(Settings.Builder settings) {
         this.indexSettings = settings.build();
@@ -480,7 +480,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      *
      * @param source the source
      * @param xContentType the x content type
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequest indexSettings(String source, XContentType xContentType) {
         this.indexSettings = Settings.builder().loadFromSource(source, xContentType).build();
@@ -491,7 +491,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      * Sets settings that should be added/changed in all restored indices
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequest indexSettings(Map<String, Object> source) {
         this.indexSettings = Settings.builder().loadFromMap(source).build();
@@ -501,7 +501,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
     /**
      * Returns settings that should be added/changed in all restored indices
      *
-     * @return the result
+     * @return the index settings
      */
     public Settings indexSettings() {
         return this.indexSettings;
@@ -511,7 +511,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      * Sets the storage type for this request.
      *
      * @param storageType the storage type
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequest storageType(StorageType storageType) {
         this.storageType = storageType;
@@ -522,7 +522,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      * Gets the storage type for this request. {@link StorageType#LOCAL} is the
      * implicit default if not overridden.
      *
-     * @return the result
+     * @return the storage type
      */
     public StorageType storageType() {
         return storageType;
@@ -532,7 +532,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      * Sets Source Remote Store Repository for all the restored indices
      *
      * @param sourceRemoteStoreRepository name of the remote store repository that should be used for all restored indices.
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequest setSourceRemoteStoreRepository(String sourceRemoteStoreRepository) {
         this.sourceRemoteStoreRepository = sourceRemoteStoreRepository;
@@ -543,7 +543,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
      * Sets Source Remote Translog Repository for all the restored indices
      *
      * @param sourceRemoteTranslogRepository name of the remote translog repository that should be used for all restored indices.
-     * @return the result
+     * @return this instance
      */
     public RestoreSnapshotRequest setSourceRemoteTranslogRepository(String sourceRemoteTranslogRepository) {
         this.sourceRemoteTranslogRepository = sourceRemoteTranslogRepository;
@@ -604,7 +604,7 @@ public class RestoreSnapshotRequest extends ClusterManagerNodeRequest<RestoreSna
     /**
      * Returns whether matching restored indices are attached to their data stream.
      *
-     * @return the result
+     * @return whether attach to data stream is set
      */
     public boolean attachToDataStream() {
         return attachToDataStream;

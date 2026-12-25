@@ -150,7 +150,7 @@ public class RolloverRequestBuilder extends ClusterManagerNodeOperationRequestBu
      * determine if the requisite shard copies were all started before returning or timing out.
      *
      * @param waitForActiveShards number of active shard copies to wait on
-     * @return the result
+     * @return this instance
      */
     public RolloverRequestBuilder waitForActiveShards(ActiveShardCount waitForActiveShards) {
         this.request.getCreateIndexRequest().waitForActiveShards(waitForActiveShards);
@@ -163,7 +163,7 @@ public class RolloverRequestBuilder extends ClusterManagerNodeOperationRequestBu
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public RolloverRequestBuilder waitForActiveShards(final int waitForActiveShards) {
         return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));

@@ -79,7 +79,7 @@ public class NodesStatsRequest extends BaseNodesRequest<NodesStatsRequest> {
     /**
      * Clears all the request flags.
      *
-     * @return the result
+     * @return this instance
      */
     public NodesStatsRequest clear() {
         this.indices.clear();
@@ -91,7 +91,7 @@ public class NodesStatsRequest extends BaseNodesRequest<NodesStatsRequest> {
      * Should indices stats be returned.
      *
      * @param indices the indices
-     * @return the result
+     * @return the indices
      */
     public NodesStatsRequest indices(boolean indices) {
         if (indices) {
@@ -106,7 +106,7 @@ public class NodesStatsRequest extends BaseNodesRequest<NodesStatsRequest> {
      * Remove metric
      *
      * @param metric the metric
-     * @return the result
+     * @return the remove metric
      */
     public NodesStatsRequest removeMetric(String metric) {
         if (Metric.allMetrics().contains(metric) == false) {

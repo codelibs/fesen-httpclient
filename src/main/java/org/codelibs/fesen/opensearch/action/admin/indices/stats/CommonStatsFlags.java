@@ -134,7 +134,7 @@ public class CommonStatsFlags implements Writeable, Cloneable {
      * when enabled.
      *
      * @param groups the groups
-     * @return the result
+     * @return this instance
      */
     public CommonStatsFlags groups(String... groups) {
         this.groups = groups;
@@ -146,7 +146,7 @@ public class CommonStatsFlags implements Writeable, Cloneable {
      * when enabled.
      *
      * @param fieldDataFields the field data fields
-     * @return the result
+     * @return this instance
      */
     public CommonStatsFlags fieldDataFields(String... fieldDataFields) {
         this.fieldDataFields = fieldDataFields;

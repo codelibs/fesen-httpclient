@@ -265,7 +265,7 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
     /**
      * If this is a nested hit then nested reference information is returned otherwise <code>null</code> is returned.
      *
-     * @return the result
+     * @return the nested identity
      */
     public NestedIdentity getNestedIdentity() {
         return nestedIdentity;
@@ -275,7 +275,7 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
      * Is the source available or not. A source with no fields will return true. This will return false if {@code fields} doesn't contain
      * {@code _source} or if source is disabled in the mapping.
      *
-     * @return the result
+     * @return whether source is set
      */
     public boolean hasSource() {
         return source != null;
@@ -310,7 +310,7 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
      * A map of hit fields (from field name to hit fields) if additional fields
      * were required to be loaded.
      *
-     * @return the result
+     * @return the meta fields
      */
     public Map<String, DocumentField> getMetaFields() {
         if (!metaFields.isEmpty()) {
@@ -326,7 +326,7 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
      * A map of hit fields (from field name to hit fields) if additional fields
      * were required to be loaded.
      *
-     * @return the result
+     * @return the document fields
      */
     public Map<String, DocumentField> getDocumentFields() {
         if (!documentFields.isEmpty()) {
@@ -341,7 +341,7 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
     /**
      * The shard of the search hit.
      *
-     * @return the result
+     * @return the shard
      */
     public SearchShardTarget getShard() {
         return shard;
@@ -350,7 +350,7 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
     /**
      * Returns the cluster alias this hit comes from or null if it comes from a local cluster
      *
-     * @return the result
+     * @return the cluster alias
      */
     public String getClusterAlias() {
         return clusterAlias;
@@ -1263,7 +1263,7 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
         /**
          * Returns the nested field in the source this hit originates from
          *
-         * @return the result
+         * @return the field
          */
         public Text getField() {
             return field;
@@ -1272,7 +1272,7 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
         /**
          * Returns the offset in the nested array of objects in the source this hit
          *
-         * @return the result
+         * @return the offset
          */
         public int getOffset() {
             return offset;
@@ -1283,7 +1283,7 @@ public final class SearchHit implements Writeable, ToXContentObject, Iterable<Do
          * <p>
          * In the case of mappings with multiple levels of nested object fields
          *
-         * @return the result
+         * @return the child
          */
         public NestedIdentity getChild() {
             return child;

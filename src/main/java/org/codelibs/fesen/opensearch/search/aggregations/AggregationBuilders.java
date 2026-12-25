@@ -113,7 +113,7 @@ public class AggregationBuilders {
      * Create a new {@link Avg} aggregation with the given name.
      *
      * @param name the name
-     * @return the result
+     * @return this instance
      */
     public static WeightedAvgAggregationBuilder weightedAvg(String name) {
         return new WeightedAvgAggregationBuilder(name);
@@ -124,7 +124,7 @@ public class AggregationBuilders {
      *
      * @param name the name
      * @param filters the filters
-     * @return the result
+     * @return this instance
      */
     public static FiltersAggregationBuilder filters(String name, KeyedFilter... filters) {
         return new FiltersAggregationBuilder(name, filters);
@@ -135,7 +135,7 @@ public class AggregationBuilders {
      *
      * @param name the name
      * @param filters the filters
-     * @return the result
+     * @return this instance
      */
     public static FiltersAggregationBuilder filters(String name, QueryBuilder... filters) {
         return new FiltersAggregationBuilder(name, filters);
@@ -146,7 +146,7 @@ public class AggregationBuilders {
      *
      * @param name the name
      * @param filters the filters
-     * @return the result
+     * @return this instance
      */
     public static AdjacencyMatrixAggregationBuilder adjacencyMatrix(String name, Map<String, QueryBuilder> filters) {
         return new AdjacencyMatrixAggregationBuilder(name, filters);
@@ -158,7 +158,7 @@ public class AggregationBuilders {
      * @param name the name
      * @param separator the separator
      * @param filters the filters
-     * @return the result
+     * @return this instance
      */
     public static AdjacencyMatrixAggregationBuilder adjacencyMatrix(String name, String separator, Map<String, QueryBuilder> filters) {
         return new AdjacencyMatrixAggregationBuilder(name, separator, filters);
@@ -168,7 +168,7 @@ public class AggregationBuilders {
      * Create a new {@link Sampler} aggregation with the given name.
      *
      * @param name the name
-     * @return the result
+     * @return this instance
      */
     public static DiversifiedAggregationBuilder diversifiedSampler(String name) {
         return new DiversifiedAggregationBuilder(name);
@@ -179,7 +179,7 @@ public class AggregationBuilders {
      *
      * @param name the name
      * @param path the path
-     * @return the result
+     * @return this instance
      */
     public static NestedAggregationBuilder nested(String name, String path) {
         return new NestedAggregationBuilder(name, path);
@@ -189,7 +189,7 @@ public class AggregationBuilders {
      * Create a new {@link ReverseNested} aggregation with the given name.
      *
      * @param name the name
-     * @return the result
+     * @return this instance
      */
     public static ReverseNestedAggregationBuilder reverseNested(String name) {
         return new ReverseNestedAggregationBuilder(name);
@@ -200,7 +200,7 @@ public class AggregationBuilders {
      *
      * @param name the name
      * @param origin the origin
-     * @return the result
+     * @return this instance
      */
     public static GeoDistanceAggregationBuilder geoDistance(String name, GeoPoint origin) {
         return new GeoDistanceAggregationBuilder(name, origin);
@@ -211,7 +211,7 @@ public class AggregationBuilders {
      *
      * @param name the name
      * @param fieldName the field name
-     * @return the result
+     * @return this instance
      */
     public static SignificantTextAggregationBuilder significantText(String name, String fieldName) {
         return new SignificantTextAggregationBuilder(name, fieldName);
@@ -221,7 +221,7 @@ public class AggregationBuilders {
      * Create a new median absolute deviation aggregation with the given name
      *
      * @param name the name
-     * @return the result
+     * @return this instance
      */
     public static MedianAbsoluteDeviationAggregationBuilder medianAbsoluteDeviation(String name) {
         return new MedianAbsoluteDeviationAggregationBuilder(name);
@@ -231,7 +231,7 @@ public class AggregationBuilders {
      * Create a new {@link GeoCentroid} aggregation with the given name.
      *
      * @param name the name
-     * @return the result
+     * @return this instance
      */
     public static GeoCentroidAggregationBuilder geoCentroid(String name) {
         return new GeoCentroidAggregationBuilder(name);
@@ -242,7 +242,7 @@ public class AggregationBuilders {
      *
      * @param name the name
      * @param sources the sources
-     * @return the result
+     * @return this instance
      */
     public static CompositeAggregationBuilder composite(String name, List<CompositeValuesSourceBuilder<?>> sources) {
         return new CompositeAggregationBuilder(name, sources);
@@ -252,7 +252,7 @@ public class AggregationBuilders {
      * Create a new {@link MultiTermsAggregationBuilder} aggregation with the given name.
      *
      * @param name the name
-     * @return the result
+     * @return this instance
      */
     public static MultiTermsAggregationBuilder multiTerms(String name) {
         return new MultiTermsAggregationBuilder(name);

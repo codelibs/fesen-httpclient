@@ -64,7 +64,7 @@ public class ExplainRequestBuilder extends SingleShardOperationRequestBuilder<Ex
      * Sets the id to get a score explanation for.
      *
      * @param id the id
-     * @return the result
+     * @return this instance
      */
     public ExplainRequestBuilder setId(String id) {
         request().id(id);
@@ -75,7 +75,7 @@ public class ExplainRequestBuilder extends SingleShardOperationRequestBuilder<Ex
      * Sets the routing for sharding.
      *
      * @param routing the routing
-     * @return the result
+     * @return this instance
      */
     public ExplainRequestBuilder setRouting(String routing) {
         request().routing(routing);
@@ -86,7 +86,7 @@ public class ExplainRequestBuilder extends SingleShardOperationRequestBuilder<Ex
      * Sets the shard preference.
      *
      * @param preference the preference
-     * @return the result
+     * @return this instance
      */
     public ExplainRequestBuilder setPreference(String preference) {
         request().preference(preference);
@@ -97,7 +97,7 @@ public class ExplainRequestBuilder extends SingleShardOperationRequestBuilder<Ex
      * Explicitly specify the stored fields that will be returned for the explained document. By default, nothing is returned.
      *
      * @param fields the fields
-     * @return the result
+     * @return this instance
      */
     public ExplainRequestBuilder setStoredFields(String... fields) {
         request.storedFields(fields);
@@ -108,7 +108,7 @@ public class ExplainRequestBuilder extends SingleShardOperationRequestBuilder<Ex
      * Indicates whether the response should contain the stored _source
      *
      * @param fetch the fetch
-     * @return the result
+     * @return this instance
      */
     public ExplainRequestBuilder setFetchSource(boolean fetch) {
         FetchSourceContext fetchSourceContext = request.fetchSourceContext() != null
@@ -124,7 +124,7 @@ public class ExplainRequestBuilder extends SingleShardOperationRequestBuilder<Ex
      *
      * @param include An optional include (optionally wildcarded) pattern to filter the returned _source
      * @param exclude An optional exclude (optionally wildcarded) pattern to filter the returned _source
-     * @return the result
+     * @return this instance
      */
     public ExplainRequestBuilder setFetchSource(@Nullable String include, @Nullable String exclude) {
         return setFetchSource(
@@ -139,7 +139,7 @@ public class ExplainRequestBuilder extends SingleShardOperationRequestBuilder<Ex
      *
      * @param includes An optional list of include (optionally wildcarded) pattern to filter the returned _source
      * @param excludes An optional list of exclude (optionally wildcarded) pattern to filter the returned _source
-     * @return the result
+     * @return this instance
      */
     public ExplainRequestBuilder setFetchSource(@Nullable String[] includes, @Nullable String[] excludes) {
         FetchSourceContext fetchSourceContext = request.fetchSourceContext() != null

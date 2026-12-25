@@ -115,7 +115,7 @@ public class BulkResponse extends ActionResponse implements Iterable<BulkItemRes
     /**
      * If ingest is enabled returns the bulk ingest preprocessing time, otherwise 0 is returned.
      *
-     * @return the result
+     * @return the ingest took
      */
     public TimeValue getIngestTook() {
         return new TimeValue(ingestTookInMillis);

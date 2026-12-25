@@ -61,7 +61,7 @@ public class FieldCapabilitiesIndexResponse extends ActionResponse implements Wr
     /**
      * Get the index name
      *
-     * @return the result
+     * @return the index name
      */
     public String getIndexName() {
         return indexName;
@@ -79,7 +79,7 @@ public class FieldCapabilitiesIndexResponse extends ActionResponse implements Wr
     /**
      * Get the field capabilities map
      *
-     * @return the result
+     * @return the get
      */
     public Map<String, IndexFieldCapabilities> get() {
         return responseMap;
@@ -90,7 +90,7 @@ public class FieldCapabilitiesIndexResponse extends ActionResponse implements Wr
      * Get the field capabilities for the provided {@code field}
      *
      * @param field the field
-     * @return the result
+     * @return the field
      */
     public IndexFieldCapabilities getField(String field) {
         return responseMap.get(field);

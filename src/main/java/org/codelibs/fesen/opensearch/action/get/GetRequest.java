@@ -114,7 +114,7 @@ public class GetRequest extends SingleShardRequest<GetRequest> implements Realti
      * to {@code false}.
      *
      * @param refresh the refresh
-     * @return the result
+     * @return this instance
      */
     public GetRequest refresh(boolean refresh) {
         this.refresh = refresh;
@@ -136,7 +136,7 @@ public class GetRequest extends SingleShardRequest<GetRequest> implements Realti
      * Sets the versioning type. Defaults to {@link org.codelibs.fesen.opensearch.index.VersionType#INTERNAL}.
      *
      * @param versionType the version type
-     * @return the result
+     * @return this instance
      */
     public GetRequest versionType(VersionType versionType) {
         this.versionType = versionType;

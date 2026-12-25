@@ -87,7 +87,7 @@ public class ClusterAllocationExplainRequest extends ClusterManagerNodeRequest<C
      * Returns the node holding the replica shard to be explained.  Returns {@code null} if any replica shard
      * can be explained.
      *
-     * @return the result
+     * @return the current node
      */
     @Nullable
     public String getCurrentNode() {

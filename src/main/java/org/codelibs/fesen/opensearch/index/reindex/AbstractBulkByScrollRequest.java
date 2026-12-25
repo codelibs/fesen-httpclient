@@ -165,7 +165,7 @@ public abstract class AbstractBulkByScrollRequest<Self extends AbstractBulkByScr
      * Maximum number of processed documents. Defaults to -1 meaning process all
      * documents.
      * @deprecated please use getMaxDocs() instead.
-     * @return the result
+     * @return the size
      */
     @Deprecated
     public int getSize() {
@@ -178,7 +178,7 @@ public abstract class AbstractBulkByScrollRequest<Self extends AbstractBulkByScr
      *
      * @deprecated please use setMaxDocs(int) instead.
      * @param size the size
-     * @return the result
+     * @return this instance
      */
     @Deprecated
     public Self setSize(int size) {
@@ -189,7 +189,7 @@ public abstract class AbstractBulkByScrollRequest<Self extends AbstractBulkByScr
      * Timeout to wait for the shards on to be available for each bulk request?
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     public Self setTimeout(String timeout) {
         this.timeout = TimeValue.parseTimeValue(timeout, this.timeout, getClass().getSimpleName() + ".timeout");
@@ -199,7 +199,7 @@ public abstract class AbstractBulkByScrollRequest<Self extends AbstractBulkByScr
     /**
      * Initial delay after a rejection before retrying request.
      *
-     * @return the result
+     * @return the retry backoff initial time
      */
     public TimeValue getRetryBackoffInitialTime() {
         return retryBackoffInitialTime;
@@ -208,7 +208,7 @@ public abstract class AbstractBulkByScrollRequest<Self extends AbstractBulkByScr
     /**
      * Total number of retries attempted for rejections.
      *
-     * @return the result
+     * @return the max retries
      */
     public int getMaxRetries() {
         return maxRetries;
@@ -218,7 +218,7 @@ public abstract class AbstractBulkByScrollRequest<Self extends AbstractBulkByScr
      * Set scroll timeout for {@link SearchRequest}
      *
      * @param keepAlive the keep alive
-     * @return the result
+     * @return this instance
      */
     public Self setScroll(TimeValue keepAlive) {
         searchRequest.scroll(new Scroll(keepAlive));
@@ -228,7 +228,7 @@ public abstract class AbstractBulkByScrollRequest<Self extends AbstractBulkByScr
     /**
      * Get scroll timeout
      *
-     * @return the result
+     * @return the scroll time
      */
     public TimeValue getScrollTime() {
         return searchRequest.scroll().keepAlive();

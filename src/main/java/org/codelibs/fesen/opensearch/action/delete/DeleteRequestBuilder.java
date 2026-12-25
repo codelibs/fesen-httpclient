@@ -65,7 +65,7 @@ public class DeleteRequestBuilder extends ReplicationRequestBuilder<DeleteReques
      * and not the id.
      *
      * @param routing the routing
-     * @return the result
+     * @return this instance
      */
     public DeleteRequestBuilder setRouting(String routing) {
         request.routing(routing);
@@ -77,7 +77,7 @@ public class DeleteRequestBuilder extends ReplicationRequestBuilder<DeleteReques
      * version exists and no changes happened on the doc since then.
      *
      * @param version the version
-     * @return the result
+     * @return this instance
      */
     public DeleteRequestBuilder setVersion(long version) {
         request.version(version);
@@ -88,7 +88,7 @@ public class DeleteRequestBuilder extends ReplicationRequestBuilder<DeleteReques
      * Sets the type of versioning to use. Defaults to {@link VersionType#INTERNAL}.
      *
      * @param versionType the version type
-     * @return the result
+     * @return this instance
      */
     public DeleteRequestBuilder setVersionType(VersionType versionType) {
         request.versionType(versionType);

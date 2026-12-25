@@ -68,7 +68,7 @@ public class PutMappingRequestBuilder extends AcknowledgedRequestBuilder<
      * The mapping source definition.
      *
      * @param mappingSource the mapping source
-     * @return the result
+     * @return this instance
      */
     public PutMappingRequestBuilder setSource(Map mappingSource) {
         request.source(mappingSource);
@@ -80,7 +80,7 @@ public class PutMappingRequestBuilder extends AcknowledgedRequestBuilder<
      * ("field1", "type=string,store=true").
      *
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public PutMappingRequestBuilder setSource(String... source) {
         request.source(source);

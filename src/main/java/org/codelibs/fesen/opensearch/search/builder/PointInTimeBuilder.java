@@ -101,7 +101,7 @@ public final class PointInTimeBuilder implements Writeable, ToXContentObject {
     /**
      * Returns the id of this point in time
      *
-     * @return the result
+     * @return the id
      */
     public String getId() {
         return id;

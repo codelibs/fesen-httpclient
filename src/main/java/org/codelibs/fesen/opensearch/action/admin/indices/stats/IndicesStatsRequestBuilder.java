@@ -67,7 +67,7 @@ public class IndicesStatsRequestBuilder extends BroadcastOperationRequestBuilder
     /**
      * Sets all flags to return all stats.
      *
-     * @return the result
+     * @return this instance
      */
     public IndicesStatsRequestBuilder all() {
         request.all();
@@ -77,7 +77,7 @@ public class IndicesStatsRequestBuilder extends BroadcastOperationRequestBuilder
     /**
      * Clears all stats.
      *
-     * @return the result
+     * @return this instance
      */
     public IndicesStatsRequestBuilder clear() {
         request.clear();
@@ -88,7 +88,7 @@ public class IndicesStatsRequestBuilder extends BroadcastOperationRequestBuilder
      * Sets timeout of request.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     public final IndicesStatsRequestBuilder setTimeout(TimeValue timeout) {
         request.timeout(timeout);

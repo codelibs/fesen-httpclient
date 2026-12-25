@@ -75,7 +75,7 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
      * to be set.
      *
      * @param field the field
-     * @return the result
+     * @return this instance
      */
     public AnalyzeRequestBuilder setField(String field) {
         request.field(field);
@@ -87,7 +87,7 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
      * analyzer.
      *
      * @param tokenizer the tokenizer
-     * @return the result
+     * @return this instance
      */
     public AnalyzeRequestBuilder setTokenizer(String tokenizer) {
         request.tokenizer(tokenizer);
@@ -99,7 +99,7 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
      * analyzer.
      *
      * @param tokenizer the tokenizer
-     * @return the result
+     * @return this instance
      */
     public AnalyzeRequestBuilder setTokenizer(Map<String, ?> tokenizer) {
         request.tokenizer(tokenizer);
@@ -110,7 +110,7 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
      * Add token filter setting that will be used on top of a tokenizer provided.
      *
      * @param tokenFilter the token filter
-     * @return the result
+     * @return this instance
      */
     public AnalyzeRequestBuilder addTokenFilter(Map<String, ?> tokenFilter) {
         request.addTokenFilter(tokenFilter);
@@ -121,7 +121,7 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
      * Add a name of token filter that will be used on top of a tokenizer provided.
      *
      * @param tokenFilter the token filter
-     * @return the result
+     * @return this instance
      */
     public AnalyzeRequestBuilder addTokenFilter(String tokenFilter) {
         request.addTokenFilter(tokenFilter);
@@ -132,7 +132,7 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
      * Add char filter setting that will be used on top of a tokenizer provided.
      *
      * @param charFilter the char filter
-     * @return the result
+     * @return this instance
      */
     public AnalyzeRequestBuilder addCharFilter(Map<String, ?> charFilter) {
         request.addCharFilter(charFilter);
@@ -143,7 +143,7 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
      * Add a name of char filter that will be used before the tokenizer.
      *
      * @param tokenFilter the token filter
-     * @return the result
+     * @return this instance
      */
     public AnalyzeRequestBuilder addCharFilter(String tokenFilter) {
         request.addCharFilter(tokenFilter);
@@ -154,7 +154,7 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
      * Sets explain
      *
      * @param explain the explain
-     * @return the result
+     * @return this instance
      */
     public AnalyzeRequestBuilder setExplain(boolean explain) {
         request.explain(explain);
@@ -165,7 +165,7 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
      * Sets attributes that will include results
      *
      * @param attributes the attributes
-     * @return the result
+     * @return this instance
      */
     public AnalyzeRequestBuilder setAttributes(String... attributes) {
         request.attributes(attributes);
@@ -176,7 +176,7 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
      * Sets texts to analyze
      *
      * @param texts the texts
-     * @return the result
+     * @return this instance
      */
     public AnalyzeRequestBuilder setText(String... texts) {
         request.text(texts);
@@ -187,7 +187,7 @@ public class AnalyzeRequestBuilder extends SingleShardOperationRequestBuilder<
      * Instead of setting the analyzer and tokenizer, sets the normalizer as name
      *
      * @param normalizer the normalizer
-     * @return the result
+     * @return this instance
      */
     public AnalyzeRequestBuilder setNormalizer(String normalizer) {
         request.normalizer(normalizer);

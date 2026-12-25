@@ -38,7 +38,7 @@ public class RemoteStoreStatsRequestBuilder extends BroadcastOperationRequestBui
      * Sets timeout of request.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     public final RemoteStoreStatsRequestBuilder setTimeout(TimeValue timeout) {
         request.timeout(timeout);
@@ -49,7 +49,7 @@ public class RemoteStoreStatsRequestBuilder extends BroadcastOperationRequestBui
      * Sets local shards preference of request.
      *
      * @param local the local
-     * @return the result
+     * @return this instance
      */
     public final RemoteStoreStatsRequestBuilder setLocal(boolean local) {
         request.local(local);

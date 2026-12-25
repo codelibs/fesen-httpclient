@@ -81,7 +81,7 @@ public class IndexRequestBuilder extends ReplicationRequestBuilder<IndexRequest,
      * and not the id.
      *
      * @param routing the routing
-     * @return the result
+     * @return this instance
      */
     public IndexRequestBuilder setRouting(String routing) {
         request.routing(routing);
@@ -93,7 +93,7 @@ public class IndexRequestBuilder extends ReplicationRequestBuilder<IndexRequest,
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public IndexRequestBuilder setSource(BytesReference source, MediaType mediaType) {
         request.source(source, mediaType);
@@ -105,7 +105,7 @@ public class IndexRequestBuilder extends ReplicationRequestBuilder<IndexRequest,
      *
      * @param source the source
      * @param mediaType the media type
-     * @return the result
+     * @return this instance
      */
     public IndexRequestBuilder setSource(byte[] source, MediaType mediaType) {
         request.source(source, mediaType);
@@ -120,7 +120,7 @@ public class IndexRequestBuilder extends ReplicationRequestBuilder<IndexRequest,
      * @param offset The offset in the byte array
      * @param length The length of the data
      * @param mediaType The type/format of the source
-     * @return the result
+     * @return this instance
      */
     public IndexRequestBuilder setSource(byte[] source, int offset, int length, MediaType mediaType) {
         request.source(source, offset, length, mediaType);
@@ -137,7 +137,7 @@ public class IndexRequestBuilder extends ReplicationRequestBuilder<IndexRequest,
      *
      * @param mediaType the media type
      * @param source the source
-     * @return the result
+     * @return this instance
      */
     public IndexRequestBuilder setSource(MediaType mediaType, Object... source) {
         request.source(mediaType, source);
@@ -149,7 +149,7 @@ public class IndexRequestBuilder extends ReplicationRequestBuilder<IndexRequest,
      * version exists and no changes happened on the doc since then.
      *
      * @param version the version
-     * @return the result
+     * @return this instance
      */
     public IndexRequestBuilder setVersion(long version) {
         request.version(version);
@@ -160,7 +160,7 @@ public class IndexRequestBuilder extends ReplicationRequestBuilder<IndexRequest,
      * Sets the versioning type. Defaults to {@link VersionType#INTERNAL}.
      *
      * @param versionType the version type
-     * @return the result
+     * @return this instance
      */
     public IndexRequestBuilder setVersionType(VersionType versionType) {
         request.versionType(versionType);
@@ -171,7 +171,7 @@ public class IndexRequestBuilder extends ReplicationRequestBuilder<IndexRequest,
      * Sets the require_alias flag
      *
      * @param requireAlias the require alias
-     * @return the result
+     * @return this instance
      */
     public IndexRequestBuilder setRequireAlias(boolean requireAlias) {
         request.setRequireAlias(requireAlias);

@@ -402,7 +402,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * A static factory method to construct a new search source.
      *
-     * @return the result
+     * @return this instance
      */
     public static SearchSourceBuilder searchSource() {
         return new SearchSourceBuilder();
@@ -411,7 +411,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * A static factory method to construct new search highlights.
      *
-     * @return the result
+     * @return this instance
      */
     public static HighlightBuilder highlight() {
         return new HighlightBuilder();
@@ -423,7 +423,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * always executed as last filtering mechanism.
      *
      * @param postFilter the post filter
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder postFilter(QueryBuilder postFilter) {
         this.postQueryBuilder = postFilter;
@@ -433,7 +433,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * Gets the post filter for this request
      *
-     * @return the result
+     * @return this instance
      */
     public QueryBuilder postFilter() {
         return postQueryBuilder;
@@ -443,7 +443,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Indicates whether each search hit will be returned with an explanation of
      * the hit (ranking)
      *
-     * @return the result
+     * @return the explain
      */
     public Boolean explain() {
         return explain;
@@ -453,7 +453,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Indicates whether the document's version will be included in the search
      * hits.
      *
-     * @return the result
+     * @return the version
      */
     public Boolean version() {
         return version;
@@ -462,7 +462,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * Gets the timeout to control how long search is allowed to take.
      *
-     * @return the result
+     * @return the timeout
      */
     public TimeValue timeout() {
         return timeout;
@@ -471,7 +471,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * Gets the number of documents to terminate after collecting.
      *
-     * @return the result
+     * @return the terminate after
      */
     public int terminateAfter() {
         return terminateAfter;
@@ -482,7 +482,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Defaults to {@code false}.
      *
      * @param trackScores the track scores
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder trackScores(boolean trackScores) {
         this.trackScores = trackScores;
@@ -494,7 +494,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Defaults to {@code false}.
      *
      * @param includeNamedQueriesScore the include named queries score
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder includeNamedQueriesScores(boolean includeNamedQueriesScore) {
         this.includeNamedQueriesScore = includeNamedQueriesScore;
@@ -504,7 +504,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * Indicates whether scores will be returned as part of every search matched query.s
      *
-     * @return the result
+     * @return whether include named queries score is set
      */
     public boolean includeNamedQueriesScore() {
         return includeNamedQueriesScore != null && includeNamedQueriesScore;
@@ -513,7 +513,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * Indicates whether scores will be tracked for this request.
      *
-     * @return the result
+     * @return whether track scores is set
      */
     public boolean trackScores() {
         return trackScores;
@@ -524,7 +524,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * of the main query.
      *
      * @param builder the builder
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder slice(SliceBuilder builder) {
         this.sliceBuilder = builder;
@@ -544,7 +544,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Add an aggregation to perform as part of the search.
      *
      * @param aggregation the aggregation
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder aggregation(PipelineAggregationBuilder aggregation) {
         if (aggregations == null) {
@@ -557,7 +557,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * Gets the highlighter builder for this request.
      *
-     * @return the result
+     * @return this instance
      */
     public HighlightBuilder highlighter() {
         return highlightBuilder;
@@ -577,7 +577,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * Gets the suggester builder for this request.
      *
-     * @return the result
+     * @return this instance
      */
     public SuggestBuilder suggest() {
         return suggestBuilder;
@@ -587,7 +587,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Should the query be profiled. Defaults to {@code false}
      *
      * @param profile the profile
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder profile(boolean profile) {
         this.profile = profile;
@@ -598,7 +598,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Return whether to profile query execution, or {@code null} if
      * unspecified.
      *
-     * @return the result
+     * @return whether profile is set
      */
     public boolean profile() {
         return profile;
@@ -608,7 +608,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Indicate how the _source should be fetched.
      *
      * @param fetchSourceContext the fetch source context
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder fetchSource(@Nullable FetchSourceContext fetchSourceContext) {
         this.fetchSourceContext = fetchSourceContext;
@@ -619,7 +619,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Indicates how the stored fields should be fetched.
      *
      * @param context the context
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder storedFields(StoredFieldsContext context) {
         storedFieldsContext = context;
@@ -629,7 +629,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * Gets the docvalue fields.
      *
-     * @return the result
+     * @return the doc value fields
      */
     public List<FieldAndFormat> docValueFields() {
         return docValueFields;
@@ -641,7 +641,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      *
      * @param name the name
      * @param format the format
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder docValueField(String name, @Nullable String format) {
         if (docValueFields == null) {
@@ -656,7 +656,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * search request.
      *
      * @param name the name
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder docValueField(String name) {
         return docValueField(name, null);
@@ -665,7 +665,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * Gets the fields to load and return as part of the search request.
      *
-     * @return the result
+     * @return the fetch fields
      */
     public List<FieldAndFormat> fetchFields() {
         return fetchFields;
@@ -675,7 +675,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Adds a field to load and return as part of the search request.
      *
      * @param name the name
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder fetchField(String name) {
         return fetchField(name, null);
@@ -685,7 +685,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Adds a field to load and return as part of the search request.
      * @param name the field name.
      * @param format an optional format string used when formatting values, for example a date format.
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder fetchField(String name, @Nullable String format) {
         if (fetchFields == null) {
@@ -703,7 +703,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * @param script
      *            The script
      *
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder scriptField(String name, Script script) {
         scriptField(name, script, false);
@@ -719,7 +719,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      *            The script
      *
      * @param ignoreFailure the ignore failure
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder scriptField(String name, Script script, boolean ignoreFailure) {
         if (scriptFields == null) {
@@ -732,7 +732,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * Gets the script fields.
      *
-     * @return the result
+     * @return the script fields
      */
     public List<ScriptField> scriptFields() {
         return scriptFields;
@@ -761,7 +761,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * @param name name of the derived field
      * @param type type of the derived field
      * @param script script associated with derived field
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder derivedField(String name, String type, Script script) {
         if (derivedFields == null) {
@@ -780,7 +780,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * @param indexBoost
      *            The boost to apply to the index
      *
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder indexBoost(String index, float indexBoost) {
         Objects.requireNonNull(index, "index must not be null");
@@ -792,7 +792,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Gets the boost a specific indices or aliases will receive when the query is
      * executed against them.
      *
-     * @return the result
+     * @return the index boosts
      */
     public List<IndexBoost> indexBoosts() {
         return indexBoosts;
@@ -802,7 +802,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * The stats groups this request will be aggregated under.
      *
      * @param statsGroups the stats groups
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder stats(List<String> statsGroups) {
         this.stats = statsGroups;
@@ -812,7 +812,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
     /**
      * The stats groups this request will be aggregated under.
      *
-     * @return the result
+     * @return the stats
      */
     public List<String> stats() {
         return stats;
@@ -860,7 +860,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      * Define a search pipeline name to process this search request and/or its response.
      *
      * @param searchPipeline the search pipeline
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder pipeline(String searchPipeline) {
         this.searchPipeline = searchPipeline;
@@ -879,7 +879,7 @@ public final class SearchSourceBuilder implements Writeable, ToXContentObject, R
      *
      *
      * @param verbosePipeline the verbose pipeline
-     * @return the result
+     * @return this instance
      */
     public SearchSourceBuilder verbosePipeline(Boolean verbosePipeline) {
         this.verbosePipeline = verbosePipeline;

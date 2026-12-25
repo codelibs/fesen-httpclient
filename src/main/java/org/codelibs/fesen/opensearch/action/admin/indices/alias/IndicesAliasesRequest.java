@@ -175,7 +175,7 @@ public class IndicesAliasesRequest extends AcknowledgedRequest<IndicesAliasesReq
         /**
          * Type of the action to perform.
          *
-         * @return the result
+         * @return the action type
          */
         public AliasActions.Type actionType() {
             return type;

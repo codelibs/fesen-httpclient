@@ -59,7 +59,7 @@ public class ListTasksRequest extends BaseTasksRequest<ListTasksRequest> {
      * Should the detailed task information be returned.
      *
      * @param detailed the detailed
-     * @return the result
+     * @return this instance
      */
     public ListTasksRequest setDetailed(boolean detailed) {
         this.detailed = detailed;
@@ -70,7 +70,7 @@ public class ListTasksRequest extends BaseTasksRequest<ListTasksRequest> {
      * Should this request wait for all found tasks to complete?
      *
      * @param waitForCompletion the wait for completion
-     * @return the result
+     * @return this instance
      */
     public ListTasksRequest setWaitForCompletion(boolean waitForCompletion) {
         this.waitForCompletion = waitForCompletion;

@@ -70,7 +70,7 @@ public class OpenIndexRequestBuilder extends AcknowledgedRequestBuilder<OpenInde
      * determine if the requisite shard copies were all started before returning or timing out.
      *
      * @param waitForActiveShards number of active shard copies to wait on
-     * @return the result
+     * @return this instance
      */
     public OpenIndexRequestBuilder setWaitForActiveShards(ActiveShardCount waitForActiveShards) {
         request.waitForActiveShards(waitForActiveShards);
@@ -83,7 +83,7 @@ public class OpenIndexRequestBuilder extends AcknowledgedRequestBuilder<OpenInde
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public OpenIndexRequestBuilder setWaitForActiveShards(final int waitForActiveShards) {
         return setWaitForActiveShards(ActiveShardCount.from(waitForActiveShards));

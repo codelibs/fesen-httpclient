@@ -64,7 +64,7 @@ public class GetRequestBuilder extends SingleShardOperationRequestBuilder<GetReq
      * and not the id.
      *
      * @param routing the routing
-     * @return the result
+     * @return this instance
      */
     public GetRequestBuilder setRouting(String routing) {
         request.routing(routing);
@@ -78,7 +78,7 @@ public class GetRequestBuilder extends SingleShardOperationRequestBuilder<GetReq
      * will be used across different requests.
      *
      * @param preference the preference
-     * @return the result
+     * @return this instance
      */
     public GetRequestBuilder setPreference(String preference) {
         request.preference(preference);
@@ -90,7 +90,7 @@ public class GetRequestBuilder extends SingleShardOperationRequestBuilder<GetReq
      * field will be returned.
      *
      * @param fields the fields
-     * @return the result
+     * @return this instance
      */
     public GetRequestBuilder setStoredFields(String... fields) {
         request.storedFields(fields);
@@ -115,7 +115,7 @@ public class GetRequestBuilder extends SingleShardOperationRequestBuilder<GetReq
      *
      * @param include An optional include (optionally wildcarded) pattern to filter the returned _source
      * @param exclude An optional exclude (optionally wildcarded) pattern to filter the returned _source
-     * @return the result
+     * @return this instance
      */
     public GetRequestBuilder setFetchSource(@Nullable String include, @Nullable String exclude) {
         return setFetchSource(
@@ -130,7 +130,7 @@ public class GetRequestBuilder extends SingleShardOperationRequestBuilder<GetReq
      *
      * @param includes An optional list of include (optionally wildcarded) pattern to filter the returned _source
      * @param excludes An optional list of exclude (optionally wildcarded) pattern to filter the returned _source
-     * @return the result
+     * @return this instance
      */
     public GetRequestBuilder setFetchSource(@Nullable String[] includes, @Nullable String[] excludes) {
         FetchSourceContext context = request.fetchSourceContext() == null ? FetchSourceContext.FETCH_SOURCE : request.fetchSourceContext();
@@ -144,7 +144,7 @@ public class GetRequestBuilder extends SingleShardOperationRequestBuilder<GetReq
      * to {@code false}.
      *
      * @param refresh the refresh
-     * @return the result
+     * @return this instance
      */
     public GetRequestBuilder setRefresh(boolean refresh) {
         request.refresh(refresh);
@@ -167,7 +167,7 @@ public class GetRequestBuilder extends SingleShardOperationRequestBuilder<GetReq
      * version exists and no changes happened on the doc since then.
      *
      * @param version the version
-     * @return the result
+     * @return this instance
      */
     public GetRequestBuilder setVersion(long version) {
         request.version(version);
@@ -178,7 +178,7 @@ public class GetRequestBuilder extends SingleShardOperationRequestBuilder<GetReq
      * Sets the versioning type. Defaults to {@link org.codelibs.fesen.opensearch.index.VersionType#INTERNAL}.
      *
      * @param versionType the version type
-     * @return the result
+     * @return this instance
      */
     public GetRequestBuilder setVersionType(VersionType versionType) {
         request.versionType(versionType);

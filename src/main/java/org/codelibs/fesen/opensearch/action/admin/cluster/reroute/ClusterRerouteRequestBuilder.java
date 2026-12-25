@@ -62,7 +62,7 @@ public class ClusterRerouteRequestBuilder extends AcknowledgedRequestBuilder<
      * actually applying them to the cluster state, and getting the resulting cluster state back.
      *
      * @param dryRun the dry run
-     * @return the result
+     * @return this instance
      */
     public ClusterRerouteRequestBuilder setDryRun(boolean dryRun) {
         request.dryRun(dryRun);
@@ -74,7 +74,7 @@ public class ClusterRerouteRequestBuilder extends AcknowledgedRequestBuilder<
      * request will include an explanation in addition to the cluster state.
      *
      * @param explain the explain
-     * @return the result
+     * @return this instance
      */
     public ClusterRerouteRequestBuilder setExplain(boolean explain) {
         request.explain(explain);
@@ -86,7 +86,7 @@ public class ClusterRerouteRequestBuilder extends AcknowledgedRequestBuilder<
      * request will retry allocating shards that can't currently be allocated due to too many allocation failures.
      *
      * @param retryFailed the retry failed
-     * @return the result
+     * @return this instance
      */
     public ClusterRerouteRequestBuilder setRetryFailed(boolean retryFailed) {
         request.setRetryFailed(retryFailed);

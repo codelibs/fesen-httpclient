@@ -133,7 +133,7 @@ public abstract class ReplicationRequest<Request extends ReplicationRequest<Requ
      * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     @SuppressWarnings("unchecked")
     public final Request timeout(TimeValue timeout) {
@@ -145,7 +145,7 @@ public abstract class ReplicationRequest<Request extends ReplicationRequest<Requ
      * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
      *
      * @param timeout the timeout
-     * @return the result
+     * @return this instance
      */
     public final Request timeout(String timeout) {
         return timeout(TimeValue.parseTimeValue(timeout, null, getClass().getSimpleName() + ".timeout"));
@@ -160,7 +160,7 @@ public abstract class ReplicationRequest<Request extends ReplicationRequest<Requ
      * total number of shard copies (number of replicas + 1).
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     @SuppressWarnings("unchecked")
     public final Request waitForActiveShards(ActiveShardCount waitForActiveShards) {
@@ -174,7 +174,7 @@ public abstract class ReplicationRequest<Request extends ReplicationRequest<Requ
      * to get the ActiveShardCount.
      *
      * @param waitForActiveShards the wait for active shards
-     * @return the result
+     * @return this instance
      */
     public final Request waitForActiveShards(final int waitForActiveShards) {
         return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));
