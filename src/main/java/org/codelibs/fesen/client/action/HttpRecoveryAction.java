@@ -53,6 +53,9 @@ public class HttpRecoveryAction extends HttpAction {
 
     private static final Logger logger = LogManager.getLogger(HttpRecoveryAction.class);
 
+    /** The limit of the files that are created from the numbers in a response, far more than a shard has. */
+    private static final int MAX_ARTIFICIAL_FILES = 100_000;
+
     /** The recovery action. */
     protected final RecoveryAction action;
 
@@ -214,6 +217,9 @@ public class HttpRecoveryAction extends HttpAction {
         final int total = (int) number(files, "total", 0);
         final int reused = (int) number(files, "reused", 0);
         final int recovered = (int) number(files, "recovered", 0);
+        if (reused < 0 || recovered < 0 || total > MAX_ARTIFICIAL_FILES || (long) reused + recovered > total) {
+            throw new IOException("Unexpected number of files: " + files);
+        }
         final long reusedBytes = number(size, "reused_in_bytes", 0);
         final long recoveredBytes = number(size, "recovered_in_bytes", 0);
         final long bytes = number(size, "total_in_bytes", 0) - reusedBytes;

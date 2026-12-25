@@ -387,6 +387,18 @@ class ShardResponsesTest {
     }
 
     @Test
+    void test_recovery_unexpectedFiles() {
+        for (final String files : List.of("{\"total\":2147483647}", "{\"total\":1,\"reused\":1,\"recovered\":1}",
+                "{\"total\":1,\"reused\":-1}", "{\"total\":-1}")) {
+            final RecoveryResponse response = recovery("{\"i\":{\"shards\":[{\"id\":0,\"type\":\"EMPTY_STORE\",\"stage\":\"INDEX\","
+                    + "\"index\":{\"files\":" + files + "}},{\"id\":1,\"type\":\"EMPTY_STORE\",\"stage\":\"INDEX\"}]}}");
+            assertEquals(2, response.getTotalShards());
+            assertEquals(1, response.shardRecoveryStates().get("i").size(), files);
+            assertEquals(1, response.shardRecoveryStates().get("i").get(0).getShardId().id());
+        }
+    }
+
+    @Test
     void test_recovery_unknown() {
         // an unknown type is counted, and unknown, missing and null properties are ignored
         final RecoveryResponse response =
