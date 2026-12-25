@@ -660,6 +660,8 @@ public class IndicesOptions implements ToXContentFragment {
     }
 
     /**
+     * Returns the strict options that expand wildcards to the open and hidden indices and forbid the closed ones.
+     *
      * @return indices options that requires every specified index to exist, expand wildcards only to open indices,
      *         includes hidden indices, allows that no indices are resolved from wildcard expressions (not returning an error)
      *         and forbids the use of closed indices by throwing an error.
@@ -669,6 +671,8 @@ public class IndicesOptions implements ToXContentFragment {
     }
 
     /**
+     * Returns the lenient options that expand wildcards to the open and hidden indices.
+     *
      * @return indices options that ignores unavailable indices, expands wildcards to open and hidden indices, and
      *         allows that no indices are resolved from wildcard expressions (not returning an error).
      */
@@ -677,6 +681,8 @@ public class IndicesOptions implements ToXContentFragment {
     }
 
     /**
+     * Returns the lenient options that expand wildcards to the open and closed indices.
+     *
      * @return indices options that ignores unavailable indices,  expands wildcards to both open and closed
      * indices and allows that no indices are resolved from wildcard expressions (not returning an error).
      */
