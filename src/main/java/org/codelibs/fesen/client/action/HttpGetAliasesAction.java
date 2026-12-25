@@ -85,12 +85,15 @@ public class HttpGetAliasesAction extends HttpAction {
     }
 
     /**
-     * A missing alias is reported as a string next to the aliases that were found, so only an error
-     * object, such as the one for a missing index, is a failure.
+     * A missing alias is reported as an error string and a status next to the indices that were found.
+     * An error object, such as the one for a missing index, is a failure.
      */
     @Override
-    protected boolean isErrorValue(final XContentParser.Token token) {
-        return token == XContentParser.Token.START_OBJECT;
+    protected boolean isErrorProperty(final String name, final XContentParser.Token token) {
+        if (ERROR_FIELD_NAME.equals(name)) {
+            return token == XContentParser.Token.START_OBJECT;
+        }
+        return token != XContentParser.Token.START_OBJECT && !STATUS_FIELD_NAME.equals(name);
     }
 
     /**

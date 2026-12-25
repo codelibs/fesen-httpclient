@@ -29,6 +29,7 @@ import org.codelibs.fesen.opensearch.core.action.ActionListener;
 import org.codelibs.fesen.opensearch.core.xcontent.ToXContent;
 import org.codelibs.fesen.opensearch.core.xcontent.XContentHelper;
 import org.codelibs.fesen.opensearch.core.xcontent.XContentParser;
+import org.codelibs.fesen.opensearch.search.SearchHits;
 import org.codelibs.fesen.opensearch.search.builder.SearchSourceBuilder;
 
 /**
@@ -58,7 +59,7 @@ public class HttpSearchAction extends HttpAction {
      */
     public void execute(final SearchRequest request, final ActionListener<SearchResponse> listener) {
         getCurlRequest(request).body(getQuerySource(request)).execute(response -> {
-            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY, SearchHits.Fields.HITS)) {
                 final SearchResponse searchResponse = SearchResponse.fromXContent(parser);
                 if (searchResponse.getHits() == null) {
                     listener.onFailure(toOpenSearchException(response, new OpenSearchException("hits is null.")));

@@ -74,4 +74,12 @@ public class HttpGetPipelineAction extends HttpAction {
         }
         return curlRequest;
     }
+
+    /**
+     * A regular body has nothing but one object for each pipeline.
+     */
+    @Override
+    protected boolean isErrorProperty(final String name, final XContentParser.Token token) {
+        return token != XContentParser.Token.START_OBJECT || super.isErrorProperty(name, token);
+    }
 }

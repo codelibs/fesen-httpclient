@@ -49,7 +49,7 @@ import static org.codelibs.fesen.opensearch.core.xcontent.XContentParserUtils.en
 public class HttpAction {
 
     /** Name of the "status" property carrying the HTTP status code of an error body. */
-    private static final String STATUS_FIELD_NAME = "status";
+    protected static final String STATUS_FIELD_NAME = "status";
 
     /** Parse field for the "shard" response property. */
     protected static final ParseField SHARD_FIELD = new ParseField("shard");
@@ -181,7 +181,7 @@ public class HttpAction {
     protected static final IntPredicate ACCEPT_ANY = status -> true;
 
     /** Name of the top-level property that marks a body as an error. */
-    private static final String ERROR_FIELD_NAME = "error";
+    protected static final String ERROR_FIELD_NAME = "error";
 
     /** The HTTP client used to send requests. */
     protected final HttpClient client;
@@ -217,7 +217,23 @@ public class HttpAction {
      * @throws IOException if the response is an error or the parser cannot be created
      */
     protected XContentParser createParser(final CurlResponse response, final IntPredicate acceptedErrorStatus) throws IOException {
-        ensureNotError(response, acceptedErrorStatus);
+        return createParser(response, acceptedErrorStatus, null);
+    }
+
+    /**
+     * Creates an XContent parser for the body of the given HTTP response. A response with an HTTP
+     * status of 400 or higher is rejected unless the status is accepted, the body is not an error and
+     * the body has the given property.
+     *
+     * @param response the HTTP response to parse
+     * @param acceptedErrorStatus tells which statuses of 400 or higher may carry a regular body
+     * @param requiredField the top-level property that every regular body has, or null not to check it
+     * @return a parser over the response body
+     * @throws IOException if the response is an error or the parser cannot be created
+     */
+    protected XContentParser createParser(final CurlResponse response, final IntPredicate acceptedErrorStatus, final String requiredField)
+            throws IOException {
+        ensureNotError(response, acceptedErrorStatus, requiredField);
         return createContentParser(response);
     }
 
@@ -227,11 +243,13 @@ public class HttpAction {
      *
      * @param response the HTTP response to check
      * @param acceptedErrorStatus tells which statuses of 400 or higher may carry a regular body
+     * @param requiredField the top-level property that every regular body has, or null not to check it
      * @throws IOException if the response is an error
      */
-    protected void ensureNotError(final CurlResponse response, final IntPredicate acceptedErrorStatus) throws IOException {
+    protected void ensureNotError(final CurlResponse response, final IntPredicate acceptedErrorStatus, final String requiredField)
+            throws IOException {
         final int status = response.getHttpStatusCode();
-        if (status >= 400 && (!acceptedErrorStatus.test(status) || isErrorBody(response))) {
+        if (status >= 400 && (!acceptedErrorStatus.test(status) || isErrorBody(response, requiredField))) {
             throw new IOException("Unexpected HTTP status: " + status);
         }
     }
@@ -240,35 +258,38 @@ public class HttpAction {
      * Returns whether the body of the given HTTP response is an error rather than a regular result.
      *
      * @param response the HTTP response to check
-     * @return true if the body is not an object or has a top-level error property
+     * @param requiredField the top-level property that every regular body has, or null not to check it
+     * @return true if the body is not an object, has an error property or does not have the required property
      */
-    protected boolean isErrorBody(final CurlResponse response) {
+    protected boolean isErrorBody(final CurlResponse response, final String requiredField) {
         try (final XContentParser parser = createContentParser(response)) {
             if (parser.nextToken() != XContentParser.Token.START_OBJECT) {
                 return true;
             }
+            boolean found = requiredField == null;
             while (parser.nextToken() == XContentParser.Token.FIELD_NAME) {
                 final String name = parser.currentName();
-                final XContentParser.Token token = parser.nextToken();
-                if (ERROR_FIELD_NAME.equals(name) && isErrorValue(token)) {
+                if (isErrorProperty(name, parser.nextToken())) {
                     return true;
                 }
+                found |= name.equals(requiredField);
                 parser.skipChildren();
             }
-            return false;
+            return !found;
         } catch (final Exception e) {
             return true;
         }
     }
 
     /**
-     * Returns whether the value of a top-level error property marks the body as an error.
+     * Returns whether a top-level property marks the body as an error.
      *
+     * @param name the name of the property
      * @param token the first token of the value
      * @return true if the body is an error
      */
-    protected boolean isErrorValue(final XContentParser.Token token) {
-        return true;
+    protected boolean isErrorProperty(final String name, final XContentParser.Token token) {
+        return ERROR_FIELD_NAME.equals(name);
     }
 
     private XContentParser createContentParser(final CurlResponse response) throws IOException {

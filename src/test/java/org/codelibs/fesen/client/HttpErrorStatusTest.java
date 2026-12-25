@@ -29,6 +29,7 @@ import java.util.function.Supplier;
 
 import org.codelibs.fesen.opensearch.OpenSearchException;
 import org.codelibs.fesen.opensearch.OpenSearchStatusException;
+import org.codelibs.fesen.opensearch.OpenSearchTimeoutException;
 import org.codelibs.fesen.opensearch.action.ActionRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsRequest;
@@ -94,6 +95,8 @@ class HttpErrorStatusTest {
                 try {
                     ((ActionRequestBuilder<?, ?>) method.invoke(target[1], args)).execute().actionGet(TIMEOUT);
                     succeeded.add(method.getName() + "/" + args.length);
+                } catch (final OpenSearchTimeoutException e) {
+                    succeeded.add(method.getName() + "/" + args.length + " was not answered");
                 } catch (final OpenSearchException | InvocationTargetException | IllegalArgumentException | NullPointerException e) {
                     // a failure of the request, or a request these arguments cannot build
                 }
@@ -137,6 +140,9 @@ class HttpErrorStatusTest {
     void test_foreignErrorBody_isNeverASuccess() throws Exception {
         server.respond(403, "{\"message\":\"not authorized\"}");
         assertEquals(List.of(), succeedingBuilders());
+        // the status alone tells that an index does not exist
+        server.respond(404, "{\"message\":\"no Route matched\"}");
+        assertEquals(List.of("prepareExists/1"), succeedingBuilders());
     }
 
     @Test
