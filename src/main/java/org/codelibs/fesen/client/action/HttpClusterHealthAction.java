@@ -71,7 +71,7 @@ public class HttpClusterHealthAction extends HttpAction {
      */
     public void execute(final ClusterHealthRequest request, final ActionListener<ClusterHealthResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_REQUEST_TIMEOUT)) {
                 final ClusterHealthResponse clusterHealthResponse = PARSER.apply(parser, null);
                 listener.onResponse(clusterHealthResponse);
             } catch (final Exception e) {

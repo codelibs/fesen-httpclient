@@ -51,7 +51,7 @@ public class HttpGetPipelineAction extends HttpAction {
      */
     public void execute(final GetPipelineRequest request, final ActionListener<GetPipelineResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 final GetPipelineResponse getPipelineResponse = GetPipelineResponse.fromXContent(parser);
                 listener.onResponse(getPipelineResponse);
             } catch (final Exception e) {
@@ -73,5 +73,13 @@ public class HttpGetPipelineAction extends HttpAction {
             setClusterManagerTimeout(curlRequest, request.masterNodeTimeout());
         }
         return curlRequest;
+    }
+
+    /**
+     * A regular body has nothing but one object for each pipeline.
+     */
+    @Override
+    protected boolean isErrorProperty(final String name, final XContentParser.Token token) {
+        return token != XContentParser.Token.START_OBJECT || super.isErrorProperty(name, token);
     }
 }

@@ -56,7 +56,7 @@ public class HttpGetIndexTemplatesAction extends HttpAction {
      */
     public void execute(final GetIndexTemplatesRequest request, final ActionListener<GetIndexTemplatesResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 final GetIndexTemplatesResponse getIndexTemplatesResponse = fromXContent(parser);
                 listener.onResponse(getIndexTemplatesResponse);
             } catch (final Exception e) {

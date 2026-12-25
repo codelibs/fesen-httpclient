@@ -50,7 +50,7 @@ public class HttpRefreshAction extends HttpAction {
      */
     public void execute(final RefreshRequest request, final ActionListener<RefreshResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
                 final RefreshResponse refreshResponse = RefreshResponse.fromXContent(parser);
                 listener.onResponse(refreshResponse);
             } catch (final Exception e) {

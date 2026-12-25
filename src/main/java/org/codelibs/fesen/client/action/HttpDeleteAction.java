@@ -60,7 +60,7 @@ public class HttpDeleteAction extends HttpAction {
      */
     public void execute(final DeleteRequest request, final ActionListener<DeleteResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 final DeleteResponse deleteResponse = fromXContent(parser);
                 listener.onResponse(deleteResponse);
             } catch (final Exception e) {

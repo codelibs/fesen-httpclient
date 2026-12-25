@@ -51,7 +51,7 @@ public class HttpClearIndicesCacheAction extends HttpAction {
      */
     public void execute(final ClearIndicesCacheRequest request, final ActionListener<ClearIndicesCacheResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
                 final ClearIndicesCacheResponse clearIndicesCacheResponse = ClearIndicesCacheResponse.fromXContent(parser);
                 listener.onResponse(clearIndicesCacheResponse);
             } catch (final Exception e) {

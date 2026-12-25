@@ -64,7 +64,7 @@ public class HttpGetFieldMappingsAction extends HttpAction {
      */
     public void execute(final GetFieldMappingsRequest request, final ActionListener<GetFieldMappingsResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 final GetFieldMappingsResponse getFieldMappingsResponse = fromXContent(parser);
                 listener.onResponse(getFieldMappingsResponse);
             } catch (final Exception e) {
