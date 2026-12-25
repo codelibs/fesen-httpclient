@@ -1488,4 +1488,14 @@ class Elasticsearch8ClientTest {
                 () -> client.execute(org.codelibs.fesen.opensearch.action.search.DeletePitAction.INSTANCE,
                         new org.codelibs.fesen.opensearch.action.search.DeletePitRequest("_all")).actionGet());
     }
+
+    @Test
+    void test_document_ids() {
+        RequestEncodingChecks.checkDocumentIds(client);
+    }
+
+    @Test
+    void test_long_scroll_id() {
+        RequestEncodingChecks.checkLongScrollId(client);
+    }
 }

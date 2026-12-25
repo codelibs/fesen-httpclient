@@ -81,13 +81,8 @@ public class HttpSearchScrollAction extends HttpAction {
      */
     protected CurlRequest getCurlRequest(final SearchScrollRequest request) {
         // RestSearchScrollAction
-        final CurlRequest curlRequest = client.getCurlRequest(POST, "/_search/scroll");
-        if (request.scrollId() != null) {
-            curlRequest.param("scroll_id", request.scrollId());
-        }
-        if (request.scroll() != null) {
-            curlRequest.param("scroll", request.scroll().keepAlive().toString());
-        }
-        return curlRequest;
+        // The scroll ID and the keep-alive are in the body. The ID grows with the number of shards and
+        // would exceed the maximum length of the HTTP request line as a query parameter.
+        return client.getCurlRequest(POST, "/_search/scroll");
     }
 }
