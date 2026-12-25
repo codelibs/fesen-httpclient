@@ -33,4 +33,15 @@ public class RemoteStoreMetadataRequestBuilder extends BroadcastOperationRequest
     public RemoteStoreMetadataRequestBuilder(OpenSearchClient client, RemoteStoreMetadataAction action) {
         super(client, action, new RemoteStoreMetadataRequest());
     }
+
+    /**
+     * Sets shards preference of request.
+     *
+     * @param shards the shards
+     * @return this instance
+     */
+    public final RemoteStoreMetadataRequestBuilder setShards(String... shards) {
+        request.shards(shards);
+        return this;
+    }
 }

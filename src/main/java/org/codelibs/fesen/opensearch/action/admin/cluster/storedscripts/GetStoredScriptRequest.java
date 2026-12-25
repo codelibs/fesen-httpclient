@@ -59,6 +59,17 @@ public class GetStoredScriptRequest extends ClusterManagerNodeReadRequest<GetSto
         super();
     }
 
+    /**
+     * Creates a new GetStoredScriptRequest.
+     *
+     * @param id the id
+     */
+    public GetStoredScriptRequest(String id) {
+        super();
+
+        this.id = id;
+    }
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

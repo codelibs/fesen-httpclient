@@ -58,6 +58,38 @@ public class MultiSearchRequestBuilder extends ActionRequestBuilder<MultiSearchR
     /**
      * Add a search request to execute. Note, the order is important, the search response will be returned in the
      * same order as the search requests.
+     * <p>
+     * If ignoreIndices has been set on the search request, then the indicesOptions of the multi search request
+     * will not be used (if set).
+     *
+     * @param request the request
+     * @return this instance
+     */
+    public MultiSearchRequestBuilder add(SearchRequest request) {
+        if (request.indicesOptions() == IndicesOptions.strictExpandOpenAndForbidClosed()
+            && request().indicesOptions() != IndicesOptions.strictExpandOpenAndForbidClosed()) {
+            request.indicesOptions(request().indicesOptions());
+        }
+
+        super.request.add(request);
+        return this;
+    }
+
+    /**
+     * Sets how many search requests specified in this multi search requests are allowed to be ran concurrently.
+     *
+     * @param maxConcurrentSearchRequests the max concurrent search requests
+     * @return this instance
+     */
+    public MultiSearchRequestBuilder setMaxConcurrentSearchRequests(int maxConcurrentSearchRequests) {
+        request().maxConcurrentSearchRequests(maxConcurrentSearchRequests);
+        return this;
+    }
+
+
+    /**
+     * Add a search request to execute. Note, the order is important, the search response will be returned in the
+     * same order as the search requests.
      *
      * @param request the request
      * @return this instance

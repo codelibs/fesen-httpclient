@@ -75,6 +75,48 @@ public class MultiTermVectorsRequest extends ActionRequest
     public MultiTermVectorsRequest() {}
 
     /**
+     * Runs add.
+     *
+     * @param index the index
+     * @param id the id
+     * @return the value
+     */
+    public MultiTermVectorsRequest add(String index, String id) {
+        requests.add(new TermVectorsRequest(index, id));
+        return this;
+    }
+
+    /**
+     * Returns whether empty is set.
+     *
+     * @return the value
+     */
+    public boolean isEmpty() {
+        return requests.isEmpty() && ids.isEmpty();
+    }
+
+    /**
+     * Sets the ids.
+     *
+     * @param ids the ids
+     */
+    public void ids(String[] ids) {
+        for (String id : ids) {
+            this.ids.add(id.replaceAll("\\s", ""));
+        }
+    }
+
+    /**
+     * Returns the size.
+     *
+     * @return the value
+     */
+    public int size() {
+        return requests.size();
+    }
+
+
+    /**
      * Adds this instance.
      *
      * @param termVectorsRequest the term vectors request

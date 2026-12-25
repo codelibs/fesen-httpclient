@@ -73,6 +73,38 @@ public class DeleteSnapshotRequest extends ClusterManagerNodeRequest<DeleteSnaps
         this.snapshots = snapshots;
     }
 
+    /**
+     * Constructs a new delete snapshots request with repository name
+     *
+     * @param repository repository name
+     */
+    public DeleteSnapshotRequest(String repository) {
+        this.repository = repository;
+    }
+
+    /**
+     * Sets the repository.
+     *
+     * @param repository the repository
+     * @return the value
+     */
+    public DeleteSnapshotRequest repository(String repository) {
+        this.repository = repository;
+        return this;
+    }
+
+    /**
+     * Sets snapshot names
+     *
+     * @return this request
+     * @param snapshots the snapshots
+     */
+    public DeleteSnapshotRequest snapshots(String... snapshots) {
+        this.snapshots = snapshots;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

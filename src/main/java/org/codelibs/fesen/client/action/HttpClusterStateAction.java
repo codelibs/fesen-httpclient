@@ -163,6 +163,9 @@ public class HttpClusterStateAction extends HttpAction {
         }
 
         final CurlRequest curlRequest = client.getCurlRequest(GET, buf.toString());
+        if (request.local()) {
+            curlRequest.param("local", "true");
+        }
         if (request.waitForMetadataVersion() != null) {
             curlRequest.param("wait_for_metadata_version", String.valueOf(request.waitForMetadataVersion()));
         }

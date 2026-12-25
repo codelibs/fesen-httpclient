@@ -64,6 +64,34 @@ public class ClearScrollRequest extends ActionRequest implements ToXContentObjec
     public ClearScrollRequest() {}
 
     /**
+     * Sets the scroll ids.
+     *
+     * @param scrollIds the scroll ids
+     */
+    public void setScrollIds(List<String> scrollIds) {
+        this.scrollIds = scrollIds;
+    }
+
+    /**
+     * Returns the scroll ids.
+     *
+     * @return the value
+     */
+    public List<String> scrollIds() {
+        return scrollIds;
+    }
+
+    /**
+     * Sets the scroll ids.
+     *
+     * @param scrollIds the scroll ids
+     */
+    public void scrollIds(List<String> scrollIds) {
+        this.scrollIds = scrollIds;
+    }
+
+
+    /**
      * Returns the scroll identifiers.
      *
      * @return the scroll identifiers

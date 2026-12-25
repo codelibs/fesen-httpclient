@@ -64,6 +64,56 @@ public abstract class ReplicationRequestBuilder<
     }
 
     /**
+     * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
+     *
+     * @param timeout the timeout
+     * @return this instance
+     */
+    @SuppressWarnings("unchecked")
+    public final RequestBuilder setTimeout(TimeValue timeout) {
+        request.timeout(timeout);
+        return (RequestBuilder) this;
+    }
+
+    /**
+     * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
+     *
+     * @param timeout the timeout
+     * @return this instance
+     */
+    @SuppressWarnings("unchecked")
+    public final RequestBuilder setTimeout(String timeout) {
+        request.timeout(timeout);
+        return (RequestBuilder) this;
+    }
+
+    /**
+     * Sets the number of shard copies that must be active before proceeding with the write.
+     * See {@link ReplicationRequest#waitForActiveShards(ActiveShardCount)} for details.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return this instance
+     */
+    @SuppressWarnings("unchecked")
+    public RequestBuilder setWaitForActiveShards(ActiveShardCount waitForActiveShards) {
+        request.waitForActiveShards(waitForActiveShards);
+        return (RequestBuilder) this;
+    }
+
+    /**
+     * A shortcut for {@link #setWaitForActiveShards(ActiveShardCount)} where the numerical
+     * shard count is passed in, instead of having to first call {@link ActiveShardCount#from(int)}
+     * to get the ActiveShardCount.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return this instance
+     */
+    public RequestBuilder setWaitForActiveShards(final int waitForActiveShards) {
+        return setWaitForActiveShards(ActiveShardCount.from(waitForActiveShards));
+    }
+
+
+    /**
      * Sets the index.
      *
      * @param index the index

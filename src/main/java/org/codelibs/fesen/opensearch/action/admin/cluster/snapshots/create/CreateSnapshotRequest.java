@@ -122,6 +122,183 @@ public class CreateSnapshotRequest extends ClusterManagerNodeRequest<CreateSnaps
         this.repository = repository;
     }
 
+    /**
+     * Sets the snapshot name
+     *
+     * @param snapshot snapshot name
+     * @return this instance
+     */
+    public CreateSnapshotRequest snapshot(String snapshot) {
+        this.snapshot = snapshot;
+        return this;
+    }
+
+    /**
+     * Sets repository name
+     *
+     * @param repository name
+     * @return this request
+     */
+    public CreateSnapshotRequest repository(String repository) {
+        this.repository = repository;
+        return this;
+    }
+
+    /**
+     * Sets a list of indices that should be included into the snapshot
+     * <p>
+     * The list of indices supports multi-index syntax. For example: "+test*" ,"-test42" will index all indices with
+     * prefix "test" except index "test42". Aliases are supported. An empty list or {"_all"} will snapshot all open
+     * indices in the cluster.
+     *
+     * @return this request
+     * @param indices the indices
+     */
+    public CreateSnapshotRequest indices(List<String> indices) {
+        this.indices = indices.toArray(new String[0]);
+        return this;
+    }
+
+    /**
+     * Specifies the indices options. Like what type of requested indices to ignore. For example indices that don't exist.
+     *
+     * @param indicesOptions the desired behaviour regarding indices options
+     * @return this request
+     */
+    public CreateSnapshotRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
+
+    /**
+     * Returns true if indices with unavailable shards should be be partially snapshotted.
+     *
+     * @return the desired behaviour regarding indices options
+     */
+    public boolean partial() {
+        return partial;
+    }
+
+    /**
+     * Set to true to allow indices with unavailable shards to be partially snapshotted.
+     *
+     * @param partial true if indices with unavailable shards should be be partially snapshotted.
+     * @return this request
+     */
+    public CreateSnapshotRequest partial(boolean partial) {
+        this.partial = partial;
+        return this;
+    }
+
+    /**
+     * Sets repository-specific snapshot settings.
+     * <p>
+     * See repository documentation for more information.
+     *
+     * @param settings repository-specific snapshot settings
+     * @return this request
+     */
+    public CreateSnapshotRequest settings(Settings settings) {
+        this.settings = settings;
+        return this;
+    }
+
+    /**
+     * Sets repository-specific snapshot settings.
+     * <p>
+     * See repository documentation for more information.
+     *
+     * @param settings repository-specific snapshot settings
+     * @return this request
+     */
+    public CreateSnapshotRequest settings(Settings.Builder settings) {
+        this.settings = settings.build();
+        return this;
+    }
+
+    /**
+     * Sets repository-specific snapshot settings in JSON or YAML format
+     * <p>
+     * See repository documentation for more information.
+     *
+     * @param source repository-specific snapshot settings
+     * @param mediaType the content type of the source
+     * @return this request
+     */
+    public CreateSnapshotRequest settings(String source, MediaType mediaType) {
+        this.settings = Settings.builder().loadFromSource(source, mediaType).build();
+        return this;
+    }
+
+    /**
+     * Sets repository-specific snapshot settings.
+     * <p>
+     * See repository documentation for more information.
+     *
+     * @param source repository-specific snapshot settings
+     * @return this request
+     */
+    public CreateSnapshotRequest settings(Map<String, Object> source) {
+        try {
+            XContentBuilder builder = MediaTypeRegistry.contentBuilder(MediaTypeRegistry.JSON);
+            builder.map(source);
+            settings(builder.toString(), builder.contentType());
+        } catch (IOException e) {
+            throw new OpenSearchGenerationException("Failed to generate [" + source + "]", e);
+        }
+        return this;
+    }
+
+    /**
+     * Returns repository-specific snapshot settings
+     *
+     * @return repository-specific snapshot settings
+     */
+    public Settings settings() {
+        return this.settings;
+    }
+
+    /**
+     * Set to true if global state should be stored as part of the snapshot
+     *
+     * @param includeGlobalState true if global state should be stored
+     * @return this request
+     */
+    public CreateSnapshotRequest includeGlobalState(boolean includeGlobalState) {
+        this.includeGlobalState = includeGlobalState;
+        return this;
+    }
+
+    /**
+     * Returns true if global state should be stored as part of the snapshot
+     *
+     * @return true if global state should be stored as part of the snapshot
+     */
+    public boolean includeGlobalState() {
+        return includeGlobalState;
+    }
+
+    /**
+     * Returns the user metadata.
+     *
+     * @return the value
+     */
+    public Map<String, Object> userMetadata() {
+        return userMetadata;
+    }
+
+    /**
+     * Sets the user metadata.
+     *
+     * @param userMetadata the user metadata
+     * @return the value
+     */
+    public CreateSnapshotRequest userMetadata(Map<String, Object> userMetadata) {
+        this.userMetadata = userMetadata;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

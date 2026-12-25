@@ -82,6 +82,76 @@ public class BaseTasksRequest<Request extends BaseTasksRequest<Request>> extends
      */
     public BaseTasksRequest() {}
 
+    /**
+     * Sets the list of action masks for the actions that should be returned
+     *
+     * @param actions the actions
+     * @return this instance
+     */
+    @SuppressWarnings("unchecked")
+    public final Request setActions(String... actions) {
+        this.actions = actions;
+        return (Request) this;
+    }
+
+    /**
+     * Sets the task id.
+     *
+     * @param taskId the task id
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final Request setTaskId(TaskId taskId) {
+        this.taskId = taskId;
+        return (Request) this;
+    }
+
+    /**
+     * Sets the parent task id.
+     *
+     * @param parentTaskId the parent task id
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public Request setParentTaskId(TaskId parentTaskId) {
+        this.parentTaskId = parentTaskId;
+        return (Request) this;
+    }
+
+    /**
+     * Returns the timeout.
+     *
+     * @return the timeout
+     */
+    public TimeValue getTimeout() {
+        return this.timeout;
+    }
+
+    /**
+     * Sets the timeout. The request to cancel tasks does not have this parameter.
+     *
+     * @param timeout the timeout
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final Request setTimeout(TimeValue timeout) {
+        this.timeout = timeout;
+        return (Request) this;
+    }
+
+    /**
+     * Sets the timeout. The request to cancel tasks does not have this parameter.
+     *
+     * @param timeout the timeout
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final Request setTimeout(String timeout) {
+        this.timeout = TimeValue.parseTimeValue(timeout, null, getClass().getSimpleName() + ".timeout");
+        return (Request) this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

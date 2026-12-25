@@ -164,6 +164,36 @@ public class ReplicationResponse extends ActionResponse {
         }
 
         /**
+         * Returns the total number of shards the write should go to.
+         *
+         * @return the total number of shards the write should go to (replicas and primaries). This includes relocating shards, so this
+         *         number can be higher than the number of shards.
+         */
+        public int getTotal() {
+            return total;
+        }
+
+        /**
+         * Returns the total number of shards the write succeeded on.
+         *
+         * @return the total number of shards the write succeeded on (replicas and primaries). This includes relocating shards, so this
+         *         number can be higher than the number of shards.
+         */
+        public int getSuccessful() {
+            return successful;
+        }
+
+        /**
+         * Returns the failures of the writes on replica shards.
+         *
+         * @return The replication failures that have been captured in the case writes have failed on replica shards.
+         */
+        public Failure[] getFailures() {
+            return failures;
+        }
+
+
+        /**
          * Returns the failed.
          *
          * @return The total number of replication failures.
@@ -314,6 +344,26 @@ public class ReplicationResponse extends ActionResponse {
                 this.nodeId = nodeId;
                 this.primary = primary;
             }
+
+            /**
+             * Returns the full shard id.
+             *
+             * @return the value
+             */
+            public ShardId fullShardId() {
+                return shardId;
+            }
+
+            /**
+             * Returns the node on which the failure occurred.
+             *
+             * @return On what node the failure occurred.
+             */
+            @Nullable
+            public String nodeId() {
+                return nodeId;
+            }
+
 
             /**
              * Returns the primary.

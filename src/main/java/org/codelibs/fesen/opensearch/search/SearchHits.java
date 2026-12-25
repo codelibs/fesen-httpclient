@@ -79,6 +79,26 @@ public final class SearchHits implements Writeable, ToXContentFragment, Iterable
     private final Object[] collapseValues;
 
     /**
+     * The maximum score of this query.
+     *
+     * @return the max score
+     */
+    public float getMaxScore() {
+        return maxScore;
+    }
+
+    /**
+     * Return the hit as the provided position.
+     *
+     * @param position the position
+     * @return the at
+     */
+    public SearchHit getAt(int position) {
+        return hits[position];
+    }
+
+
+    /**
      * Returns hits that carry nothing, with a total hit count of zero.
      *
      * @return the empty hits

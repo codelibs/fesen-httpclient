@@ -108,6 +108,17 @@ public class MultiSearchResponse extends ActionResponse implements Iterable<Mult
             }
         }
 
+        /**
+         * The actual failure message, null if its not a failure.
+         *
+         * @return the failure message
+         */
+        @Nullable
+        public String getFailureMessage() {
+            return exception == null ? null : exception.getMessage();
+        }
+
+
         @Override
         public void writeTo(StreamOutput out) throws IOException {
             if (response != null) {
@@ -176,6 +187,16 @@ public class MultiSearchResponse extends ActionResponse implements Iterable<Mult
         this.items = items;
         this.tookInMillis = tookInMillis;
     }
+
+    /**
+     * How long the msearch took.
+     *
+     * @return the took
+     */
+    public TimeValue getTook() {
+        return new TimeValue(tookInMillis);
+    }
+
 
     @Override
     public Iterator<Item> iterator() {

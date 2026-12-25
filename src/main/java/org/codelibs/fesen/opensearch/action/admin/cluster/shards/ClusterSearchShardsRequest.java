@@ -71,6 +71,52 @@ public class ClusterSearchShardsRequest extends ClusterManagerNodeReadRequest<Cl
      */
     public ClusterSearchShardsRequest() {}
 
+    /**
+     * Creates a new ClusterSearchShardsRequest.
+     *
+     * @param indices the indices
+     */
+    public ClusterSearchShardsRequest(String... indices) {
+        indices(indices);
+    }
+
+    /**
+     * A comma separated list of routing values to control the shards the search will be executed on.
+     *
+     * @param routing the routing
+     * @return this instance
+     */
+    public ClusterSearchShardsRequest routing(String routing) {
+        this.routing = routing;
+        return this;
+    }
+
+    /**
+     * The routing values to control the shards that the search will be executed on.
+     *
+     * @param routings the routings
+     * @return this instance
+     */
+    public ClusterSearchShardsRequest routing(String... routings) {
+        this.routing = Strings.arrayToCommaDelimitedString(routings);
+        return this;
+    }
+
+    /**
+     * Sets the preference to execute the search. Defaults to randomize across shards. Can be set to
+     * {@code _local} to prefer local shards, {@code _primary} to execute only on primary shards,
+     * or a custom value, which guarantees that the same order
+     * will be used across different requests.
+     *
+     * @param preference the preference
+     * @return this instance
+     */
+    public ClusterSearchShardsRequest preference(String preference) {
+        this.preference = preference;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

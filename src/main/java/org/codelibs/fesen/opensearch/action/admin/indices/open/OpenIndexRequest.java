@@ -74,6 +74,19 @@ public class OpenIndexRequest extends AcknowledgedRequest<OpenIndexRequest> impl
         this.indices = indices;
     }
 
+    /**
+     * A shortcut for {@link #waitForActiveShards(ActiveShardCount)} where the numerical
+     * shard count is passed in, instead of having to first call {@link ActiveShardCount#from(int)}
+     * to get the ActiveShardCount.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return the wait for active shards
+     */
+    public OpenIndexRequest waitForActiveShards(final int waitForActiveShards) {
+        return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;

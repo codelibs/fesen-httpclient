@@ -66,6 +66,19 @@ public abstract class ClusterInfoRequestBuilder<
     }
 
     /**
+     * Sets the indices.
+     *
+     * @param indices the indices
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public Builder setIndices(String... indices) {
+        request.indices(indices);
+        return (Builder) this;
+    }
+
+
+    /**
      * Adds the indices.
      *
      * @param indices the indices

@@ -62,6 +62,52 @@ public class CreatePitRequest extends ActionRequest implements IndicesRequest.Re
         this.indices = indices;
     }
 
+    /**
+     * Returns the indices options.
+     *
+     * @return the indices options
+     */
+    public IndicesOptions getIndicesOptions() {
+        return indicesOptions;
+    }
+
+    /**
+     * Sets if this request should allow partial results.
+     *
+     * @param allowPartialPitCreation the allow partial pit creation
+     */
+    public void allowPartialPitCreation(Boolean allowPartialPitCreation) {
+        this.allowPartialPitCreation = allowPartialPitCreation;
+    }
+
+    /**
+     * Sets the indices.
+     *
+     * @param indices the indices
+     */
+    public void setIndices(String[] indices) {
+        this.indices = indices;
+    }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     */
+    public void setIndicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = Objects.requireNonNull(indicesOptions, "indicesOptions must not be null");
+    }
+
+    /**
+     * Sets the keep alive.
+     *
+     * @param keepAlive the keep alive
+     */
+    public void setKeepAlive(TimeValue keepAlive) {
+        this.keepAlive = keepAlive;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

@@ -123,6 +123,75 @@ public class RolloverRequest extends AcknowledgedRequest<RolloverRequest> implem
 
     RolloverRequest() {}
 
+    /**
+     * Creates a new RolloverRequest.
+     *
+     * @param rolloverTarget the rollover target
+     * @param newIndexName the new index name
+     */
+    public RolloverRequest(String rolloverTarget, String newIndexName) {
+        this.rolloverTarget = rolloverTarget;
+        this.newIndexName = newIndexName;
+    }
+
+    /**
+     * Sets if the rollover should not be executed when conditions are met
+     *
+     * @param dryRun the dry run
+     */
+    public void dryRun(boolean dryRun) {
+        this.dryRun = dryRun;
+    }
+
+    /**
+     * Sets the wait for active shards configuration for the rolled index that gets created.
+     *
+     * @param waitForActiveShards the wait for active shards
+     */
+    public void setWaitForActiveShards(ActiveShardCount waitForActiveShards) {
+        createIndexRequest.waitForActiveShards(waitForActiveShards);
+    }
+
+    /**
+     * Adds condition to check if the index is at least <code>age</code> old
+     *
+     * @param age the age
+     */
+    public void addMaxIndexAgeCondition(TimeValue age) {
+        MaxAgeCondition maxAgeCondition = new MaxAgeCondition(age);
+        if (this.conditions.containsKey(maxAgeCondition.name)) {
+            throw new IllegalArgumentException(maxAgeCondition.name + " condition is already set");
+        }
+        this.conditions.put(maxAgeCondition.name, maxAgeCondition);
+    }
+
+    /**
+     * Adds condition to check if the index has at least <code>numDocs</code>
+     *
+     * @param numDocs the num docs
+     */
+    public void addMaxIndexDocsCondition(long numDocs) {
+        MaxDocsCondition maxDocsCondition = new MaxDocsCondition(numDocs);
+        if (this.conditions.containsKey(maxDocsCondition.name)) {
+            throw new IllegalArgumentException(maxDocsCondition.name + " condition is already set");
+        }
+        this.conditions.put(maxDocsCondition.name, maxDocsCondition);
+    }
+
+    /**
+     * Adds a size-based condition to check if the index size is at least <code>size</code>.
+     *
+     * @param size the size
+     */
+    public void addMaxIndexSizeCondition(ByteSizeValue size) {
+        MaxSizeCondition maxSizeCondition = new MaxSizeCondition(size);
+        if (this.conditions.containsKey(maxSizeCondition.name)) {
+            throw new IllegalArgumentException(maxSizeCondition + " condition is already set");
+        }
+        this.conditions.put(maxSizeCondition.name, maxSizeCondition);
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = createIndexRequest.validate();

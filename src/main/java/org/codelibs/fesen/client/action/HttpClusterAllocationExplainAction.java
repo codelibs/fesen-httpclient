@@ -190,6 +190,9 @@ public class HttpClusterAllocationExplainAction extends HttpAction {
                 builder.field("index", request.getIndex());
                 builder.field("shard", request.getShard());
                 builder.field("primary", request.isPrimary());
+                if (request.getCurrentNode() != null) {
+                    builder.field("current_node", request.getCurrentNode());
+                }
                 builder.endObject();
                 curlRequest.body(builder.toString());
             } catch (final IOException e) {

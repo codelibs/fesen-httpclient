@@ -102,6 +102,25 @@ public class SnapshotIndexStatus implements Iterable<SnapshotIndexShardStatus>, 
     }
 
     /**
+     * Shards stats
+     *
+     * @return the shards stats
+     */
+    public SnapshotShardsStats getShardsStats() {
+        return shardsStats;
+    }
+
+    /**
+     * Returns snapshot stats
+     *
+     * @return the stats
+     */
+    public SnapshotStats getStats() {
+        return stats;
+    }
+
+
+    /**
      * Returns the index name
      *
      * @return the index

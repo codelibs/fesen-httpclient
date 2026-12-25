@@ -53,4 +53,15 @@ public class CancelTasksRequestBuilder extends TasksRequestBuilder<CancelTasksRe
     public CancelTasksRequestBuilder(OpenSearchClient client, CancelTasksAction action) {
         super(client, action, new CancelTasksRequest());
     }
+
+    /**
+     * Sets the wait for completion.
+     *
+     * @param waitForCompletion the wait for completion
+     * @return the value
+     */
+    public CancelTasksRequestBuilder waitForCompletion(boolean waitForCompletion) {
+        request.setWaitForCompletion(waitForCompletion);
+        return this;
+    }
 }

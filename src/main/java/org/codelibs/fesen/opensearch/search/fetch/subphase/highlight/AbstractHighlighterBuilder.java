@@ -336,6 +336,151 @@ public abstract class AbstractHighlighterBuilder<HB extends AbstractHighlighterB
     }
 
     /**
+     * Returns the value set by {@link #fragmentSize(Integer)}.
+     *
+     * @return the value set by {@link #fragmentSize(Integer)}
+     */
+    public Integer fragmentSize() {
+        return this.fragmentSize;
+    }
+
+    /**
+     * Returns the value set by {@link #numOfFragments(Integer)}.
+     *
+     * @return the value set by {@link #numOfFragments(Integer)}
+     */
+    public Integer numOfFragments() {
+        return this.numOfFragments;
+    }
+
+    /**
+     * Returns the value set by {@link #highlighterType(String)}.
+     *
+     * @return the value set by {@link #highlighterType(String)}
+     */
+    public String highlighterType() {
+        return this.highlighterType;
+    }
+
+    /**
+     * Returns the value set by {@link #fragmenter(String)}.
+     *
+     * @return the value set by {@link #fragmenter(String)}
+     */
+    public String fragmenter() {
+        return this.fragmenter;
+    }
+
+    /**
+     * Returns the value set by {@link #order(Order)}.
+     *
+     * @return the value set by {@link #order(Order)}
+     */
+    public Order order() {
+        return this.order;
+    }
+
+    /**
+     * Returns the value set by {@link #highlightFilter(Boolean)}.
+     *
+     * @return the value set by {@link #highlightFilter(Boolean)}
+     */
+    public Boolean highlightFilter() {
+        return this.highlightFilter;
+    }
+
+    /**
+     * Returns the value set by {@link #boundaryScannerType(String)}.
+     *
+     * @return the value set by {@link #boundaryScannerType(String)}
+     */
+    public BoundaryScannerType boundaryScannerType() {
+        return this.boundaryScannerType;
+    }
+
+    /**
+     * Returns the value set by {@link #boundaryMaxScan(Integer)}.
+     *
+     * @return the value set by {@link #boundaryMaxScan(Integer)}
+     */
+    public Integer boundaryMaxScan() {
+        return this.boundaryMaxScan;
+    }
+
+    /**
+     * Returns the value set by {@link #boundaryChars(char[])}.
+     *
+     * @return the value set by {@link #boundaryChars(char[])}
+     */
+    public char[] boundaryChars() {
+        return this.boundaryChars;
+    }
+
+    /**
+     * Returns the value set by {@link #boundaryScannerLocale(String)}.
+     *
+     * @return the value set by {@link #boundaryScannerLocale(String)}
+     */
+    public Locale boundaryScannerLocale() {
+        return this.boundaryScannerLocale;
+    }
+
+    /**
+     * Returns the value set by {@link #options(Map)}.
+     *
+     * @return the value set by {@link #options(Map)}
+     */
+    public Map<String, Object> options() {
+        return this.options;
+    }
+
+    /**
+     * Returns the value set by {@link #requireFieldMatch(Boolean)}.
+     *
+     * @return the value set by {@link #requireFieldMatch(Boolean)}
+     */
+    public Boolean requireFieldMatch() {
+        return this.requireFieldMatch;
+    }
+
+    /**
+     * Returns the value set by {@link #noMatchSize(Integer)}.
+     *
+     * @return the value set by {@link #noMatchSize(Integer)}
+     */
+    public Integer noMatchSize() {
+        return this.noMatchSize;
+    }
+
+    /**
+     * Returns the value set by {@link #phraseLimit(Integer)}.
+     *
+     * @return the value set by {@link #phraseLimit(Integer)}
+     */
+    public Integer phraseLimit() {
+        return this.phraseLimit;
+    }
+
+    /**
+     * Returns the max analyzer offset.
+     *
+     * @return the value
+     */
+    public Integer maxAnalyzerOffset() {
+        return this.maxAnalyzerOffset;
+    }
+
+    /**
+     * Returns the value set by {@link #forceSource(Boolean)}.
+     *
+     * @return the value set by {@link #forceSource(Boolean)}
+     */
+    public Boolean forceSource() {
+        return this.forceSource;
+    }
+
+
+    /**
      * write common parameters to {@link StreamOutput}
      */
     @Override

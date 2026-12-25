@@ -56,6 +56,29 @@ public class FieldCapabilitiesRequestBuilder extends ActionRequestBuilder<FieldC
     }
 
     /**
+     * Sets the include unmapped.
+     *
+     * @param includeUnmapped the include unmapped
+     * @return the value
+     */
+    public FieldCapabilitiesRequestBuilder setIncludeUnmapped(boolean includeUnmapped) {
+        request().includeUnmapped(includeUnmapped);
+        return this;
+    }
+
+    /**
+     * Sets the index filter.
+     *
+     * @param indexFilter the index filter
+     * @return the value
+     */
+    public FieldCapabilitiesRequestBuilder setIndexFilter(QueryBuilder indexFilter) {
+        request().indexFilter(indexFilter);
+        return this;
+    }
+
+
+    /**
      * The list of field names to retrieve.
      *
      * @param fields the fields

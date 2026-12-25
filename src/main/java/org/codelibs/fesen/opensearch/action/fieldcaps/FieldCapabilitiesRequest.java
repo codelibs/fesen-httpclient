@@ -77,6 +77,18 @@ public final class FieldCapabilitiesRequest extends ActionRequest implements Ind
      */
     public FieldCapabilitiesRequest() {}
 
+    /**
+     * Allows to filter indices if the provided {@link QueryBuilder} rewrites to `match_none` on every shard.
+     *
+     * @param indexFilter the index filter
+     * @return this instance
+     */
+    public FieldCapabilitiesRequest indexFilter(QueryBuilder indexFilter) {
+        this.indexFilter = indexFilter;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

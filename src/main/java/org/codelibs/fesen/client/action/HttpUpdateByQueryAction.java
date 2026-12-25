@@ -71,6 +71,9 @@ public class HttpUpdateByQueryAction extends HttpBulkByScrollAction {
     protected CurlRequest getCurlRequest(final UpdateByQueryRequest request) {
         // RestUpdateByQueryAction
         final CurlRequest curlRequest = client.getCurlRequest(POST, "/_update_by_query", request.indices());
+        if (request.getBatchSize() != AbstractBulkByScrollRequest.DEFAULT_SCROLL_SIZE) {
+            curlRequest.param("scroll_size", Integer.toString(request.getBatchSize()));
+        }
         setCommonParams(curlRequest, request);
         if (!request.isAbortOnVersionConflict()) {
             curlRequest.param("conflicts", "proceed");

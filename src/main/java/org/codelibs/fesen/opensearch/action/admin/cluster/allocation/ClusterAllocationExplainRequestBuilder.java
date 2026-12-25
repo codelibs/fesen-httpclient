@@ -58,6 +58,53 @@ public class ClusterAllocationExplainRequestBuilder extends ClusterManagerNodeOp
     }
 
     /**
+     * Whether to include "YES" decider decisions in the response instead of only "NO" decisions
+     *
+     * @param includeYesDecisions the include yes decisions
+     * @return this instance
+     */
+    public ClusterAllocationExplainRequestBuilder setIncludeYesDecisions(boolean includeYesDecisions) {
+        request.includeYesDecisions(includeYesDecisions);
+        return this;
+    }
+
+    /**
+     * Whether to include information about the gathered disk information of nodes in the cluster
+     *
+     * @param includeDiskInfo the include disk info
+     * @return this instance
+     */
+    public ClusterAllocationExplainRequestBuilder setIncludeDiskInfo(boolean includeDiskInfo) {
+        request.includeDiskInfo(includeDiskInfo);
+        return this;
+    }
+
+    /**
+     * Requests the explain API to explain an already assigned replica shard currently allocated to
+     * the given node.
+     *
+     * @param currentNode the current node
+     * @return this instance
+     */
+    public ClusterAllocationExplainRequestBuilder setCurrentNode(String currentNode) {
+        request.setCurrentNode(currentNode);
+        return this;
+    }
+
+    /**
+     * Signal that the first unassigned shard should be used
+     *
+     * @return this instance
+     */
+    public ClusterAllocationExplainRequestBuilder useAnyUnassignedShard() {
+        request.setIndex(null);
+        request.setShard(null);
+        request.setPrimary(null);
+        return this;
+    }
+
+
+    /**
      * The index name to use when finding the shard to explain
      *
      * @param index the index

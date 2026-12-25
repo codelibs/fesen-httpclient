@@ -431,6 +431,17 @@ public class NodeStats extends BaseNodeResponse implements ToXContentFragment {
     }
 
     /**
+     * Returns the hostname.
+     *
+     * @return the hostname
+     */
+    @Nullable
+    public String getHostname() {
+        return getNode().getHostName();
+    }
+
+
+    /**
      * Returns the timestamp.
      *
      * @return the timestamp

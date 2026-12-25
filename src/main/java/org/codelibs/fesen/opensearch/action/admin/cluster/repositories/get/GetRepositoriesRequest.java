@@ -70,6 +70,21 @@ public class GetRepositoriesRequest extends ClusterManagerNodeReadRequest<GetRep
         this.repositories = repositories;
     }
 
+    /**
+     * Sets the list or repositories.
+     * <p>
+     * If the list of repositories is empty or it contains a single element "_all", all registered repositories
+     * are returned.
+     *
+     * @param repositories list of repositories
+     * @return this request
+     */
+    public GetRepositoriesRequest repositories(String[] repositories) {
+        this.repositories = repositories;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

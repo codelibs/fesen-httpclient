@@ -48,6 +48,17 @@ public class IndicesExistsRequestBuilder extends ClusterManagerNodeReadOperation
     IndicesExistsRequestBuilder> {
 
     /**
+     * Sets the indices.
+     *
+     * @param indices the indices
+     * @return the value
+     */
+    public IndicesExistsRequestBuilder setIndices(String... indices) {
+        request.indices(indices);
+        return this;
+    }
+
+    /**
      * Creates a new IndicesExistsRequestBuilder.
      *
      * @param client the client

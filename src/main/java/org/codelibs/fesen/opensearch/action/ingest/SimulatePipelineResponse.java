@@ -159,6 +159,25 @@ public class SimulatePipelineResponse extends ActionResponse implements ToXConte
     }
 
     /**
+     * Returns the pipeline id.
+     *
+     * @return the pipeline id
+     */
+    public String getPipelineId() {
+        return pipelineId;
+    }
+
+    /**
+     * Returns whether verbose is set.
+     *
+     * @return the value
+     */
+    public boolean isVerbose() {
+        return verbose;
+    }
+
+
+    /**
      * Returns the results.
      *
      * @return the results

@@ -122,6 +122,275 @@ public class PutIndexTemplateRequest extends ClusterManagerNodeRequest<PutIndexT
         this.name = name;
     }
 
+    /**
+     * Sets the name of the index template.
+     *
+     * @param name the name
+     * @return this instance
+     */
+    public PutIndexTemplateRequest name(String name) {
+        this.name = name;
+        return this;
+    }
+
+    /**
+     * Returns the patterns.
+     *
+     * @return the value
+     */
+    public List<String> patterns() {
+        return this.indexPatterns;
+    }
+
+    /**
+     * Sets the order.
+     *
+     * @param order the order
+     * @return the value
+     */
+    public PutIndexTemplateRequest order(int order) {
+        this.order = order;
+        return this;
+    }
+
+    /**
+     * Sets the version.
+     *
+     * @param version the version
+     * @return the value
+     */
+    public PutIndexTemplateRequest version(Integer version) {
+        this.version = version;
+        return this;
+    }
+
+    /**
+     * Returns the version.
+     *
+     * @return the value
+     */
+    public Integer version() {
+        return this.version;
+    }
+
+    /**
+     * Set to {@code true} to force only creation, not an update of an index template. If it already
+     * exists, it will fail with an {@link IllegalArgumentException}.
+     *
+     * @param create the create
+     * @return this instance
+     */
+    public PutIndexTemplateRequest create(boolean create) {
+        this.create = create;
+        return this;
+    }
+
+    /**
+     * The settings to create the index template with.
+     *
+     * @param settings the settings
+     * @return this instance
+     */
+    public PutIndexTemplateRequest settings(Settings settings) {
+        this.settings = settings;
+        return this;
+    }
+
+    /**
+     * The settings to create the index template with (either json/yaml format).
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return this instance
+     */
+    public PutIndexTemplateRequest settings(String source, MediaType mediaType) {
+        this.settings = Settings.builder().loadFromSource(source, mediaType).build();
+        return this;
+    }
+
+    /**
+     * The settings to create the index template with (either json or yaml format).
+     *
+     * @param source the source
+     * @return this instance
+     */
+    public PutIndexTemplateRequest settings(Map<String, Object> source) {
+        this.settings = Settings.builder().loadFromMap(source).build();
+        return this;
+    }
+
+    /**
+     * Returns the settings.
+     *
+     * @return the value
+     */
+    public Settings settings() {
+        return this.settings;
+    }
+
+    /**
+     * The cause for this index template creation.
+     *
+     * @param cause the cause
+     * @return this instance
+     */
+    public PutIndexTemplateRequest cause(String cause) {
+        this.cause = cause;
+        return this;
+    }
+
+    /**
+     * Adds mapping that will be added when the index gets created.
+     *
+     * @param source The mapping source
+     * @param mediaType The type of content contained within the source
+     * @return the mapping
+     */
+    public PutIndexTemplateRequest mapping(String source, MediaType mediaType) {
+        return mapping(new BytesArray(source), mediaType);
+    }
+
+    /**
+     * Adds mapping that will be added when the index gets created.
+     *
+     * @param source The mapping source
+     * @return the mapping
+     */
+    public PutIndexTemplateRequest mapping(XContentBuilder source) {
+        return mapping(BytesReference.bytes(source), source.contentType());
+    }
+
+    /**
+     * Adds mapping that will be added when the index gets created.
+     *
+     * @param source The mapping source
+     * @param mediaType the source content type
+     * @return the mapping
+     */
+    public PutIndexTemplateRequest mapping(BytesReference source, MediaType mediaType) {
+        Objects.requireNonNull(mediaType);
+        Map<String, Object> mappingAsMap = XContentHelper.convertToMap(source, false, mediaType).v2();
+        return mapping(mappingAsMap);
+    }
+
+    /**
+     * Adds mapping that will be added when the index gets created.
+     *
+     * @param source The mapping source
+     * @return the mapping
+     */
+    public PutIndexTemplateRequest mapping(Map<String, Object> source) {
+        if (source.size() != 1 || source.containsKey(MapperService.SINGLE_MAPPING_NAME) == false) {
+            source = Map.of(MapperService.SINGLE_MAPPING_NAME, source);
+        }
+        try {
+            XContentBuilder builder = XContentFactory.jsonBuilder();
+            builder.map(source);
+            mappings = builder.toString();
+            return this;
+        } catch (IOException e) {
+            throw new OpenSearchGenerationException("Failed to generate [" + source + "]", e);
+        }
+    }
+
+    /**
+     * A specialized simplified mapping source method, takes the form of simple properties definition:
+     * ("field1", "type=string,store=true").
+     *
+     * @param source the source
+     * @return this instance
+     */
+    public PutIndexTemplateRequest mapping(String... source) {
+        mapping(PutMappingRequest.simpleMapping(source));
+        return this;
+    }
+
+    /**
+     * Returns the mappings.
+     *
+     * @return the value
+     */
+    public String mappings() {
+        return this.mappings;
+    }
+
+    /**
+     * Returns the aliases.
+     *
+     * @return the value
+     */
+    public Set<Alias> aliases() {
+        return this.aliases;
+    }
+
+    /**
+     * Sets the aliases that will be associated with the index when it gets created
+     *
+     * @param source the source
+     * @return the aliases
+     */
+    public PutIndexTemplateRequest aliases(Map<String, ?> source) {
+        try {
+            XContentBuilder builder = XContentFactory.jsonBuilder();
+            builder.map(source);
+            return aliases(BytesReference.bytes(builder));
+        } catch (IOException e) {
+            throw new OpenSearchGenerationException("Failed to generate [" + source + "]", e);
+        }
+    }
+
+    /**
+     * Sets the aliases that will be associated with the index when it gets created
+     *
+     * @param source the source
+     * @return the aliases
+     */
+    public PutIndexTemplateRequest aliases(XContentBuilder source) {
+        return aliases(BytesReference.bytes(source));
+    }
+
+    /**
+     * Sets the aliases that will be associated with the index when it gets created
+     *
+     * @param source the source
+     * @return the aliases
+     */
+    public PutIndexTemplateRequest aliases(String source) {
+        return aliases(new BytesArray(source));
+    }
+
+    /**
+     * Sets the aliases that will be associated with the index when it gets created
+     *
+     * @param source the source
+     * @return the aliases
+     */
+    public PutIndexTemplateRequest aliases(BytesReference source) {
+        // EMPTY is safe here because we never call namedObject
+        try (XContentParser parser = XContentHelper.createParser(NamedXContentRegistry.EMPTY, LoggingDeprecationHandler.INSTANCE, source)) {
+            // move to the first alias
+            parser.nextToken();
+            while ((parser.nextToken()) != XContentParser.Token.END_OBJECT) {
+                alias(Alias.fromXContent(parser));
+            }
+            return this;
+        } catch (IOException e) {
+            throw new OpenSearchParseException("Failed to parse aliases", e);
+        }
+    }
+
+    /**
+     * Adds an alias that will be added when the index gets created.
+     *
+     * @param alias   The metadata for the new alias
+     * @return  the index template creation request
+     */
+    public PutIndexTemplateRequest alias(Alias alias) {
+        aliases.add(alias);
+        return this;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;

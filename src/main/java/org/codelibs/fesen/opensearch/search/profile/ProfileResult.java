@@ -152,6 +152,52 @@ public final class ProfileResult implements Writeable, ToXContentObject {
         }
     }
 
+    /**
+     * Retrieve the lucene description of this query (e.g. the "explain" text)
+     *
+     * @return the lucene description
+     */
+    public String getLuceneDescription() {
+        return description;
+    }
+
+    /**
+     * Retrieve the name of the entry (e.g. "TermQuery" or "LongTermsAggregator")
+     *
+     * @return the query name
+     */
+    public String getQueryName() {
+        return type;
+    }
+
+    /**
+     * The timing breakdown for this node.
+     *
+     * @return the time breakdown
+     */
+    public Map<String, Long> getTimeBreakdown() {
+        return Collections.unmodifiableMap(breakdown);
+    }
+
+    /**
+     * The debug information about the profiled execution.
+     *
+     * @return the debug info
+     */
+    public Map<String, Object> getDebugInfo() {
+        return Collections.unmodifiableMap(debug);
+    }
+
+    /**
+     * Returns a list of all profiled children queries
+     *
+     * @return the profiled children
+     */
+    public List<ProfileResult> getProfiledChildren() {
+        return Collections.unmodifiableList(children);
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeString(type);

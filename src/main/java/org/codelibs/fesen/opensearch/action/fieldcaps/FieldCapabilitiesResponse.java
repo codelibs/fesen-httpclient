@@ -111,6 +111,25 @@ public class FieldCapabilitiesResponse extends ActionResponse implements ToXCont
     }
 
     /**
+     * Get the concrete list of indices that were requested.
+     *
+     * @return the indices
+     */
+    public String[] getIndices() {
+        return indices;
+    }
+
+    /**
+     * Get the field capabilities map.
+     *
+     * @return the get
+     */
+    public Map<String, Map<String, FieldCapabilities>> get() {
+        return responseMap;
+    }
+
+
+    /**
      *
      * Get the field capabilities per type for the provided {@code field}.
      *

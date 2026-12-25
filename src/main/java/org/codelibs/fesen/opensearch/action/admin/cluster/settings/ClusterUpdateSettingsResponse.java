@@ -86,6 +86,25 @@ public class ClusterUpdateSettingsResponse extends AcknowledgedResponse {
         this.transientSettings = transientSettings;
     }
 
+    /**
+     * Returns the transient settings.
+     *
+     * @return the transient settings
+     */
+    public Settings getTransientSettings() {
+        return transientSettings;
+    }
+
+    /**
+     * Returns the persistent settings.
+     *
+     * @return the persistent settings
+     */
+    public Settings getPersistentSettings() {
+        return persistentSettings;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

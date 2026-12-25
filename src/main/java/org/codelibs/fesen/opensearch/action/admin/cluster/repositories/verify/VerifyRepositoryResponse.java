@@ -110,6 +110,25 @@ public class VerifyRepositoryResponse extends ActionResponse implements ToXConte
             this(in.readString(), in.readString());
         }
 
+        /**
+         * Returns the name.
+         *
+         * @return the name
+         */
+        public String getName() {
+            return name;
+        }
+
+        /**
+         * Returns the node id.
+         *
+         * @return the node id
+         */
+        public String getNodeId() {
+            return nodeId;
+        }
+
+
         @Override
         public void writeTo(StreamOutput out) throws IOException {
             out.writeString(nodeId);

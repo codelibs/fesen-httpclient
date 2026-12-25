@@ -241,6 +241,137 @@ public class MoreLikeThisQueryBuilder extends AbstractQueryBuilder<MoreLikeThisQ
             versionType = VersionType.readFromStream(in);
         }
 
+        /**
+         * Constructor for a given item / document request
+         *
+         * @param index the index where the document is located
+         * @param id and its id
+         */
+        public Item(@Nullable String index, String id) {
+            if (id == null) {
+                throw new IllegalArgumentException("Item requires id to be non-null");
+            }
+            this.index = index;
+            this.id = id;
+        }
+
+        /**
+         * Returns the index.
+         *
+         * @return the value
+         */
+        public String index() {
+            return index;
+        }
+
+        /**
+         * Sets the index.
+         *
+         * @param index the index
+         * @return the value
+         */
+        public Item index(String index) {
+            this.index = index;
+            return this;
+        }
+
+        /**
+         * Returns the id.
+         *
+         * @return the value
+         */
+        public String id() {
+            return id;
+        }
+
+        /**
+         * Returns the doc.
+         *
+         * @return the value
+         */
+        public BytesReference doc() {
+            return doc;
+        }
+
+        /**
+         * Returns the fields.
+         *
+         * @return the value
+         */
+        public String[] fields() {
+            return fields;
+        }
+
+        /**
+         * Returns the per field analyzer.
+         *
+         * @return the value
+         */
+        public Map<String, String> perFieldAnalyzer() {
+            return perFieldAnalyzer;
+        }
+
+        /**
+         * Returns the routing.
+         *
+         * @return the value
+         */
+        public String routing() {
+            return routing;
+        }
+
+        /**
+         * Sets the routing.
+         *
+         * @param routing the routing
+         * @return the value
+         */
+        public Item routing(String routing) {
+            this.routing = routing;
+            return this;
+        }
+
+        /**
+         * Returns the version.
+         *
+         * @return the value
+         */
+        public long version() {
+            return version;
+        }
+
+        /**
+         * Sets the version.
+         *
+         * @param version the version
+         * @return the value
+         */
+        public Item version(long version) {
+            this.version = version;
+            return this;
+        }
+
+        /**
+         * Returns the version type.
+         *
+         * @return the value
+         */
+        public VersionType versionType() {
+            return versionType;
+        }
+
+        /**
+         * Sets the version type.
+         *
+         * @param versionType the version type
+         * @return the value
+         */
+        public Item versionType(VersionType versionType) {
+            this.versionType = versionType;
+            return this;
+        }
+
+
         @Override
         public void writeTo(StreamOutput out) throws IOException {
             out.writeOptionalString(index);

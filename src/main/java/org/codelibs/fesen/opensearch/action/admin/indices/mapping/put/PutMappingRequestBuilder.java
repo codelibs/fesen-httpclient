@@ -65,6 +65,30 @@ public class PutMappingRequestBuilder extends AcknowledgedRequestBuilder<
     }
 
     /**
+     * The mapping source definition.
+     *
+     * @param mappingSource the mapping source
+     * @return this instance
+     */
+    public PutMappingRequestBuilder setSource(Map mappingSource) {
+        request.source(mappingSource);
+        return this;
+    }
+
+    /**
+     * A specialized simplified mapping source method, takes the form of simple properties definition:
+     * ("field1", "type=string,store=true").
+     *
+     * @param source the source
+     * @return this instance
+     */
+    public PutMappingRequestBuilder setSource(String... source) {
+        request.source(source);
+        return this;
+    }
+
+
+    /**
      * Sets the indices.
      *
      * @param indices the indices

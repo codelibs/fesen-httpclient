@@ -51,6 +51,338 @@ public class ScoreFunctionBuilders {
     }
 
     /**
+     * Runs exponential decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @return the value
+     */
+    public static ExponentialDecayFunctionBuilder exponentialDecayFunction(String fieldName, Object origin, Object scale) {
+        return new ExponentialDecayFunctionBuilder(fieldName, origin, scale, null);
+    }
+
+    /**
+     * Runs exponential decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param functionName the function name
+     * @return the value
+     */
+    public static ExponentialDecayFunctionBuilder exponentialDecayFunction(
+        String fieldName,
+        Object origin,
+        Object scale,
+        @Nullable String functionName
+    ) {
+        return new ExponentialDecayFunctionBuilder(fieldName, origin, scale, null, functionName);
+    }
+
+    /**
+     * Runs exponential decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param offset the offset
+     * @return the value
+     */
+    public static ExponentialDecayFunctionBuilder exponentialDecayFunction(String fieldName, Object origin, Object scale, Object offset) {
+        return new ExponentialDecayFunctionBuilder(fieldName, origin, scale, offset);
+    }
+
+    /**
+     * Runs exponential decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param offset the offset
+     * @param functionName the function name
+     * @return the value
+     */
+    public static ExponentialDecayFunctionBuilder exponentialDecayFunction(
+        String fieldName,
+        Object origin,
+        Object scale,
+        Object offset,
+        @Nullable String functionName
+    ) {
+        return new ExponentialDecayFunctionBuilder(fieldName, origin, scale, offset, functionName);
+    }
+
+    /**
+     * Runs exponential decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param offset the offset
+     * @param decay the decay
+     * @return the value
+     */
+    public static ExponentialDecayFunctionBuilder exponentialDecayFunction(
+        String fieldName,
+        Object origin,
+        Object scale,
+        Object offset,
+        double decay
+    ) {
+        return new ExponentialDecayFunctionBuilder(fieldName, origin, scale, offset, decay);
+    }
+
+    /**
+     * Runs exponential decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param offset the offset
+     * @param decay the decay
+     * @param functionName the function name
+     * @return the value
+     */
+    public static ExponentialDecayFunctionBuilder exponentialDecayFunction(
+        String fieldName,
+        Object origin,
+        Object scale,
+        Object offset,
+        double decay,
+        @Nullable String functionName
+    ) {
+        return new ExponentialDecayFunctionBuilder(fieldName, origin, scale, offset, decay, functionName);
+    }
+
+    /**
+     * Runs gauss decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @return the value
+     */
+    public static GaussDecayFunctionBuilder gaussDecayFunction(String fieldName, Object origin, Object scale) {
+        return new GaussDecayFunctionBuilder(fieldName, origin, scale, null);
+    }
+
+    /**
+     * Runs gauss decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param functionName the function name
+     * @return the value
+     */
+    public static GaussDecayFunctionBuilder gaussDecayFunction(
+        String fieldName,
+        Object origin,
+        Object scale,
+        @Nullable String functionName
+    ) {
+        return new GaussDecayFunctionBuilder(fieldName, origin, scale, null, functionName);
+    }
+
+    /**
+     * Runs gauss decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param offset the offset
+     * @return the value
+     */
+    public static GaussDecayFunctionBuilder gaussDecayFunction(String fieldName, Object origin, Object scale, Object offset) {
+        return new GaussDecayFunctionBuilder(fieldName, origin, scale, offset);
+    }
+
+    /**
+     * Runs gauss decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param offset the offset
+     * @param decay the decay
+     * @return the value
+     */
+    public static GaussDecayFunctionBuilder gaussDecayFunction(String fieldName, Object origin, Object scale, Object offset, double decay) {
+        return new GaussDecayFunctionBuilder(fieldName, origin, scale, offset, decay);
+    }
+
+    /**
+     * Runs gauss decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param offset the offset
+     * @param decay the decay
+     * @param functionName the function name
+     * @return the value
+     */
+    public static GaussDecayFunctionBuilder gaussDecayFunction(
+        String fieldName,
+        Object origin,
+        Object scale,
+        Object offset,
+        double decay,
+        @Nullable String functionName
+    ) {
+        return new GaussDecayFunctionBuilder(fieldName, origin, scale, offset, decay, functionName);
+    }
+
+    /**
+     * Runs linear decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param functionName the function name
+     * @return the value
+     */
+    public static LinearDecayFunctionBuilder linearDecayFunction(
+        String fieldName,
+        Object origin,
+        Object scale,
+        @Nullable String functionName
+    ) {
+        return new LinearDecayFunctionBuilder(fieldName, origin, scale, null, functionName);
+    }
+
+    /**
+     * Runs linear decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @return the value
+     */
+    public static LinearDecayFunctionBuilder linearDecayFunction(String fieldName, Object origin, Object scale) {
+        return new LinearDecayFunctionBuilder(fieldName, origin, scale, null);
+    }
+
+    /**
+     * Runs linear decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param offset the offset
+     * @return the value
+     */
+    public static LinearDecayFunctionBuilder linearDecayFunction(String fieldName, Object origin, Object scale, Object offset) {
+        return new LinearDecayFunctionBuilder(fieldName, origin, scale, offset);
+    }
+
+    /**
+     * Runs linear decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param offset the offset
+     * @param functionName the function name
+     * @return the value
+     */
+    public static LinearDecayFunctionBuilder linearDecayFunction(
+        String fieldName,
+        Object origin,
+        Object scale,
+        Object offset,
+        @Nullable String functionName
+    ) {
+        return new LinearDecayFunctionBuilder(fieldName, origin, scale, offset, functionName);
+    }
+
+    /**
+     * Runs linear decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param offset the offset
+     * @param decay the decay
+     * @return the value
+     */
+    public static LinearDecayFunctionBuilder linearDecayFunction(
+        String fieldName,
+        Object origin,
+        Object scale,
+        Object offset,
+        double decay
+    ) {
+        return new LinearDecayFunctionBuilder(fieldName, origin, scale, offset, decay);
+    }
+
+    /**
+     * Runs linear decay function.
+     *
+     * @param fieldName the field name
+     * @param origin the origin
+     * @param scale the scale
+     * @param offset the offset
+     * @param decay the decay
+     * @param functionName the function name
+     * @return the value
+     */
+    public static LinearDecayFunctionBuilder linearDecayFunction(
+        String fieldName,
+        Object origin,
+        Object scale,
+        Object offset,
+        double decay,
+        @Nullable String functionName
+    ) {
+        return new LinearDecayFunctionBuilder(fieldName, origin, scale, offset, decay, functionName);
+    }
+
+    /**
+     * Sets the script function.
+     *
+     * @param script the script
+     * @return the value
+     */
+    public static ScriptScoreFunctionBuilder scriptFunction(Script script) {
+        return scriptFunction(script, null);
+    }
+
+    /**
+     * Sets the script function.
+     *
+     * @param script the script
+     * @return the value
+     */
+    public static ScriptScoreFunctionBuilder scriptFunction(String script) {
+        return scriptFunction(script, null);
+    }
+
+    /**
+     * Runs script function.
+     *
+     * @param script the script
+     * @param functionName the function name
+     * @return the value
+     */
+    public static ScriptScoreFunctionBuilder scriptFunction(Script script, @Nullable String functionName) {
+        return new ScriptScoreFunctionBuilder(script, functionName);
+    }
+
+    /**
+     * Runs script function.
+     *
+     * @param script the script
+     * @param functionName the function name
+     * @return the value
+     */
+    public static ScriptScoreFunctionBuilder scriptFunction(String script, @Nullable String functionName) {
+        return new ScriptScoreFunctionBuilder(new Script(ScriptType.INLINE, Script.DEFAULT_SCRIPT_LANG, script, emptyMap()), functionName);
+    }
+
+
+    /**
      * Returns the random function.
      *
      * @return the random function

@@ -75,6 +75,43 @@ public class SimulatePipelineRequest extends ActionRequest implements ToXContent
 
     SimulatePipelineRequest() {}
 
+    /**
+     * Sets the id.
+     *
+     * @param id the id
+     */
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    /**
+     * Sets the verbose.
+     *
+     * @param verbose the verbose
+     */
+    public void setVerbose(boolean verbose) {
+        this.verbose = verbose;
+    }
+
+    /**
+     * Returns the source.
+     *
+     * @return the source
+     */
+    public BytesReference getSource() {
+        return source;
+    }
+
+    /**
+     * Returns the x content type.
+     *
+     * @return the x content type
+     */
+    public MediaType getXContentType() {
+        return mediaType;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         return null;

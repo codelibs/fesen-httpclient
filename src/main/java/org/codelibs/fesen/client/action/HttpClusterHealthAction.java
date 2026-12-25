@@ -29,6 +29,7 @@ import org.codelibs.curl.CurlRequest;
 import org.codelibs.fesen.client.HttpClient;
 import org.codelibs.fesen.client.io.stream.ByteArrayStreamOutput;
 import org.codelibs.fesen.client.util.UrlUtils;
+import java.util.Locale;
 import org.codelibs.fesen.opensearch.OpenSearchException;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthRequest;
@@ -90,6 +91,18 @@ public class HttpClusterHealthAction extends HttpAction {
         // RestClusterHealthAction
         final CurlRequest curlRequest = client.getCurlRequest(GET,
                 "/_cluster/health" + (request.indices() == null ? "" : "/" + UrlUtils.joinAndEncode(",", request.indices())));
+        if (request.level() != ClusterHealthRequest.Level.CLUSTER) {
+            curlRequest.param("level", request.level().name().toLowerCase(Locale.ROOT));
+        }
+        if (request.getAwarenessAttribute() != null) {
+            curlRequest.param("awareness_attribute", request.getAwarenessAttribute());
+        }
+        if (request.ensureNodeWeighedIn()) {
+            curlRequest.param("ensure_node_weighed_in", "true");
+        }
+        if (request.local()) {
+            curlRequest.param("local", "true");
+        }
         curlRequest.param("wait_for_no_relocating_shards", Boolean.toString(request.waitForNoRelocatingShards()));
         curlRequest.param("wait_for_no_initializing_shards", Boolean.toString(request.waitForNoInitializingShards()));
         curlRequest.param("wait_for_nodes", request.waitForNodes());

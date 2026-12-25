@@ -61,6 +61,44 @@ public class ClusterRerouteRequest extends AcknowledgedRequest<ClusterRerouteReq
     public ClusterRerouteRequest() {}
 
     /**
+     * Sets a dry run flag (defaults to {@code false}) allowing to run the commands without
+     * actually applying them to the cluster state, and getting the resulting cluster state back.
+     *
+     * @param dryRun the dry run
+     * @return this instance
+     */
+    public ClusterRerouteRequest dryRun(boolean dryRun) {
+        this.dryRun = dryRun;
+        return this;
+    }
+
+    /**
+     * Sets the explain flag, which will collect information about the reroute
+     * request without executing the actions. Similar to dryRun,
+     * but human-readable.
+     *
+     * @param explain the explain
+     * @return this instance
+     */
+    public ClusterRerouteRequest explain(boolean explain) {
+        this.explain = explain;
+        return this;
+    }
+
+    /**
+     * Sets the retry failed flag (defaults to {@code false}). If true, the
+     * request will retry allocating shards that can't currently be allocated due to too many allocation failures.
+     *
+     * @param retryFailed the retry failed
+     * @return this instance
+     */
+    public ClusterRerouteRequest setRetryFailed(boolean retryFailed) {
+        this.retryFailed = retryFailed;
+        return this;
+    }
+
+
+    /**
      * Returns the current dry run flag which allows to run the commands without actually applying them,
      * just to get back the resulting cluster state back.
      *

@@ -66,6 +66,16 @@ public class DeletePipelineRequest extends AcknowledgedRequest<DeletePipelineReq
     DeletePipelineRequest() {}
 
     /**
+     * Sets the id.
+     *
+     * @param id the id
+     */
+    public void setId(String id) {
+        this.id = Objects.requireNonNull(id);
+    }
+
+
+    /**
      * Returns the identifier.
      *
      * @return the identifier

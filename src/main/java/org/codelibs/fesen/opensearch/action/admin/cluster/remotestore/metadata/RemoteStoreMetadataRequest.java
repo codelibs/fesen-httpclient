@@ -32,6 +32,18 @@ public class RemoteStoreMetadataRequest extends BroadcastRequest<RemoteStoreMeta
         shards = new String[0];
     }
 
+    /**
+     * Sets the shards.
+     *
+     * @param shards the shards
+     * @return the value
+     */
+    public RemoteStoreMetadataRequest shards(String... shards) {
+        this.shards = shards;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

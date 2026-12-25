@@ -66,6 +66,18 @@ public class GetIndexTemplatesRequest extends ClusterManagerNodeReadRequest<GetI
         this.names = names;
     }
 
+    /**
+     * Sets the names of the index templates.
+     *
+     * @param names the names
+     * @return this instance
+     */
+    public GetIndexTemplatesRequest names(String... names) {
+        this.names = names;
+        return this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

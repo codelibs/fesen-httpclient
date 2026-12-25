@@ -61,6 +61,19 @@ public abstract class ClusterManagerNodeReadRequest<Request extends ClusterManag
      */
     protected ClusterManagerNodeReadRequest() {}
 
+    /**
+     * Sets the local. The requests of ingest pipelines and stored scripts do not have this parameter.
+     *
+     * @param local the local
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final Request local(boolean local) {
+        this.local = local;
+        return (Request) this;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

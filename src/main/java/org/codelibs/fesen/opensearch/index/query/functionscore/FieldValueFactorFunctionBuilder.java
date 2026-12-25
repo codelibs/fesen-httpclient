@@ -92,6 +92,54 @@ public class FieldValueFactorFunctionBuilder extends ScoreFunctionBuilder<FieldV
         setFunctionName(functionName);
     }
 
+    /**
+     * Returns the field name.
+     *
+     * @return the value
+     */
+    public String fieldName() {
+        return this.field;
+    }
+
+    /**
+     * Sets the factor.
+     *
+     * @param boostFactor the boost factor
+     * @return the value
+     */
+    public FieldValueFactorFunctionBuilder factor(float boostFactor) {
+        this.factor = boostFactor;
+        return this;
+    }
+
+    /**
+     * Returns the factor.
+     *
+     * @return the value
+     */
+    public float factor() {
+        return this.factor;
+    }
+
+    /**
+     * Returns the missing.
+     *
+     * @return the value
+     */
+    public Double missing() {
+        return this.missing;
+    }
+
+    /**
+     * Returns the modifier.
+     *
+     * @return the value
+     */
+    public FieldValueFactorFunction.Modifier modifier() {
+        return this.modifier;
+    }
+
+
     @Override
     protected void doWriteTo(StreamOutput out) throws IOException {
         out.writeString(field);

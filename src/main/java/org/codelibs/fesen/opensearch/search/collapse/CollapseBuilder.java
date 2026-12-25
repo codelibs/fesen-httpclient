@@ -121,6 +121,34 @@ public class CollapseBuilder implements Writeable, ToXContentObject {
         this.innerHits = in.readList(InnerHitBuilder::new);
     }
 
+    /**
+     * The name of the field to collapse against
+     *
+     * @return the field
+     */
+    public String getField() {
+        return this.field;
+    }
+
+    /**
+     * The inner hit options to expand the collapsed results
+     *
+     * @return the inner hits
+     */
+    public List<InnerHitBuilder> getInnerHits() {
+        return this.innerHits;
+    }
+
+    /**
+     * Returns the amount of group requests that are allowed to be ran concurrently in the inner_hits phase.
+     *
+     * @return the max concurrent group requests
+     */
+    public int getMaxConcurrentGroupRequests() {
+        return maxConcurrentGroupRequests;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeString(field);

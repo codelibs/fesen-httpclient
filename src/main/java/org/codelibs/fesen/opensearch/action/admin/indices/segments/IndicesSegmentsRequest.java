@@ -70,6 +70,16 @@ public class IndicesSegmentsRequest extends BroadcastRequest<IndicesSegmentsRequ
     }
 
     /**
+     * Sets the <code>verbose</code> option.
+     * @see #verbose()
+     * @param v the v
+     */
+    public void verbose(boolean v) {
+        verbose = v;
+    }
+
+
+    /**
      * <code>true</code> if detailed information about each segment should be returned,
      * <code>false</code> otherwise.
      *

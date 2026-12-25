@@ -90,6 +90,40 @@ public class ExplainRequest extends SingleShardRequest<ExplainRequest> implement
     }
 
     /**
+     * Sets the routing.
+     *
+     * @param routing the routing
+     * @return the value
+     */
+    public ExplainRequest routing(String routing) {
+        this.routing = routing;
+        return this;
+    }
+
+    /**
+     * Sets the preference.
+     *
+     * @param preference the preference
+     * @return the value
+     */
+    public ExplainRequest preference(String preference) {
+        this.preference = preference;
+        return this;
+    }
+
+    /**
+     * Sets the stored fields.
+     *
+     * @param fields the fields
+     * @return the value
+     */
+    public ExplainRequest storedFields(String[] fields) {
+        this.storedFields = fields;
+        return this;
+    }
+
+
+    /**
      * Returns the identifier.
      *
      * @return the identifier

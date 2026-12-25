@@ -168,6 +168,33 @@ public class GetResult implements Writeable, Iterable<DocumentField>, ToXContent
     }
 
     /**
+     * The version of the doc.
+     *
+     * @return the version
+     */
+    public long getVersion() {
+        return version;
+    }
+
+    /**
+     * The source of the document (as a string).
+     *
+     * @return the source as string
+     */
+    public String sourceAsString() {
+        if (source == null) {
+            return null;
+        }
+        BytesReference source = sourceRef();
+        try {
+            return XContentHelper.convertToJson(source, false);
+        } catch (IOException e) {
+            throw new OpenSearchParseException("failed to convert source to a json string");
+        }
+    }
+
+
+    /**
      * Does the document exist.
      *
      * @return the exists flag
