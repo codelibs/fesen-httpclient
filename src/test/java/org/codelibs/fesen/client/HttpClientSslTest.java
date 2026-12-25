@@ -155,9 +155,15 @@ class HttpClientSslTest {
 
     @Test
     void test_unreadableFiles() {
+        final long timers = countTimers();
         assertThrows(OpenSearchException.class, () -> createClient("missing.pem", null, null));
         assertThrows(OpenSearchException.class, () -> createClient("empty.pem", null, null));
         assertThrows(OpenSearchException.class, () -> createClient(null, "missing.p12", PASSWORD));
         assertThrows(OpenSearchException.class, () -> createClient(null, "client.p12", "wrong"));
+        assertEquals(timers, countTimers(), "the timer of the nodes");
+    }
+
+    private static long countTimers() {
+        return Thread.getAllStackTraces().keySet().stream().filter(t -> t.getName().startsWith("FesenNodeManager")).count();
     }
 }

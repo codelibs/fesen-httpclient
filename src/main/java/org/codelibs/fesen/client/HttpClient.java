@@ -636,9 +636,6 @@ public class HttpClient extends HttpAbstractClient {
         if (hosts.length == 0) {
             throw new OpenSearchException("http.hosts is empty.");
         }
-        nodeManager = new NodeManager(hosts, this);
-        nodeManager.setHeartbeatInterval(settings.getAsLong("http.heartbeat_interval", 10000L));
-
         compression = settings.getAsBoolean("http.compression", true);
         connectionTimeout = settings.getAsInt("http.connection_timeout", 0);
         socketTimeout = settings.getAsInt("http.socket_timeout", 0);
@@ -646,6 +643,9 @@ public class HttpClient extends HttpAbstractClient {
         sslSocketFactory = createSSLSocketFactory(settings);
         proxy = createProxy(settings);
         proxyAuth = createProxyAuthentication(settings);
+        // it starts a timer, so create it after the settings that may be rejected
+        nodeManager = new NodeManager(hosts, this);
+        nodeManager.setHeartbeatInterval(settings.getAsLong("http.heartbeat_interval", 10000L));
         this.threadPool = createThreadPool(settings);
 
         namedXContentRegistry = new NamedXContentRegistry(
