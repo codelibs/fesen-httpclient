@@ -18,4 +18,4 @@ Responses that are not errors are read as before: a missing document, alias, pip
 
 ### TLS settings
 
-The client is no longer created when the file of `http.ssl.certificate_authorities` cannot be loaded. Earlier versions logged a warning and used the default certificates of the JVM. Correct the path, or remove the setting to use the default certificates.
+The client is no longer created when the file of `http.ssl.certificate_authorities` cannot be loaded. Earlier versions logged a warning and used the default certificates of the JVM. Correct the path, or remove the setting to use the default certificates. The file must contain only certificates; one that also has a private key is rejected.
