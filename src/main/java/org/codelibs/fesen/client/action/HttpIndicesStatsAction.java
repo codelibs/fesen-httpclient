@@ -18,28 +18,47 @@ package org.codelibs.fesen.client.action;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 import org.codelibs.curl.CurlRequest;
 import org.codelibs.fesen.client.HttpClient;
+import org.codelibs.fesen.client.io.stream.ByteArrayStreamOutput;
+import org.codelibs.fesen.client.util.StatsResponseUtils;
 import org.codelibs.fesen.client.util.UrlUtils;
-import org.codelibs.fesen.opensearch.action.admin.indices.stats.CommonStatsFlags;
+import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.stats.CommonStats;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.CommonStatsFlags.Flag;
+import org.codelibs.fesen.opensearch.action.admin.indices.stats.CommonStatsFlags;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndicesStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndicesStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndicesStatsResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.ShardStats;
 import org.codelibs.fesen.opensearch.core.action.ActionListener;
-import org.codelibs.fesen.opensearch.core.action.support.DefaultShardOperationFailedException;
+import org.codelibs.fesen.opensearch.core.common.Strings;
+import org.codelibs.fesen.opensearch.core.common.io.stream.StreamOutput;
+import org.codelibs.fesen.opensearch.core.index.shard.ShardId;
 import org.codelibs.fesen.opensearch.core.xcontent.XContentParser;
+import org.codelibs.fesen.opensearch.index.engine.CommitStats;
+import org.codelibs.fesen.opensearch.index.seqno.RetentionLeases;
+import org.codelibs.fesen.opensearch.index.seqno.SeqNoStats;
 
 /**
  * Handles the Indices Stats API over HTTP for OpenSearch/Elasticsearch.
  */
 public class HttpIndicesStatsAction extends HttpAction {
 
+    /** The properties of a shard that are not in the common statistics. */
+    private static final Set<String> SHARD_PROPERTIES = Set.of("routing", "commit", "seq_no", "retention_leases", "shard_path");
+
     /** The indices stats action definition. */
     protected IndicesStatsAction action;
+
+    /** The action that parses the statistics in common with the nodes. */
+    protected final HttpNodesStatsAction statsParser;
 
     /**
      * Creates a new HTTP indices stats action.
@@ -50,6 +69,7 @@ public class HttpIndicesStatsAction extends HttpAction {
     public HttpIndicesStatsAction(final HttpClient client, final IndicesStatsAction action) {
         super(client);
         this.action = action;
+        this.statsParser = new HttpNodesStatsAction(client, NodesStatsAction.INSTANCE);
     }
 
     /**
@@ -71,76 +91,158 @@ public class HttpIndicesStatsAction extends HttpAction {
 
     /**
      * Parses the indices stats response from the XContent parser.
-     * Only the shard summary is parsed; per-index stats are skipped.
+     *
+     * <p>The statistics of the indices and the totals are computed from the statistics of the shards. The routing of a shard has
+     * only the values in the response, see {@link StatsResponseUtils#shardRouting(ShardId, Map)}. The polling ingest statistics and
+     * the document status counts of the indexing statistics are not available.
      *
      * @param parser the XContent parser positioned at the response body
      * @return the parsed indices stats response
      * @throws IOException if parsing fails
      */
     protected IndicesStatsResponse fromXContent(final XContentParser parser) throws IOException {
-        String fieldName = null;
-        int totalShards = 0;
-        int successfulShards = 0;
-        int failedShards = 0;
-        final List<DefaultShardOperationFailedException> shardFailures = new ArrayList<>();
-
-        // Initialize parser - move to START_OBJECT
-        XContentParser.Token token = parser.nextToken();
-        if (token != XContentParser.Token.START_OBJECT) {
-            throw new IOException("Expected START_OBJECT but got " + token);
+        Map<String, Object> shards = Collections.emptyMap();
+        final List<ShardStats> shardStats = new ArrayList<>();
+        if (parser.nextToken() != XContentParser.Token.START_OBJECT) {
+            throw new IOException("Expected START_OBJECT but got " + parser.currentToken());
         }
-
-        // Move to first field or END_OBJECT
-        while ((token = parser.nextToken()) != XContentParser.Token.END_OBJECT) {
-            if (token == XContentParser.Token.FIELD_NAME) {
-                fieldName = parser.currentName();
-            } else if (token == XContentParser.Token.START_OBJECT) {
-                if ("_shards".equals(fieldName)) {
-                    while ((token = parser.nextToken()) != XContentParser.Token.END_OBJECT) {
-                        if (token == XContentParser.Token.FIELD_NAME) {
-                            fieldName = parser.currentName();
-                        } else if (token == XContentParser.Token.VALUE_NUMBER) {
-                            if ("total".equals(fieldName)) {
-                                totalShards = parser.intValue();
-                            } else if ("successful".equals(fieldName)) {
-                                successfulShards = parser.intValue();
-                            } else if ("failed".equals(fieldName)) {
-                                failedShards = parser.intValue();
-                            }
-                        }
-                    }
-                } else if ("_all".equals(fieldName)) {
-                    // Skip _all section
-                    consumeObject(parser);
-                } else if ("indices".equals(fieldName)) {
-                    // Skip indices section - complex to parse
-                    consumeObject(parser);
-                } else {
-                    consumeObject(parser);
+        while (parser.nextToken() != XContentParser.Token.END_OBJECT) {
+            final String fieldName = parser.currentName();
+            parser.nextToken();
+            if ("_shards".equals(fieldName)) {
+                shards = parser.map();
+            } else if ("indices".equals(fieldName)) {
+                while (parser.nextToken() != XContentParser.Token.END_OBJECT) {
+                    final String index = parser.currentName();
+                    parser.nextToken();
+                    shardStats.addAll(parseIndex(parser, index));
                 }
+            } else {
+                parser.skipChildren();
             }
         }
-
-        // Build IndicesStatsResponse with empty ShardStats array
-        // The actual stats are computed lazily from the shards array
-        return new IndicesStatsResponse(new ShardStats[0], totalShards, successfulShards, failedShards, shardFailures);
+        return new IndicesStatsResponse(shardStats.toArray(ShardStats[]::new), StatsResponseUtils.intValue(shards, "total"),
+                StatsResponseUtils.intValue(shards, "successful"), StatsResponseUtils.intValue(shards, "failed"),
+                StatsResponseUtils.shardFailures(shards));
     }
 
     /**
-     * Consumes and discards the current JSON object or array, including nested structures.
+     * Parses the statistics of the shards of an index.
      *
-     * @param parser the XContent parser positioned inside the object or array to skip
+     * @param parser the XContent parser positioned at the start of the index object
+     * @param index the name of the index
+     * @return the statistics of the shards
      * @throws IOException if parsing fails
      */
-    protected void consumeObject(final XContentParser parser) throws IOException {
-        XContentParser.Token token;
-        int depth = 1;
-        while (depth > 0) {
-            token = parser.nextToken();
-            if (token == XContentParser.Token.START_OBJECT || token == XContentParser.Token.START_ARRAY) {
-                depth++;
-            } else if (token == XContentParser.Token.END_OBJECT || token == XContentParser.Token.END_ARRAY) {
-                depth--;
+    protected List<ShardStats> parseIndex(final XContentParser parser, final String index) throws IOException {
+        final List<ShardStats> shardStats = new ArrayList<>();
+        String uuid = Strings.UNKNOWN_UUID_VALUE;
+        while (parser.nextToken() != XContentParser.Token.END_OBJECT) {
+            final String fieldName = parser.currentName();
+            parser.nextToken();
+            if ("uuid".equals(fieldName)) {
+                uuid = parser.text();
+            } else if ("shards".equals(fieldName)) {
+                while (parser.nextToken() != XContentParser.Token.END_OBJECT) {
+                    final ShardId shardId = new ShardId(index, uuid, Integer.parseInt(parser.currentName()));
+                    parser.nextToken();
+                    while (parser.nextToken() != XContentParser.Token.END_ARRAY) {
+                        shardStats.add(parseShard(parser, shardId));
+                    }
+                }
+            } else {
+                parser.skipChildren();
+            }
+        }
+        return shardStats;
+    }
+
+    /**
+     * Parses the statistics of a shard.
+     *
+     * @param parser the XContent parser positioned at the start of the shard object
+     * @param shardId the shard ID
+     * @return the statistics of the shard
+     * @throws IOException if parsing fails
+     */
+    protected ShardStats parseShard(final XContentParser parser, final ShardId shardId) throws IOException {
+        final Map<String, Object> properties = new HashMap<>();
+        final CommonStats commonStats = new CommonStats();
+        while (parser.nextToken() != XContentParser.Token.END_OBJECT) {
+            final String fieldName = parser.currentName();
+            if (parser.nextToken() != XContentParser.Token.START_OBJECT) {
+                parser.skipChildren();
+            } else if (SHARD_PROPERTIES.contains(fieldName)) {
+                properties.put(fieldName, parser.map());
+            } else {
+                parser.nextToken();
+                statsParser.parseCommonStats(parser, fieldName, commonStats);
+            }
+        }
+        try (final ByteArrayStreamOutput out = new ByteArrayStreamOutput()) {
+            StatsResponseUtils.shardRouting(shardId, StatsResponseUtils.mapValue(properties, "routing")).writeTo(out);
+            new CommonStats().writeTo(out);
+            writeCommitStats(out, StatsResponseUtils.mapValue(properties, "commit"));
+            final Map<String, Object> path = StatsResponseUtils.mapValue(properties, "shard_path");
+            out.writeString(Objects.requireNonNullElse(path.get("state_path"), "").toString());
+            out.writeString(Objects.requireNonNullElse(path.get("data_path"), "").toString());
+            out.writeBoolean(Boolean.TRUE.equals(path.get("is_custom_data_path")));
+            final Map<String, Object> seqNo = StatsResponseUtils.mapValue(properties, "seq_no");
+            out.writeOptionalWriteable(seqNo.isEmpty() ? null
+                    : new SeqNoStats(StatsResponseUtils.longValue(seqNo, "max_seq_no"),
+                            StatsResponseUtils.longValue(seqNo, "local_checkpoint"),
+                            StatsResponseUtils.longValue(seqNo, "global_checkpoint")));
+            writeRetentionLeases(out, StatsResponseUtils.mapValue(properties, "retention_leases"));
+            out.writeOptionalWriteable(null); // polling ingest stats
+            final ShardStats shardStats = new ShardStats(out.toStreamInput());
+            // the stream cannot have the negative values that some statistics use for unknown
+            shardStats.getStats().add(commonStats);
+            return shardStats;
+        }
+    }
+
+    /**
+     * Writes the optional commit statistics of a shard in the format of {@link CommitStats#writeTo(StreamOutput)}.
+     *
+     * @param out the output
+     * @param commit the {@code commit} property of the shard
+     * @throws IOException if writing fails
+     */
+    protected void writeCommitStats(final StreamOutput out, final Map<String, Object> commit) throws IOException {
+        out.writeBoolean(!commit.isEmpty());
+        if (!commit.isEmpty()) {
+            final Map<String, Object> userData = StatsResponseUtils.mapValue(commit, "user_data");
+            out.writeVInt(userData.size());
+            for (final Map.Entry<String, Object> entry : userData.entrySet()) {
+                out.writeString(entry.getKey());
+                out.writeString(String.valueOf(entry.getValue()));
+            }
+            out.writeLong(StatsResponseUtils.longValue(commit, "generation"));
+            out.writeOptionalString((String) commit.get("id"));
+            out.writeInt(StatsResponseUtils.intValue(commit, "num_docs"));
+        }
+    }
+
+    /**
+     * Writes the optional retention lease statistics of a shard in the format of
+     * {@link RetentionLeases#writeTo(StreamOutput)}.
+     *
+     * @param out the output
+     * @param retentionLeases the {@code retention_leases} property of the shard
+     * @throws IOException if writing fails
+     */
+    protected void writeRetentionLeases(final StreamOutput out, final Map<String, Object> retentionLeases) throws IOException {
+        out.writeBoolean(!retentionLeases.isEmpty());
+        if (!retentionLeases.isEmpty()) {
+            out.writeVLong(StatsResponseUtils.longValue(retentionLeases, "primary_term"));
+            out.writeVLong(StatsResponseUtils.longValue(retentionLeases, "version"));
+            final List<Map<String, Object>> leases = StatsResponseUtils.listValue(retentionLeases, "leases");
+            out.writeVInt(leases.size());
+            for (final Map<String, Object> lease : leases) {
+                out.writeString((String) lease.get("id"));
+                out.writeZLong(StatsResponseUtils.longValue(lease, "retaining_seq_no"));
+                out.writeVLong(StatsResponseUtils.longValue(lease, "timestamp"));
+                out.writeString((String) lease.get("source"));
             }
         }
     }
@@ -164,6 +266,8 @@ public class HttpIndicesStatsAction extends HttpAction {
         }
 
         final CurlRequest curlRequest = client.getCurlRequest(GET, buf.toString());
+        // the response is built from the statistics of the shards
+        curlRequest.param("level", "shards");
         if (request.timeout() != null) {
             curlRequest.param("timeout", request.timeout().getStringRep());
         }

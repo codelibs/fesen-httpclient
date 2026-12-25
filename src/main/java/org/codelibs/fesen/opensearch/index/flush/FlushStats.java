@@ -217,4 +217,31 @@ public class FlushStats implements Writeable, ToXContentFragment {
         out.writeVLong(totalTimeInMillis);
         out.writeVLong(periodic);
     }
+
+    /**
+     * Returns the total.
+     *
+     * @return the total
+     */
+    public long getTotal() {
+        return total;
+    }
+
+    /**
+     * Returns the periodic.
+     *
+     * @return the periodic
+     */
+    public long getPeriodic() {
+        return periodic;
+    }
+
+    /**
+     * Returns the total time in millis.
+     *
+     * @return the total time in millis
+     */
+    public long getTotalTimeInMillis() {
+        return totalTimeInMillis;
+    }
 }

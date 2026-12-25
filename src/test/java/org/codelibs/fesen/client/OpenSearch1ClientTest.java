@@ -965,6 +965,11 @@ class OpenSearch1ClientTest {
     }
 
     @Test
+    void test_stats_values() {
+        StatsChecks.check(client);
+    }
+
+    @Test
     void test_cluster_update_settings() throws Exception {
         final String transientSettingKey = RecoverySettings.INDICES_RECOVERY_MAX_BYTES_PER_SEC_SETTING.getKey();
         final int transientSettingValue = 40000000;

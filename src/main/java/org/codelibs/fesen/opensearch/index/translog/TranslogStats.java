@@ -310,4 +310,58 @@ public class TranslogStats implements Writeable, ToXContentFragment {
         builder.humanReadableField("uncommitted_size_in_bytes", "uncommitted_size", new ByteSizeValue(uncommittedSizeInBytes));
         builder.field("earliest_last_modified_age", earliestLastModifiedAge);
     }
+
+    /**
+     * Returns the translog size in bytes.
+     *
+     * @return the translog size in bytes
+     */
+    public long getTranslogSizeInBytes() {
+        return translogSizeInBytes;
+    }
+
+    /**
+     * Returns the estimated number of operations.
+     *
+     * @return the estimated number of operations
+     */
+    public int estimatedNumberOfOperations() {
+        return numberOfOperations;
+    }
+
+    /**
+     * Returns the uncommitted size in bytes.
+     *
+     * @return the uncommitted size in bytes
+     */
+    public long getUncommittedSizeInBytes() {
+        return uncommittedSizeInBytes;
+    }
+
+    /**
+     * Returns the uncommitted operations.
+     *
+     * @return the uncommitted operations
+     */
+    public int getUncommittedOperations() {
+        return uncommittedOperations;
+    }
+
+    /**
+     * Returns the earliest last modified age.
+     *
+     * @return the earliest last modified age
+     */
+    public long getEarliestLastModifiedAge() {
+        return earliestLastModifiedAge;
+    }
+
+    /**
+     * Returns the remote translog stats.
+     *
+     * @return the remote translog stats
+     */
+    public RemoteTranslogStats getRemoteTranslogStats() {
+        return remoteTranslogStats;
+    }
 }

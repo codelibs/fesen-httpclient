@@ -91,6 +91,34 @@ public class ClusterStatsResponse extends BaseNodesResponse<ClusterStatsNodeResp
     }
 
     /**
+     * Creates a new ClusterStatsResponse from stats that are aggregated already. The response has no stats of each node.
+     *
+     * @param timestamp the timestamp
+     * @param clusterUUID the cluster UUID
+     * @param clusterName the cluster name
+     * @param failures the failures
+     * @param status the health status of the cluster, or null if it is unknown
+     * @param nodesStats the stats of the nodes, or null if there are none
+     * @param indicesStats the stats of the indices, or null if there are none
+     */
+    public ClusterStatsResponse(
+        long timestamp,
+        String clusterUUID,
+        ClusterName clusterName,
+        List<FailedNodeException> failures,
+        ClusterHealthStatus status,
+        ClusterStatsNodes nodesStats,
+        ClusterStatsIndices indicesStats
+    ) {
+        super(clusterName, List.of(), failures);
+        this.timestamp = timestamp;
+        this.clusterUUID = clusterUUID;
+        this.status = status;
+        this.nodesStats = nodesStats;
+        this.indicesStats = indicesStats;
+    }
+
+    /**
      * Creates a new ClusterStatsResponse.
      *
      * @param timestamp the timestamp
@@ -150,6 +178,33 @@ public class ClusterStatsResponse extends BaseNodesResponse<ClusterStatsNodeResp
      */
     public long getTimestamp() {
         return this.timestamp;
+    }
+
+    /**
+     * Returns the health status of the cluster.
+     *
+     * @return the status, or null if it is unknown
+     */
+    public ClusterHealthStatus getStatus() {
+        return this.status;
+    }
+
+    /**
+     * Returns the stats of the nodes.
+     *
+     * @return the stats of the nodes, or null if there are none
+     */
+    public ClusterStatsNodes getNodesStats() {
+        return nodesStats;
+    }
+
+    /**
+     * Returns the stats of the indices.
+     *
+     * @return the stats of the indices, or null if there are none
+     */
+    public ClusterStatsIndices getIndicesStats() {
+        return indicesStats;
     }
 
     @Override

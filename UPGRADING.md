@@ -23,3 +23,9 @@ Every certificate in the file of `http.ssl.certificate_authorities` is trusted. 
 ### JSON of range queries
 
 Range queries are written with `gt`, `gte`, `lt` and `lte` instead of `from`, `to`, `include_lower` and `include_upper`, which Elasticsearch 9 rejects. The meaning is the same. Update code that compares the JSON of a query.
+
+### Statistics
+
+The indices stats, cluster stats, workload management, remote store and segment replication APIs return the values of the server. Earlier versions returned them without most of the values. The indices stats API always requests the statistics of each shard, so its response is larger on a cluster with many shards.
+
+In the node statistics, the merges are filled, and the throttle time of the recoveries is correct. Earlier versions read its milliseconds as nanoseconds.

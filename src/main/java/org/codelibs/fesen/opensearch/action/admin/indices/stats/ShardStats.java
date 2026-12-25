@@ -173,4 +173,67 @@ public class ShardStats implements Writeable, ToXContentFragment {
         static final String RELOCATING_NODE = "relocating_node";
     }
 
+
+    /**
+     * Returns the retention lease stats.
+     *
+     * @return the retention lease stats
+     */
+    public RetentionLeaseStats getRetentionLeaseStats() {
+        return retentionLeaseStats;
+    }
+
+    /**
+     * Returns the commit stats.
+     *
+     * @return the commit stats
+     */
+    public CommitStats getCommitStats() {
+        return commitStats;
+    }
+
+    /**
+     * Returns the seq no stats.
+     *
+     * @return the seq no stats
+     */
+    public SeqNoStats getSeqNoStats() {
+        return seqNoStats;
+    }
+
+    /**
+     * Returns the polling ingest stats.
+     *
+     * @return the polling ingest stats
+     */
+    public PollingIngestStats getPollingIngestStats() {
+        return pollingIngestStats;
+    }
+
+    /**
+     * Returns the data path.
+     *
+     * @return the data path
+     */
+    public String getDataPath() {
+        return dataPath;
+    }
+
+    /**
+     * Returns the state path.
+     *
+     * @return the state path
+     */
+    public String getStatePath() {
+        return statePath;
+    }
+
+    /**
+     * Returns the is custom data path.
+     *
+     * @return the is custom data path
+     */
+    public boolean isCustomDataPath() {
+        return isCustomDataPath;
+    }
 }

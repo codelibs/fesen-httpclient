@@ -114,4 +114,13 @@ public class RemoteStoreStatsResponse extends BroadcastResponse {
         static final String SHARDS = "shards";
         static final String INDICES = "indices";
     }
+
+    /**
+     * Returns the remote store stats.
+     *
+     * @return the remote store stats
+     */
+    public RemoteStoreStats[] getRemoteStoreStats() {
+        return remoteStoreStats;
+    }
 }

@@ -304,4 +304,76 @@ public final class AnalysisStats implements ToXContentFragment, Writeable {
     public String toString() {
         return Strings.toString(MediaTypeRegistry.JSON, this, true, true);
     }
+
+    /**
+     * Returns the used char filter types.
+     *
+     * @return the used char filter types
+     */
+    public Set<IndexFeatureStats> getUsedCharFilterTypes() {
+        return usedCharFilters;
+    }
+
+    /**
+     * Returns the used tokenizer types.
+     *
+     * @return the used tokenizer types
+     */
+    public Set<IndexFeatureStats> getUsedTokenizerTypes() {
+        return usedTokenizers;
+    }
+
+    /**
+     * Returns the used token filter types.
+     *
+     * @return the used token filter types
+     */
+    public Set<IndexFeatureStats> getUsedTokenFilterTypes() {
+        return usedTokenFilters;
+    }
+
+    /**
+     * Returns the used analyzer types.
+     *
+     * @return the used analyzer types
+     */
+    public Set<IndexFeatureStats> getUsedAnalyzerTypes() {
+        return usedAnalyzers;
+    }
+
+    /**
+     * Returns the used built in char filters.
+     *
+     * @return the used built in char filters
+     */
+    public Set<IndexFeatureStats> getUsedBuiltInCharFilters() {
+        return usedBuiltInCharFilters;
+    }
+
+    /**
+     * Returns the used built in tokenizers.
+     *
+     * @return the used built in tokenizers
+     */
+    public Set<IndexFeatureStats> getUsedBuiltInTokenizers() {
+        return usedBuiltInTokenizers;
+    }
+
+    /**
+     * Returns the used built in token filters.
+     *
+     * @return the used built in token filters
+     */
+    public Set<IndexFeatureStats> getUsedBuiltInTokenFilters() {
+        return usedBuiltInTokenFilters;
+    }
+
+    /**
+     * Returns the used built in analyzers.
+     *
+     * @return the used built in analyzers
+     */
+    public Set<IndexFeatureStats> getUsedBuiltInAnalyzers() {
+        return usedBuiltInAnalyzers;
+    }
 }

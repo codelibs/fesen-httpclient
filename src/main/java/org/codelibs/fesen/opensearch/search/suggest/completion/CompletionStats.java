@@ -196,4 +196,13 @@ public class CompletionStats implements Writeable, ToXContentFragment {
             }
         }
     }
+
+    /**
+     * Returns the fields.
+     *
+     * @return the fields
+     */
+    public FieldMemoryStats getFields() {
+        return fields;
+    }
 }

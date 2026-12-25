@@ -126,4 +126,31 @@ public class SeqNoStats implements ToXContentFragment, Writeable {
             + globalCheckpoint
             + '}';
     }
+
+    /**
+     * Returns the max seq no.
+     *
+     * @return the max seq no
+     */
+    public long getMaxSeqNo() {
+        return maxSeqNo;
+    }
+
+    /**
+     * Returns the local checkpoint.
+     *
+     * @return the local checkpoint
+     */
+    public long getLocalCheckpoint() {
+        return localCheckpoint;
+    }
+
+    /**
+     * Returns the global checkpoint.
+     *
+     * @return the global checkpoint
+     */
+    public long getGlobalCheckpoint() {
+        return globalCheckpoint;
+    }
 }

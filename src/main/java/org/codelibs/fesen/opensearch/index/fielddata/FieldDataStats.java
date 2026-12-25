@@ -233,4 +233,22 @@ public class FieldDataStats implements Writeable, ToXContentFragment {
     public int hashCode() {
         return Objects.hash(memorySize, evictions, fields);
     }
+
+    /**
+     * Returns the memory size in bytes.
+     *
+     * @return the memory size in bytes
+     */
+    public long getMemorySizeInBytes() {
+        return memorySize;
+    }
+
+    /**
+     * Returns the fields.
+     *
+     * @return the fields
+     */
+    public FieldMemoryStats getFields() {
+        return fields;
+    }
 }

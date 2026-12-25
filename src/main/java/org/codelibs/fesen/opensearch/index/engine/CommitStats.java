@@ -116,4 +116,40 @@ public final class CommitStats implements Writeable, ToXContentFragment {
         builder.endObject();
         return builder;
     }
+
+    /**
+     * Returns the user data.
+     *
+     * @return the user data
+     */
+    public Map<String, String> getUserData() {
+        return userData;
+    }
+
+    /**
+     * Returns the generation.
+     *
+     * @return the generation
+     */
+    public long getGeneration() {
+        return generation;
+    }
+
+    /**
+     * Returns the id.
+     *
+     * @return the id
+     */
+    public String getId() {
+        return id;
+    }
+
+    /**
+     * Returns the num docs.
+     *
+     * @return the num docs
+     */
+    public int getNumDocs() {
+        return numDocs;
+    }
 }

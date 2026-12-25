@@ -198,6 +198,11 @@ class Elasticsearch9ClientTest {
     }
 
     @Test
+    void test_stats_values() {
+        StatsChecks.check(client);
+    }
+
+    @Test
     void test_indices_options() {
         IndicesChecks.checkIndicesOptions(client);
     }

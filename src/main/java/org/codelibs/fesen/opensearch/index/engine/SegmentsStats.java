@@ -409,4 +409,13 @@ public class SegmentsStats implements Writeable, ToXContentFragment {
             out.writeOptionalWriteable(replicationStats);
         }
     }
+
+    /**
+     * Returns the replication stats.
+     *
+     * @return the replication stats
+     */
+    public ReplicationStats getReplicationStats() {
+        return replicationStats;
+    }
 }

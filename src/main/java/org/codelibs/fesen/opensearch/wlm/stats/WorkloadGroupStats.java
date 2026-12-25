@@ -184,6 +184,42 @@ public class WorkloadGroupStats implements ToXContentObject, Writeable {
         public int hashCode() {
             return Objects.hash(completions, rejections, cancellations, failures, resourceStats);
         }
+
+        /**
+         * Returns the completions.
+         *
+         * @return the completions
+         */
+        public long getCompletions() {
+            return completions;
+        }
+
+        /**
+         * Returns the rejections.
+         *
+         * @return the rejections
+         */
+        public long getRejections() {
+            return rejections;
+        }
+
+        /**
+         * Returns the cancellations.
+         *
+         * @return the cancellations
+         */
+        public long getCancellations() {
+            return cancellations;
+        }
+
+        /**
+         * Returns the resource stats.
+         *
+         * @return the resource stats
+         */
+        public Map<ResourceType, WorkloadGroupStats.ResourceStats> getResourceStats() {
+            return resourceStats;
+        }
     }
 
     /**
@@ -259,5 +295,41 @@ public class WorkloadGroupStats implements ToXContentObject, Writeable {
         public int hashCode() {
             return Objects.hash(currentUsage, cancellations, rejections);
         }
+
+        /**
+         * Returns the current usage.
+         *
+         * @return the current usage
+         */
+        public double getCurrentUsage() {
+            return currentUsage;
+        }
+
+        /**
+         * Returns the cancellations.
+         *
+         * @return the cancellations
+         */
+        public long getCancellations() {
+            return cancellations;
+        }
+
+        /**
+         * Returns the rejections.
+         *
+         * @return the rejections
+         */
+        public long getRejections() {
+            return rejections;
+        }
+    }
+
+    /**
+     * Returns the stats.
+     *
+     * @return the stats
+     */
+    public Map<String, WorkloadGroupStats.WorkloadGroupStatsHolder> getStats() {
+        return stats;
     }
 }

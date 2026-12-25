@@ -308,4 +308,13 @@ public class QueryCacheStats implements Writeable, ToXContentFragment {
         static final String EVICTIONS = "evictions";
     }
 
+
+    /**
+     * Returns the memory size in bytes.
+     *
+     * @return the memory size in bytes
+     */
+    public long getMemorySizeInBytes() {
+        return ramBytesUsed;
+    }
 }

@@ -26,11 +26,13 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import org.codelibs.curl.CurlRequest;
 import org.codelibs.fesen.client.HttpClient;
 import org.codelibs.fesen.client.io.stream.ByteArrayStreamOutput;
+import org.codelibs.fesen.client.util.StatsResponseUtils;
 import org.codelibs.fesen.opensearch.Version;
 import org.codelibs.fesen.opensearch.action.ActionConcurrencyLimiterStats;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodeStats;
@@ -50,6 +52,7 @@ import org.codelibs.fesen.opensearch.cluster.node.DiscoveryNodeRole;
 import org.codelibs.fesen.opensearch.cluster.routing.WeightedRoutingStats;
 import org.codelibs.fesen.opensearch.cluster.service.ClusterManagerThrottlingStats;
 import org.codelibs.fesen.opensearch.cluster.service.ClusterStateStats;
+import org.codelibs.fesen.opensearch.common.FieldMemoryStats;
 import org.codelibs.fesen.opensearch.common.cache.service.NodeCacheStats;
 import org.codelibs.fesen.opensearch.common.metrics.OperationStats;
 import org.codelibs.fesen.opensearch.core.action.ActionListener;
@@ -75,7 +78,6 @@ import org.codelibs.fesen.opensearch.index.refresh.RefreshStats;
 import org.codelibs.fesen.opensearch.index.search.stats.SearchStats;
 import org.codelibs.fesen.opensearch.index.shard.DocsStats;
 import org.codelibs.fesen.opensearch.index.shard.IndexingStats;
-import org.codelibs.fesen.opensearch.index.shard.IndexingStats.Stats.DocStatusStats;
 import org.codelibs.fesen.opensearch.index.stats.IndexingPressureStats;
 import org.codelibs.fesen.opensearch.index.stats.ShardIndexingPressureStats;
 import org.codelibs.fesen.opensearch.index.store.StoreStats;
@@ -84,6 +86,7 @@ import org.codelibs.fesen.opensearch.index.store.remote.filecache.AggregateFileC
 import org.codelibs.fesen.opensearch.index.store.remote.filecache.FileCacheStats;
 import org.codelibs.fesen.opensearch.plugin.stats.NativeAllocatorPoolStats;
 import org.codelibs.fesen.opensearch.plugins.BlockCacheStats;
+import org.codelibs.fesen.opensearch.index.translog.RemoteTranslogStats;
 import org.codelibs.fesen.opensearch.index.translog.TranslogStats;
 import org.codelibs.fesen.opensearch.index.warmer.WarmerStats;
 import org.codelibs.fesen.opensearch.indices.NodeIndicesStats;
@@ -2754,22 +2757,7 @@ public class HttpNodesStatsAction extends HttpAction {
      */
     protected NodeIndicesStats parseNodeIndicesStats(final XContentParser parser) throws IOException {
         String fieldName = null;
-        DocsStats docs = null;
-        StoreStats store = null;
-        IndexingStats indexing = null;
-        GetStats get = null;
-        SearchStats search = null;
-        MergeStats merge = null;
-        RefreshStats refresh = null;
-        FlushStats flush = null;
-        WarmerStats warmer = null;
-        QueryCacheStats queryCache = null;
-        FieldDataStats fieldData = null;
-        CompletionStats completion = null;
-        SegmentsStats segments = null;
-        TranslogStats translog = null;
-        RequestCacheStats requestCache = null;
-        RecoveryStats recoveryStats = null;
+        final CommonStats stats = new CommonStats();
         final Map<Index, List<IndexShardStats>> statsByShard = Collections.emptyMap();
         XContentParser.Token token;
         while ((token = parser.currentToken()) != XContentParser.Token.END_OBJECT) {
@@ -2777,65 +2765,56 @@ public class HttpNodesStatsAction extends HttpAction {
                 fieldName = parser.currentName();
             } else if (token == XContentParser.Token.START_OBJECT) {
                 parser.nextToken();
-                if ("docs".equals(fieldName)) {
-                    docs = parseDocsStats(parser);
-                } else if ("store".equals(fieldName)) {
-                    store = parseStoreStats(parser);
-                } else if ("indexing".equals(fieldName)) {
-                    indexing = parseIndexingStats(parser);
-                } else if ("get".equals(fieldName)) {
-                    get = parseGetStats(parser);
-                } else if ("search".equals(fieldName)) {
-                    search = parseSearchStats(parser);
-                } else if ("merge".equals(fieldName)) {
-                    merge = parseMergeStats(parser);
-                } else if ("refresh".equals(fieldName)) {
-                    refresh = parseRefreshStats(parser);
-                } else if ("flush".equals(fieldName)) {
-                    flush = parseFlushStats(parser);
-                } else if ("warmer".equals(fieldName)) {
-                    warmer = parseWarmerStats(parser);
-                } else if ("query_cache".equals(fieldName)) {
-                    queryCache = parseQueryCacheStats(parser);
-                } else if ("fielddata".equals(fieldName)) {
-                    fieldData = parseFieldDataStats(parser);
-                } else if ("completion".equals(fieldName)) {
-                    completion = parseCompletionStats(parser);
-                } else if ("segments".equals(fieldName)) {
-                    segments = parseSegmentsStats(parser);
-                } else if ("translog".equals(fieldName)) {
-                    translog = parseTranslogStats(parser);
-                } else if ("request_cache".equals(fieldName)) {
-                    requestCache = parseRequestCacheStats(parser);
-                } else if ("recovery".equals(fieldName)) {
-                    recoveryStats = parseRecoveryStats(parser);
-                } else {
-                    consumeObject(parser);
-                }
-
+                parseCommonStats(parser, fieldName, stats);
             }
             parser.nextToken();
         }
-        try (ByteArrayStreamOutput out = new ByteArrayStreamOutput()) {
-            out.writeOptionalWriteable(docs);
-            out.writeOptionalWriteable(store);
-            out.writeOptionalWriteable(indexing);
-            out.writeOptionalWriteable(get);
-            out.writeOptionalWriteable(search);
-            out.writeOptionalWriteable(merge);
-            out.writeOptionalWriteable(refresh);
-            out.writeOptionalWriteable(flush);
-            out.writeOptionalWriteable(warmer);
-            out.writeOptionalWriteable(queryCache);
-            out.writeOptionalWriteable(fieldData);
-            out.writeOptionalWriteable(completion);
-            out.writeOptionalWriteable(segments);
-            out.writeOptionalWriteable(translog);
-            out.writeOptionalWriteable(requestCache);
-            out.writeOptionalWriteable(recoveryStats);
-            try (StreamInput in = new InputStreamStreamInput(new ByteArrayInputStream(out.toByteArray()))) {
-                return new NodeIndicesStats(new CommonStats(in), statsByShard);
-            }
+        return new NodeIndicesStats(stats, statsByShard);
+    }
+
+    /**
+     * Parses one of the sections that the statistics of a node, an index and a shard have in common. Other sections are skipped.
+     *
+     * @param parser the content parser positioned inside the section
+     * @param sectionName the name of the section
+     * @param stats the statistics to add the section to
+     * @throws IOException if parsing fails
+     */
+    protected void parseCommonStats(final XContentParser parser, final String sectionName, final CommonStats stats) throws IOException {
+        if ("docs".equals(sectionName)) {
+            stats.docs = parseDocsStats(parser);
+        } else if ("store".equals(sectionName)) {
+            stats.store = parseStoreStats(parser);
+        } else if ("indexing".equals(sectionName)) {
+            stats.indexing = parseIndexingStats(parser);
+        } else if ("get".equals(sectionName)) {
+            stats.get = parseGetStats(parser);
+        } else if ("search".equals(sectionName)) {
+            stats.search = parseSearchStats(parser);
+        } else if ("merges".equals(sectionName)) {
+            stats.merge = parseMergeStats(parser);
+        } else if ("refresh".equals(sectionName)) {
+            stats.refresh = parseRefreshStats(parser);
+        } else if ("flush".equals(sectionName)) {
+            stats.flush = parseFlushStats(parser);
+        } else if ("warmer".equals(sectionName)) {
+            stats.warmer = parseWarmerStats(parser);
+        } else if ("query_cache".equals(sectionName)) {
+            stats.queryCache = parseQueryCacheStats(parser);
+        } else if ("fielddata".equals(sectionName)) {
+            stats.fieldData = parseFieldDataStats(parser);
+        } else if ("completion".equals(sectionName)) {
+            stats.completion = parseCompletionStats(parser);
+        } else if ("segments".equals(sectionName)) {
+            stats.segments = parseSegmentsStats(parser);
+        } else if ("translog".equals(sectionName)) {
+            stats.translog = parseTranslogStats(parser);
+        } else if ("request_cache".equals(sectionName)) {
+            stats.requestCache = parseRequestCacheStats(parser);
+        } else if ("recovery".equals(sectionName)) {
+            stats.recoveryStats = parseRecoveryStats(parser);
+        } else {
+            consumeObject(parser);
         }
     }
 
@@ -2861,7 +2840,7 @@ public class HttpNodesStatsAction extends HttpAction {
                 } else if ("current_as_target".equals(fieldName)) {
                     currentAsTarget = parser.intValue();
                 } else if ("throttle_time_in_millis".equals(fieldName)) {
-                    throttleTimeInNanos = parser.longValue();
+                    throttleTimeInNanos = TimeUnit.MILLISECONDS.toNanos(parser.longValue());
                 }
             }
             skipNestedValue(parser);
@@ -2925,6 +2904,7 @@ public class HttpNodesStatsAction extends HttpAction {
         int uncommittedOperations = 0;
         long uncommittedSizeInBytes = 0;
         long earliestLastModifiedAge = 0;
+        RemoteTranslogStats remoteTranslogStats = null;
         XContentParser.Token token;
         while ((token = parser.currentToken()) != XContentParser.Token.END_OBJECT) {
             if (token == XContentParser.Token.FIELD_NAME) {
@@ -2941,12 +2921,37 @@ public class HttpNodesStatsAction extends HttpAction {
                 } else if ("earliest_last_modified_age".equals(fieldName)) {
                     earliestLastModifiedAge = parser.longValue();
                 }
+            } else if (token == XContentParser.Token.START_OBJECT && "remote_store".equals(fieldName)) {
+                remoteTranslogStats = toRemoteTranslogStats(StatsResponseUtils.mapValue(parser.map(), "upload"));
             }
             skipNestedValue(parser);
             parser.nextToken();
         }
-        return new TranslogStats(numberOfOperations, translogSizeInBytes, uncommittedOperations, uncommittedSizeInBytes,
-                earliestLastModifiedAge);
+        final TranslogStats translogStats = new TranslogStats(numberOfOperations, translogSizeInBytes, uncommittedOperations,
+                uncommittedSizeInBytes, earliestLastModifiedAge);
+        translogStats.addRemoteTranslogStats(remoteTranslogStats);
+        return translogStats;
+    }
+
+    /**
+     * Creates remote translog statistics.
+     *
+     * @param upload the {@code upload} property of the statistics
+     * @return the remote translog statistics
+     * @throws IOException if the statistics cannot be created
+     */
+    protected RemoteTranslogStats toRemoteTranslogStats(final Map<String, Object> upload) throws IOException {
+        final Map<String, Object> uploads = StatsResponseUtils.mapValue(upload, "total_uploads");
+        final Map<String, Object> size = StatsResponseUtils.mapValue(upload, "total_upload_size");
+        try (ByteArrayStreamOutput out = new ByteArrayStreamOutput()) {
+            out.writeVLong(StatsResponseUtils.longValue(uploads, "started"));
+            out.writeVLong(StatsResponseUtils.longValue(uploads, "failed"));
+            out.writeVLong(StatsResponseUtils.longValue(uploads, "succeeded"));
+            out.writeVLong(StatsResponseUtils.longValue(size, "started_bytes"));
+            out.writeVLong(StatsResponseUtils.longValue(size, "failed_bytes"));
+            out.writeVLong(StatsResponseUtils.longValue(size, "succeeded_bytes"));
+            return new RemoteTranslogStats(out.toStreamInput());
+        }
     }
 
     /**
@@ -2983,6 +2988,8 @@ public class HttpNodesStatsAction extends HttpAction {
                             key = parser.currentName();
                         } else if (token == XContentParser.Token.VALUE_NUMBER) {
                             fileSizes.put(key, parser.longValue());
+                        } else if (token == XContentParser.Token.START_OBJECT) {
+                            fileSizes.put(key, StatsResponseUtils.longValue(parser.map(), "size_in_bytes"));
                         } else {
                             skipNestedValue(parser);
                         }
@@ -3236,17 +3243,33 @@ public class HttpNodesStatsAction extends HttpAction {
     protected CompletionStats parseCompletionStats(final XContentParser parser) throws IOException {
         String fieldName = null;
         long size = 0;
+        FieldMemoryStats fields = null;
         XContentParser.Token token;
         while ((token = parser.currentToken()) != XContentParser.Token.END_OBJECT) {
             if (token == XContentParser.Token.FIELD_NAME) {
                 fieldName = parser.currentName();
             } else if ((token == XContentParser.Token.VALUE_NUMBER) && "size_in_bytes".equals(fieldName)) {
                 size = parser.longValue();
+            } else if (token == XContentParser.Token.START_OBJECT && "fields".equals(fieldName)) {
+                fields = toFieldMemoryStats(parser.map(), "size_in_bytes");
             }
             skipNestedValue(parser);
             parser.nextToken();
         }
-        return new CompletionStats(size, null);
+        return new CompletionStats(size, fields);
+    }
+
+    /**
+     * Creates the memory statistics of each field.
+     *
+     * @param fields the statistics of each field
+     * @param key the name of the property that has the size in bytes
+     * @return the memory statistics
+     */
+    protected FieldMemoryStats toFieldMemoryStats(final Map<String, Object> fields, final String key) {
+        final Map<String, Long> sizes = new HashMap<>();
+        fields.keySet().forEach(name -> sizes.put(name, StatsResponseUtils.longValue(StatsResponseUtils.mapValue(fields, name), key)));
+        return new FieldMemoryStats(sizes);
     }
 
     /**
@@ -3260,6 +3283,7 @@ public class HttpNodesStatsAction extends HttpAction {
         String fieldName = null;
         long memorySize = 0;
         long evictions = 0;
+        FieldMemoryStats fields = null;
         XContentParser.Token token;
         while ((token = parser.currentToken()) != XContentParser.Token.END_OBJECT) {
             if (token == XContentParser.Token.FIELD_NAME) {
@@ -3270,11 +3294,13 @@ public class HttpNodesStatsAction extends HttpAction {
                 } else if ("evictions".equals(fieldName)) {
                     evictions = parser.longValue();
                 }
+            } else if (token == XContentParser.Token.START_OBJECT && "fields".equals(fieldName)) {
+                fields = toFieldMemoryStats(parser.map(), "memory_size_in_bytes");
             }
             skipNestedValue(parser);
             parser.nextToken();
         }
-        return new FieldDataStats(memorySize, evictions, null);
+        return new FieldDataStats(memorySize, evictions, fields);
     }
 
     /**
@@ -3421,61 +3447,20 @@ public class HttpNodesStatsAction extends HttpAction {
      * @throws IOException if parsing fails
      */
     protected MergeStats parseMergeStats(final XContentParser parser) throws IOException {
-        String fieldName = null;
-        long total = 0;
-        long totalTimeInMillis = 0;
-        long totalNumDocs = 0;
-        long totalSizeInBytes = 0;
-        long current = 0;
-        long currentNumDocs = 0;
-        long currentSizeInBytes = 0;
-        long totalStoppedTimeInMillis = 0;
-        long totalThrottledTimeInMillis = 0;
-        long totalBytesPerSecAutoThrottle = 0;
-        XContentParser.Token token;
-        while ((token = parser.currentToken()) != XContentParser.Token.END_OBJECT) {
-            if (token == XContentParser.Token.FIELD_NAME) {
-                fieldName = parser.currentName();
-            } else if (token == XContentParser.Token.VALUE_NUMBER) {
-                if ("total".equals(fieldName)) {
-                    total = parser.longValue();
-                } else if ("total_time_in_millis".equals(fieldName)) {
-                    totalTimeInMillis = parser.longValue();
-                } else if ("total_docs".equals(fieldName)) {
-                    totalNumDocs = parser.intValue();
-                } else if ("total_size_in_bytes".equals(fieldName)) {
-                    totalSizeInBytes = parser.intValue();
-                } else if ("current".equals(fieldName)) {
-                    current = parser.intValue();
-                } else if ("current_docs".equals(fieldName)) {
-                    currentNumDocs = parser.intValue();
-                } else if ("current_size_in_bytes".equals(fieldName)) {
-                    currentSizeInBytes = parser.intValue();
-                } else if ("total_stopped_time_in_millis".equals(fieldName)) {
-                    totalStoppedTimeInMillis = parser.intValue();
-                } else if ("total_throttled_time_in_millis".equals(fieldName)) {
-                    totalThrottledTimeInMillis = parser.intValue();
-                } else if ("total_auto_throttle_in_bytes".equals(fieldName)) {
-                    totalBytesPerSecAutoThrottle = parser.intValue();
-                }
-            }
-            skipNestedValue(parser);
-            parser.nextToken();
-        }
+        final Map<String, Object> merges = parser.map();
         try (ByteArrayStreamOutput out = new ByteArrayStreamOutput()) {
-            out.writeVLong(total);
-            out.writeVLong(totalTimeInMillis);
-            out.writeVLong(totalNumDocs);
-            out.writeVLong(totalSizeInBytes);
-            out.writeVLong(current);
-            out.writeVLong(currentNumDocs);
-            out.writeVLong(currentSizeInBytes);
-            out.writeVLong(totalStoppedTimeInMillis);
-            out.writeVLong(totalThrottledTimeInMillis);
-            out.writeVLong(totalBytesPerSecAutoThrottle);
-            try (StreamInput in = new InputStreamStreamInput(new ByteArrayInputStream(out.toByteArray()))) {
-                return new MergeStats(in);
+            for (final String key : new String[] { "total", "total_time_in_millis", "total_docs", "total_size_in_bytes", "current",
+                    "current_docs", "current_size_in_bytes", "total_stopped_time_in_millis", "total_throttled_time_in_millis",
+                    "total_auto_throttle_in_bytes" }) {
+                out.writeVLong(Math.max(0, StatsResponseUtils.longValue(merges, key))); // the engines may count below 0
             }
+            out.writeOptionalVLong(StatsResponseUtils.longValue(merges, "unreferenced_file_cleanups_performed"));
+            final Map<String, Object> warmer = StatsResponseUtils.mapValue(merges, "warmer");
+            for (final String key : new String[] { "total_invocations_count", "total_time_millis", "total_failure_count",
+                    "total_bytes_sent", "total_bytes_received", "total_send_time_millis", "total_receive_time_millis", "ongoing_count" }) {
+                out.writeVLong(StatsResponseUtils.longValue(warmer, key));
+            }
+            return new MergeStats(out.toStreamInput());
         }
     }
 
@@ -3487,105 +3472,46 @@ public class HttpNodesStatsAction extends HttpAction {
      * @throws IOException if parsing fails
      */
     protected SearchStats parseSearchStats(final XContentParser parser) throws IOException {
-        String fieldName = null;
-        long queryCount = 0;
-        long queryTimeInMillis = 0;
-        long queryCurrent = 0;
-        long concurrentQueryCount = 0;
-        long concurrentQueryTimeInMillis = 0;
-        long concurrentQueryCurrent = 0;
-        double concurrentAvgAliceCount = 0;
-        long fetchCount = 0;
-        long fetchTimeInMillis = 0;
-        long fetchCurrent = 0;
-        long scrollCount = 0;
-        long scrollTimeInMillis = 0;
-        long scrollCurrent = 0;
-        long pitCount = 0;
-        long pitTimeInMillis = 0;
-        long pitCurrent = 0;
-        long suggestCount = 0;
-        long suggestTimeInMillis = 0;
-        long suggestCurrent = 0;
-        long openContexts = 0;
-        long searchIdleReactivateCount = 0;
-        XContentParser.Token token;
-        while ((token = parser.currentToken()) != XContentParser.Token.END_OBJECT) {
-            if (token == XContentParser.Token.FIELD_NAME) {
-                fieldName = parser.currentName();
-            } else if (token == XContentParser.Token.VALUE_NUMBER) {
-                if ("query_total".equals(fieldName)) {
-                    queryCount = parser.longValue();
-                } else if ("query_time_in_millis".equals(fieldName)) {
-                    queryTimeInMillis = parser.longValue();
-                } else if ("query_current".equals(fieldName)) {
-                    queryCurrent = parser.longValue();
-                } else if ("concurrent_query_total".equals(fieldName)) {
-                    concurrentQueryCount = parser.longValue();
-                } else if ("concurrent_query_time_in_millis".equals(fieldName)) {
-                    concurrentQueryTimeInMillis = parser.longValue();
-                } else if ("concurrent_query_current".equals(fieldName)) {
-                    concurrentQueryCurrent = parser.longValue();
-                } else if ("concurrent_avg_slice_count".equals(fieldName)) {
-                    concurrentAvgAliceCount = parser.doubleValue();
-                } else if ("fetch_total".equals(fieldName)) {
-                    fetchCount = parser.longValue();
-                } else if ("fetch_time_in_millis".equals(fieldName)) {
-                    fetchTimeInMillis = parser.longValue();
-                } else if ("fetch_current".equals(fieldName)) {
-                    fetchCurrent = parser.longValue();
-                } else if ("scroll_total".equals(fieldName)) {
-                    scrollCount = parser.longValue();
-                } else if ("scroll_time_in_millis".equals(fieldName)) {
-                    scrollTimeInMillis = parser.longValue();
-                } else if ("scroll_current".equals(fieldName)) {
-                    scrollCurrent = parser.longValue();
-                } else if ("point_in_time_total".equals(fieldName)) {
-                    pitCount = parser.longValue();
-                } else if ("point_in_time_time_in_millis".equals(fieldName)) {
-                    pitTimeInMillis = parser.longValue();
-                } else if ("point_in_time_current".equals(fieldName)) {
-                    pitCurrent = parser.longValue();
-                } else if ("suggest_total".equals(fieldName)) {
-                    suggestCount = parser.longValue();
-                } else if ("suggest_time_in_millis".equals(fieldName)) {
-                    suggestTimeInMillis = parser.longValue();
-                } else if ("suggest_current".equals(fieldName)) {
-                    suggestCurrent = parser.longValue();
-                } else if ("open_contexts".equals(fieldName)) {
-                    openContexts = parser.longValue();
-                } else if ("search_idle_reactivate_count_total".equals(fieldName)) {
-                    searchIdleReactivateCount = parser.longValue();
-                }
-            }
-            skipNestedValue(parser);
-            parser.nextToken();
-        }
-        long queryConcurrency = 0;
-        if (concurrentQueryCount != 0) {
-            queryConcurrency = (long) (concurrentQueryCount * concurrentAvgAliceCount);
-        }
-        return new SearchStats(new SearchStats.Stats(//
-                queryCount, //
-                queryTimeInMillis, //
-                queryCurrent, //
-                concurrentQueryCount, //
-                concurrentQueryTimeInMillis, //
-                concurrentQueryCurrent, //
-                queryConcurrency, //
-                fetchCount, //
-                fetchTimeInMillis, //
-                fetchCurrent, //
-                scrollCount, //
-                scrollTimeInMillis, //
-                scrollCurrent, //
-                pitCount, //
-                pitTimeInMillis, //
-                pitCurrent, //
-                suggestCount, //
-                suggestTimeInMillis, //
-                suggestCurrent, //
-                searchIdleReactivateCount), openContexts, null);
+        final Map<String, Object> search = parser.map();
+        final Map<String, Object> groups = StatsResponseUtils.mapValue(search, "groups");
+        final Map<String, SearchStats.Stats> groupStats = new HashMap<>();
+        groups.keySet().forEach(name -> groupStats.put(name, toSearchStats(StatsResponseUtils.mapValue(groups, name))));
+        return new SearchStats(toSearchStats(search), StatsResponseUtils.longValue(search, "open_contexts"),
+                groupStats.isEmpty() ? null : groupStats);
+    }
+
+    /**
+     * Creates the search statistics of all searches or of a group.
+     *
+     * @param search the statistics
+     * @return the search statistics
+     */
+    protected SearchStats.Stats toSearchStats(final Map<String, Object> search) {
+        final long concurrentQueryCount = StatsResponseUtils.longValue(search, "concurrent_query_total");
+        return new SearchStats.Stats.Builder().queryCount(StatsResponseUtils.longValue(search, "query_total"))
+                .queryTimeInMillis(StatsResponseUtils.longValue(search, "query_time_in_millis"))
+                .queryCurrent(StatsResponseUtils.longValue(search, "query_current"))
+                .queryFailed(StatsResponseUtils.longValue(search, "query_failed")).concurrentQueryCount(concurrentQueryCount)
+                .concurrentQueryTimeInMillis(StatsResponseUtils.longValue(search, "concurrent_query_time_in_millis"))
+                .concurrentQueryCurrent(StatsResponseUtils.longValue(search, "concurrent_query_current"))
+                .queryConcurrency(Math.round(concurrentQueryCount * StatsResponseUtils.doubleValue(search, "concurrent_avg_slice_count")))
+                .fetchCount(StatsResponseUtils.longValue(search, "fetch_total"))
+                .fetchTimeInMillis(StatsResponseUtils.longValue(search, "fetch_time_in_millis"))
+                .fetchCurrent(StatsResponseUtils.longValue(search, "fetch_current"))
+                .scrollCount(StatsResponseUtils.longValue(search, "scroll_total"))
+                .scrollTimeInMillis(StatsResponseUtils.longValue(search, "scroll_time_in_millis"))
+                .scrollCurrent(StatsResponseUtils.longValue(search, "scroll_current"))
+                .pitCount(StatsResponseUtils.longValue(search, "point_in_time_total"))
+                .pitTimeInMillis(StatsResponseUtils.longValue(search, "point_in_time_time_in_millis"))
+                .pitCurrent(StatsResponseUtils.longValue(search, "point_in_time_current"))
+                .suggestCount(StatsResponseUtils.longValue(search, "suggest_total"))
+                .suggestTimeInMillis(StatsResponseUtils.longValue(search, "suggest_time_in_millis"))
+                .suggestCurrent(StatsResponseUtils.longValue(search, "suggest_current"))
+                .searchIdleReactivateCount(StatsResponseUtils.longValue(search, "search_idle_reactivate_count_total"))
+                .starTreeQueryCount(StatsResponseUtils.longValue(search, "startree_query_total"))
+                .starTreeQueryTimeInMillis(StatsResponseUtils.longValue(search, "startree_query_time_in_millis"))
+                .starTreeQueryCurrent(StatsResponseUtils.longValue(search, "startree_query_current"))
+                .starTreeQueryFailed(StatsResponseUtils.longValue(search, "startree_query_failed")).build();
     }
 
     /**
@@ -3644,7 +3570,7 @@ public class HttpNodesStatsAction extends HttpAction {
         long noopUpdateCount = 0;
         boolean isThrottled = false;
         long throttleTimeInMillis = 0;
-        DocStatusStats docStatusStats = null;
+        long maxLastIndexRequestTimestamp = 0;
         XContentParser.Token token;
         while ((token = parser.currentToken()) != XContentParser.Token.END_OBJECT) {
             if (token == XContentParser.Token.FIELD_NAME) {
@@ -3672,14 +3598,19 @@ public class HttpNodesStatsAction extends HttpAction {
                     noopUpdateCount = parser.longValue();
                 } else if ("throttle_time_in_millis".equals(fieldName)) {
                     throttleTimeInMillis = parser.longValue();
+                } else if ("max_last_index_request_timestamp".equals(fieldName)) {
+                    maxLastIndexRequestTimestamp = parser.longValue();
                 }
             }
             // doc_status and any other nested value are handled by skipNestedValue below.
             skipNestedValue(parser);
             parser.nextToken();
         }
-        return new IndexingStats(new IndexingStats.Stats(indexCount, indexTimeInMillis, indexCurrent, indexFailedCount, deleteCount,
-                deleteTimeInMillis, deleteCurrent, noopUpdateCount, isThrottled, throttleTimeInMillis, docStatusStats));
+        return new IndexingStats(
+                new IndexingStats.Stats.Builder().indexCount(indexCount).indexTimeInMillis(indexTimeInMillis).indexCurrent(indexCurrent)
+                        .indexFailedCount(indexFailedCount).deleteCount(deleteCount).deleteTimeInMillis(deleteTimeInMillis)
+                        .deleteCurrent(deleteCurrent).noopUpdateCount(noopUpdateCount).isThrottled(isThrottled)
+                        .throttleTimeInMillis(throttleTimeInMillis).maxLastIndexRequestTimestamp(maxLastIndexRequestTimestamp).build());
     }
 
     /**

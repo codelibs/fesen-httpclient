@@ -97,4 +97,13 @@ public class SegmentReplicationStatsResponse extends BroadcastResponse {
     public String toString() {
         return Strings.toString(MediaTypeRegistry.JSON, this, true, true);
     }
+
+    /**
+     * Returns the replication stats.
+     *
+     * @return the replication stats
+     */
+    public Map<String, List<SegmentReplicationPerGroupStats>> getReplicationStats() {
+        return replicationStats;
+    }
 }

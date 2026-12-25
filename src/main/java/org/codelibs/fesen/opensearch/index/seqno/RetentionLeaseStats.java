@@ -122,4 +122,13 @@ public final class RetentionLeaseStats implements ToXContentFragment, Writeable 
         return Objects.hash(retentionLeases);
     }
 
+
+    /**
+     * Returns the retention leases.
+     *
+     * @return the retention leases
+     */
+    public RetentionLeases retentionLeases() {
+        return retentionLeases;
+    }
 }

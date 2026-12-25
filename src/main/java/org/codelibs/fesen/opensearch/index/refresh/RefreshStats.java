@@ -276,4 +276,49 @@ public class RefreshStats implements Writeable, ToXContentFragment {
     public int hashCode() {
         return Objects.hash(total, totalTimeInMillis, externalTotal, externalTotalTimeInMillis, listeners);
     }
+
+    /**
+     * Returns the total.
+     *
+     * @return the total
+     */
+    public long getTotal() {
+        return total;
+    }
+
+    /**
+     * Returns the external total.
+     *
+     * @return the external total
+     */
+    public long getExternalTotal() {
+        return externalTotal;
+    }
+
+    /**
+     * Returns the total time in millis.
+     *
+     * @return the total time in millis
+     */
+    public long getTotalTimeInMillis() {
+        return totalTimeInMillis;
+    }
+
+    /**
+     * Returns the external total time in millis.
+     *
+     * @return the external total time in millis
+     */
+    public long getExternalTotalTimeInMillis() {
+        return externalTotalTimeInMillis;
+    }
+
+    /**
+     * Returns the listeners.
+     *
+     * @return the listeners
+     */
+    public int getListeners() {
+        return listeners;
+    }
 }

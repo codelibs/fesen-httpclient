@@ -310,4 +310,49 @@ public class GetStats implements Writeable, ToXContentFragment {
         out.writeVLong(missingTimeInMillis);
         out.writeVLong(current);
     }
+
+    /**
+     * Returns the exists count.
+     *
+     * @return the exists count
+     */
+    public long getExistsCount() {
+        return existsCount;
+    }
+
+    /**
+     * Returns the exists time in millis.
+     *
+     * @return the exists time in millis
+     */
+    public long getExistsTimeInMillis() {
+        return existsTimeInMillis;
+    }
+
+    /**
+     * Returns the missing count.
+     *
+     * @return the missing count
+     */
+    public long getMissingCount() {
+        return missingCount;
+    }
+
+    /**
+     * Returns the missing time in millis.
+     *
+     * @return the missing time in millis
+     */
+    public long getMissingTimeInMillis() {
+        return missingTimeInMillis;
+    }
+
+    /**
+     * Returns the current.
+     *
+     * @return the current
+     */
+    public long current() {
+        return current;
+    }
 }
