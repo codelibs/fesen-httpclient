@@ -20,6 +20,7 @@ import static org.codelibs.fesen.client.util.StatsResponseUtils.intValue;
 import static org.codelibs.fesen.client.util.StatsResponseUtils.listValue;
 import static org.codelibs.fesen.client.util.StatsResponseUtils.longValue;
 import static org.codelibs.fesen.client.util.StatsResponseUtils.mapValue;
+import static org.codelibs.fesen.client.util.StatsResponseUtils.version;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -182,9 +183,7 @@ public class HttpClusterStatsAction extends HttpAction {
                 statsParser.parseCommonStats(parser, fieldName, commonStats);
             }
         }
-        final CommonStats stats = new CommonStats();
-        stats.add(commonStats); // sets the parts that an engine does not have, such as the remote store, to their defaults
-        return new ClusterStatsIndices(count, shards == null ? null : toShardStats(count, shards), stats, mappings, analysis);
+        return new ClusterStatsIndices(count, shards == null ? null : toShardStats(count, shards), commonStats, mappings, analysis);
     }
 
     /**
@@ -247,7 +246,7 @@ public class HttpClusterStatsAction extends HttpAction {
         count.keySet().stream().filter(name -> !"total".equals(name)).forEach(name -> roles.put(name, intValue(count, name)));
         final Set<Version> versions = new HashSet<>();
         if (nodes.get("versions") instanceof final List<?> list) {
-            list.forEach(version -> versions.add(Version.fromString(version.toString())));
+            list.forEach(version -> versions.add(version(version.toString())));
         }
         ClusterStatsNodes.NetworkTypes networkTypes = null;
         if (nodes.containsKey("network_types")) {
@@ -355,9 +354,22 @@ public class HttpClusterStatsAction extends HttpAction {
                     .add(optional instanceof final List<?> list && list.contains(name) ? name + ";optional=true" : name.toString()));
         }
         return new PluginInfo((String) plugin.get("name"), (String) plugin.get("description"), (String) plugin.get("version"),
-                List.of(SemverRange.fromString(engineVersion.toString())), (String) plugin.get("java_version"),
-                (String) plugin.get("classname"), (String) plugin.get("custom_foldername"), extendedPlugins,
-                Boolean.TRUE.equals(plugin.get("has_native_controller")));
+                List.of(toVersionRange(engineVersion.toString())), (String) plugin.get("java_version"), (String) plugin.get("classname"),
+                (String) plugin.get("custom_foldername"), extendedPlugins, Boolean.TRUE.equals(plugin.get("has_native_controller")));
+    }
+
+    /**
+     * Creates the range of the versions that a plugin supports.
+     *
+     * @param range the range
+     * @return the range, or the empty version if it is unknown, such as the one of a custom build
+     */
+    protected SemverRange toVersionRange(final String range) {
+        try {
+            return SemverRange.fromString(range);
+        } catch (final IllegalArgumentException e) {
+            return SemverRange.fromString(Version.V_EMPTY.toString());
+        }
     }
 
     /**

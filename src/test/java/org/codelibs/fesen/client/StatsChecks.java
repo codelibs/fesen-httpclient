@@ -25,6 +25,8 @@ import java.util.List;
 import java.util.Map;
 
 import org.codelibs.fesen.client.EngineInfo.EngineType;
+import org.codelibs.fesen.client.util.XContentUtils;
+import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.stats.ClusterStatsResponse;
@@ -69,6 +71,7 @@ final class StatsChecks {
 
         checkIndicesStats(client);
         checkClusterStats(client);
+        checkNodesStats(client);
 
         final EngineType type = client.getEngineInfo().getType();
         if (type == EngineType.OPENSEARCH2 || type == EngineType.OPENSEARCH3) {
@@ -135,6 +138,15 @@ final class StatsChecks {
         assertEquals(List.of(client.getEngineInfo().getNumber()), nodes.get("versions"));
         assertTrue(((Number) ((Map<?, ?>) ((Map<?, ?>) nodes.get("jvm")).get("mem")).get("heap_max_in_bytes")).longValue() > 0);
         assertTrue(((Number) ((Map<?, ?>) nodes.get("fs")).get("total_in_bytes")).longValue() > 0);
+    }
+
+    private static void checkNodesStats(final HttpClient client) {
+        final NodesStatsResponse response = client.admin().cluster().prepareNodesStats().all().execute().actionGet(TIMEOUT);
+        final Map<?, ?> nodes = (Map<?, ?>) toMap(XContentUtils.toJson(response)).get("nodes");
+        final Map<?, ?> indices = (Map<?, ?>) ((Map<?, ?>) nodes.values().iterator().next()).get("indices");
+        assertTrue(((Number) ((Map<?, ?>) indices.get("docs")).get("count")).longValue() >= DOCS);
+        assertNotNull(indices.get("segments"));
+        assertNotNull(indices.get("merges"));
     }
 
     private static void checkWlmStats(final HttpClient client) {

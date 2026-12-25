@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 
 import org.codelibs.fesen.client.io.stream.ByteArrayStreamOutput;
+import org.codelibs.fesen.opensearch.Version;
 import org.codelibs.fesen.opensearch.cluster.routing.RecoverySource;
 import org.codelibs.fesen.opensearch.cluster.routing.ShardRouting;
 import org.codelibs.fesen.opensearch.cluster.routing.ShardRoutingState;
@@ -156,6 +157,20 @@ public final class StatsResponseUtils {
                 out.writeLong(ShardRouting.UNAVAILABLE_EXPECTED_SHARD_SIZE);
             }
             return new ShardRouting(shardId, out.toStreamInput());
+        }
+    }
+
+    /**
+     * Parses the version of an engine.
+     *
+     * @param version the version
+     * @return the version, or the empty version if it is unknown, such as the one of a custom build
+     */
+    public static Version version(final String version) {
+        try {
+            return Version.fromString(version);
+        } catch (final IllegalArgumentException e) {
+            return Version.V_EMPTY;
         }
     }
 }

@@ -88,7 +88,14 @@ public class SearchStats implements Writeable, ToXContentFragment {
             this(0, 0, 0);
         }
 
-        PhaseStatsLongHolder(long current, long total, long timeInMillis) {
+        /**
+         * Creates the stats of a phase.
+         *
+         * @param current the number of the current requests
+         * @param total the total number of the requests
+         * @param timeInMillis the time in milliseconds
+         */
+        public PhaseStatsLongHolder(long current, long total, long timeInMillis) {
             this.current = current;
             this.total = total;
             this.timeInMillis = timeInMillis;
@@ -121,7 +128,10 @@ public class SearchStats implements Writeable, ToXContentFragment {
             return requestStatsHolder;
         }
 
-        RequestStatsLongHolder() {
+        /**
+         * Creates the stats of the requests, in which every phase is 0.
+         */
+        public RequestStatsLongHolder() {
             requestStatsHolder.put(Fields.TOOK, new PhaseStatsLongHolder());
             for (SearchPhaseName searchPhaseName : SearchPhaseName.values()) {
                 requestStatsHolder.put(searchPhaseName.getName(), new PhaseStatsLongHolder());
@@ -657,6 +667,17 @@ public class SearchStats implements Writeable, ToXContentFragment {
              * Creates a new Builder.
              */
             public Builder() {}
+
+            /**
+             * Sets the request stats.
+             *
+             * @param holder the request stats, or null
+             * @return this builder
+             */
+            public Builder requestStatsLongHolder(RequestStatsLongHolder holder) {
+                this.requestStatsLongHolder = holder;
+                return this;
+            }
 
             /**
              * Queries the count.

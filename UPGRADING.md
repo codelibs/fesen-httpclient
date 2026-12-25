@@ -28,4 +28,4 @@ Range queries are written with `gt`, `gte`, `lt` and `lte` instead of `from`, `t
 
 The indices stats, cluster stats, workload management, remote store and segment replication APIs return the values of the server. Earlier versions returned them without most of the values. The indices stats API always requests the statistics of each shard, so its response is larger on a cluster with many shards.
 
-In the node statistics, the merges are filled, and the throttle time of the recoveries is correct. Earlier versions read its milliseconds as nanoseconds.
+In the node statistics, the merges are filled, and the throttle time of the recoveries is correct. Earlier versions read its milliseconds as nanoseconds. A request for all metrics (`all()`) also returns the statistics of the indices, and works with every supported server.

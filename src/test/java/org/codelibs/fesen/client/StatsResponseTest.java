@@ -29,6 +29,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.codelibs.fesen.opensearch.Version;
+import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.node.stats.NodesStatsResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.stats.RemoteStoreStatsResponse;
@@ -40,6 +43,7 @@ import org.codelibs.fesen.opensearch.action.admin.indices.replication.SegmentRep
 import org.codelibs.fesen.opensearch.action.admin.indices.replication.SegmentReplicationStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.replication.SegmentReplicationStatsResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.CommonStats;
+import org.codelibs.fesen.opensearch.action.admin.indices.stats.CommonStatsFlags;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndexShardStats;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndicesStatsResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.ShardStats;
@@ -234,6 +238,56 @@ class StatsResponseTest {
         final ClusterStatsResponse plugin = clusterStats("{\"cluster_name\":\"c\",\"timestamp\":1,\"nodes\":{\"count\":{\"total\":1},"
                 + "\"plugins\":[{\"name\":\"p\",\"version\":\"1\",\"description\":\"d\",\"classname\":\"C\"}]}}");
         assertEquals("p", plugin.getNodesStats().getPlugins().iterator().next().getName());
+
+        final ClusterStatsResponse custom = clusterStats("{\"cluster_name\":\"c\",\"timestamp\":1,\"nodes\":{\"count\":{\"total\":1},"
+                + "\"versions\":[\"9.5.6-9.5.9\"],\"plugins\":[{\"name\":\"p\",\"version\":\"1\",\"description\":\"d\",\"classname\":\"C\","
+                + "\"elasticsearch_version\":\"9.5.9-custom\"}]}}");
+        assertEquals(Set.of(Version.V_EMPTY), custom.getNodesStats().getVersions());
+        assertEquals(1, custom.getNodesStats().getPlugins().size());
+    }
+
+    @Test
+    void test_nodesStats() throws Exception {
+        final String ingest = "{\"total\":{\"count\":3,\"time_in_millis\":4,\"current\":0,\"failed\":1},\"pipelines\":{"
+                + "\"p1\":{\"count\":1,\"time_in_millis\":2,\"current\":0,\"failed\":0,\"processors\":["
+                + "{\"set\":{\"type\":\"set\",\"stats\":{\"count\":1,\"time_in_millis\":2,\"current\":0,\"failed\":0}}}]},"
+                + "\"p2\":{\"count\":2,\"time_in_millis\":2,\"current\":0,\"failed\":1,\"processors\":[]}}}";
+        final String body = "{\"cluster_name\":\"c\",\"nodes\":{\"n\":{\"timestamp\":1,\"name\":\"a\",\"roles\":[\"data\"]," + "\"ingest\":"
+                + ingest + ",\"indices\":{" + "\"segments\":{\"count\":2},\"merges\":{\"total\":3,\"warmer\":{\"ongoing_count\":-1}},"
+                + "\"search\":{\"query_total\":4,\"request\":{\"took\":{\"time_in_millis\":5,\"current\":0,\"total\":6},"
+                + "\"query\":{\"time_in_millis\":7,\"current\":1,\"total\":8}}}}}}}";
+        try (final StubServer server = new StubServer(); final HttpClient client = server.newClient()) {
+            server.respond(200, body);
+            final NodesStatsResponse response = client.admin().cluster().prepareNodesStats().all().execute().actionGet(TIMEOUT);
+            // Elasticsearch has no remote store statistics
+            final Map<?, ?> node = (Map<?, ?>) ((Map<?, ?>) render(response).get("nodes")).get("n");
+            assertEquals(toMap(ingest), node.get("ingest"));
+            final Map<?, ?> indices = (Map<?, ?>) node.get("indices");
+            assertEquals(2, ((Map<?, ?>) indices.get("segments")).get("count"));
+            assertEquals(3, ((Map<?, ?>) indices.get("merges")).get("total"));
+            final Map<?, ?> request = (Map<?, ?>) ((Map<?, ?>) indices.get("search")).get("request");
+            assertEquals(Map.of("time_in_millis", 5, "current", 0, "total", 6), request.get("took"));
+            assertEquals(Map.of("time_in_millis", 7, "current", 1, "total", 8), request.get("query"));
+        }
+    }
+
+    @Test
+    void test_nodesStats_path() throws Exception {
+        assertEquals("/_nodes/stats", nodesStatsPath(new NodesStatsRequest()));
+        // the engines do not know the metrics of the others
+        assertEquals("/_nodes/stats", nodesStatsPath(new NodesStatsRequest().all()));
+        assertEquals("/_nodes/stats/os", nodesStatsPath(new NodesStatsRequest().addMetric("os")));
+        final NodesStatsRequest docs = new NodesStatsRequest().clear();
+        docs.indices().set(CommonStatsFlags.Flag.Docs, true);
+        assertEquals("/_nodes/stats/indices/docs", nodesStatsPath(docs));
+    }
+
+    private static String nodesStatsPath(final NodesStatsRequest request) throws IOException {
+        try (final StubServer server = new StubServer(); final HttpClient client = server.newClient()) {
+            server.respond(200, "{\"cluster_name\":\"c\",\"nodes\":{}}");
+            client.admin().cluster().nodesStats(request).actionGet(TIMEOUT);
+            return server.requests.get(0).uri().replaceFirst("\\?.*", "");
+        }
     }
 
     @Test

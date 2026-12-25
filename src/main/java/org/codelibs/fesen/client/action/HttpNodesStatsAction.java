@@ -1614,76 +1614,35 @@ public class HttpNodesStatsAction extends HttpAction {
      * @throws IOException if parsing fails
      */
     protected IngestStats parseIngestStats(final XContentParser parser) throws IOException {
-        String fieldName = null;
-        OperationStats totalStats = null;
+        final Map<String, Object> ingest = parser.mapOrdered();
         final List<IngestStats.PipelineStat> pipelineStats = new ArrayList<>();
-        XContentParser.Token token;
-        while ((token = parser.currentToken()) != XContentParser.Token.END_OBJECT) {
-            if (token == XContentParser.Token.FIELD_NAME) {
-                fieldName = parser.currentName();
-            } else if (token == XContentParser.Token.START_OBJECT) {
-                parser.nextToken();
-                if ("total".equals(fieldName)) {
-                    long ingestCount = 0;
-                    long ingestTimeInMillis = 0;
-                    long ingestCurrent = 0;
-                    long ingestFailedCount = 0;
-                    while ((token = parser.currentToken()) != XContentParser.Token.END_OBJECT) {
-                        if (token == XContentParser.Token.FIELD_NAME) {
-                            fieldName = parser.currentName();
-                        } else if (token == XContentParser.Token.VALUE_NUMBER) {
-                            if ("count".equals(fieldName)) {
-                                ingestCount = parser.longValue();
-                            } else if ("time_in_millis".equals(fieldName)) {
-                                ingestTimeInMillis = parser.longValue();
-                            } else if ("current".equals(fieldName)) {
-                                ingestCurrent = parser.longValue();
-                            } else if ("failed".equals(fieldName)) {
-                                ingestFailedCount = parser.longValue();
-                            }
-                        }
-                        parser.nextToken();
-                    }
-                    totalStats = new OperationStats(ingestCount, ingestTimeInMillis, ingestCurrent, ingestFailedCount);
-                } else if ("pipelines".equals(fieldName)) {
-                    while ((token = parser.currentToken()) != XContentParser.Token.END_OBJECT) {
-                        if (token == XContentParser.Token.FIELD_NAME) {
-                            fieldName = parser.currentName();
-                        } else if (token == XContentParser.Token.START_OBJECT) {
-                            long ingestCount = 0;
-                            long ingestTimeInMillis = 0;
-                            long ingestCurrent = 0;
-                            long ingestFailedCount = 0;
-                            final String name = fieldName;
-                            while ((token = parser.currentToken()) != XContentParser.Token.END_OBJECT) {
-                                if (token == XContentParser.Token.FIELD_NAME) {
-                                    fieldName = parser.currentName();
-                                } else if (token == XContentParser.Token.VALUE_NUMBER) {
-                                    if ("count".equals(fieldName)) {
-                                        ingestCount = parser.longValue();
-                                    } else if ("time_in_millis".equals(fieldName)) {
-                                        ingestTimeInMillis = parser.longValue();
-                                    } else if ("current".equals(fieldName)) {
-                                        ingestCurrent = parser.longValue();
-                                    } else if ("failed".equals(fieldName)) {
-                                        ingestFailedCount = parser.longValue();
-                                    }
-                                }
-                                parser.nextToken();
-                            }
-
-                            pipelineStats.add(new IngestStats.PipelineStat(name,
-                                    new OperationStats(ingestCount, ingestTimeInMillis, ingestCurrent, ingestFailedCount)));
-                        }
-                        parser.nextToken();
-                    }
-                } else {
-                    consumeObject(parser);
+        final Map<String, List<IngestStats.ProcessorStat>> processorStats = new HashMap<>();
+        final Map<String, Object> pipelines = StatsResponseUtils.mapValue(ingest, "pipelines");
+        for (final String id : pipelines.keySet()) {
+            final Map<String, Object> pipeline = StatsResponseUtils.mapValue(pipelines, id);
+            pipelineStats.add(new IngestStats.PipelineStat(id, toOperationStats(pipeline)));
+            final List<IngestStats.ProcessorStat> processors = new ArrayList<>();
+            for (final Map<String, Object> item : StatsResponseUtils.listValue(pipeline, "processors")) {
+                for (final String name : item.keySet()) {
+                    final Map<String, Object> processor = StatsResponseUtils.mapValue(item, name);
+                    processors.add(new IngestStats.ProcessorStat(name, String.valueOf(processor.get("type")),
+                            toOperationStats(StatsResponseUtils.mapValue(processor, "stats"))));
                 }
             }
-            parser.nextToken();
+            processorStats.put(id, processors);
         }
-        return new IngestStats(totalStats, pipelineStats, Collections.emptyMap());
+        return new IngestStats(toOperationStats(StatsResponseUtils.mapValue(ingest, "total")), pipelineStats, processorStats);
+    }
+
+    /**
+     * Creates the statistics of an operation.
+     *
+     * @param stats the statistics
+     * @return the operation statistics
+     */
+    protected OperationStats toOperationStats(final Map<String, Object> stats) {
+        return new OperationStats(StatsResponseUtils.longValue(stats, "count"), StatsResponseUtils.longValue(stats, "time_in_millis"),
+                StatsResponseUtils.longValue(stats, "current"), StatsResponseUtils.longValue(stats, "failed"));
     }
 
     /**
@@ -3029,7 +2988,9 @@ public class HttpNodesStatsAction extends HttpAction {
             writeOptionalRemoteSegmentStats(out, remoteStore);
             writeOptionalReplicationStats(out, segmentReplication);
             try (StreamInput in = new InputStreamStreamInput(new ByteArrayInputStream(out.toByteArray()))) {
-                return new SegmentsStats(in);
+                final SegmentsStats segments = new SegmentsStats();
+                segments.add(new SegmentsStats(in)); // keeps the default of the remote store statistics if an engine has none
+                return segments;
             }
         }
     }
@@ -3458,7 +3419,7 @@ public class HttpNodesStatsAction extends HttpAction {
             final Map<String, Object> warmer = StatsResponseUtils.mapValue(merges, "warmer");
             for (final String key : new String[] { "total_invocations_count", "total_time_millis", "total_failure_count",
                     "total_bytes_sent", "total_bytes_received", "total_send_time_millis", "total_receive_time_millis", "ongoing_count" }) {
-                out.writeVLong(StatsResponseUtils.longValue(warmer, key));
+                out.writeVLong(Math.max(0, StatsResponseUtils.longValue(warmer, key)));
             }
             return new MergeStats(out.toStreamInput());
         }
@@ -3488,6 +3449,18 @@ public class HttpNodesStatsAction extends HttpAction {
      */
     protected SearchStats.Stats toSearchStats(final Map<String, Object> search) {
         final long concurrentQueryCount = StatsResponseUtils.longValue(search, "concurrent_query_total");
+        SearchStats.RequestStatsLongHolder requestStats = null;
+        if (search.containsKey("request")) {
+            requestStats = new SearchStats.RequestStatsLongHolder();
+            final Map<String, Object> request = StatsResponseUtils.mapValue(search, "request");
+            for (final String phase : request.keySet()) {
+                final Map<String, Object> phaseStats = StatsResponseUtils.mapValue(request, phase);
+                requestStats.getRequestStatsHolder().put(phase,
+                        new SearchStats.PhaseStatsLongHolder(StatsResponseUtils.longValue(phaseStats, "current"),
+                                StatsResponseUtils.longValue(phaseStats, "total"),
+                                StatsResponseUtils.longValue(phaseStats, "time_in_millis")));
+            }
+        }
         return new SearchStats.Stats.Builder().queryCount(StatsResponseUtils.longValue(search, "query_total"))
                 .queryTimeInMillis(StatsResponseUtils.longValue(search, "query_time_in_millis"))
                 .queryCurrent(StatsResponseUtils.longValue(search, "query_current"))
@@ -3511,7 +3484,8 @@ public class HttpNodesStatsAction extends HttpAction {
                 .starTreeQueryCount(StatsResponseUtils.longValue(search, "startree_query_total"))
                 .starTreeQueryTimeInMillis(StatsResponseUtils.longValue(search, "startree_query_time_in_millis"))
                 .starTreeQueryCurrent(StatsResponseUtils.longValue(search, "startree_query_current"))
-                .starTreeQueryFailed(StatsResponseUtils.longValue(search, "startree_query_failed")).build();
+                .starTreeQueryFailed(StatsResponseUtils.longValue(search, "startree_query_failed")).requestStatsLongHolder(requestStats)
+                .build();
     }
 
     /**
@@ -3753,8 +3727,12 @@ public class HttpNodesStatsAction extends HttpAction {
     protected String getMetric(final NodesStatsRequest request) {
         final Set<String> metrics = request.requestedMetrics();
         if (request.indices().anySet() && CommonStatsFlags.ALL.getFlags().length != request.indices().getFlags().length) {
+            metrics.add("indices");
             return metrics.stream().collect(Collectors.joining(",")) + "/"
                     + Arrays.stream(request.indices().getFlags()).map(Flag::getRestName).collect(Collectors.joining(","));
+        }
+        if (request.indices().anySet() && metrics.size() == NodesStatsRequest.Metric.values().length) {
+            return ""; // the engines return everything by default, and reject the names that they do not know
         }
         return metrics.stream().collect(Collectors.joining(","));
     }
