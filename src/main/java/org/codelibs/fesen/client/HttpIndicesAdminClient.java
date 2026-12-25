@@ -36,6 +36,9 @@ import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexActi
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.CreateDataStreamAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.DeleteDataStreamAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.GetDataStreamAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsRequest;
@@ -613,6 +616,36 @@ public class HttpIndicesAdminClient implements IndicesAdminClient {
     @Override
     public void rolloverIndex(final RolloverRequest request, final ActionListener<RolloverResponse> listener) {
         indicesClient.rolloverIndex(request, listener);
+    }
+
+    @Override
+    public void createDataStream(final CreateDataStreamAction.Request request, final ActionListener<AcknowledgedResponse> listener) {
+        indicesClient.createDataStream(request, listener);
+    }
+
+    @Override
+    public ActionFuture<AcknowledgedResponse> createDataStream(final CreateDataStreamAction.Request request) {
+        return indicesClient.createDataStream(request);
+    }
+
+    @Override
+    public void deleteDataStream(final DeleteDataStreamAction.Request request, final ActionListener<AcknowledgedResponse> listener) {
+        indicesClient.deleteDataStream(request, listener);
+    }
+
+    @Override
+    public ActionFuture<AcknowledgedResponse> deleteDataStream(final DeleteDataStreamAction.Request request) {
+        return indicesClient.deleteDataStream(request);
+    }
+
+    @Override
+    public void getDataStreams(final GetDataStreamAction.Request request, final ActionListener<GetDataStreamAction.Response> listener) {
+        indicesClient.getDataStreams(request, listener);
+    }
+
+    @Override
+    public ActionFuture<GetDataStreamAction.Response> getDataStreams(final GetDataStreamAction.Request request) {
+        return indicesClient.getDataStreams(request);
     }
 
     @Override

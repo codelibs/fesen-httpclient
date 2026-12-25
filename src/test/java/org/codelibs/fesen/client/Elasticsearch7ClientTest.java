@@ -1134,6 +1134,11 @@ class Elasticsearch7ClientTest {
     }
 
     @Test
+    void test_composable_templates() throws Exception {
+        TemplateChecks.check(client);
+    }
+
+    @Test
     void test_rollover() throws Exception {
         final String index = "test_rollover";
         final String alias = "test_rollover_alias1";

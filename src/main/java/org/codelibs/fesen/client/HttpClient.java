@@ -65,11 +65,15 @@ import org.codelibs.fesen.client.action.HttpClusterHealthAction;
 import org.codelibs.fesen.client.action.HttpClusterRerouteAction;
 import org.codelibs.fesen.client.action.HttpClusterDescribeSettingsAction;
 import org.codelibs.fesen.client.action.HttpClusterUpdateSettingsAction;
+import org.codelibs.fesen.client.action.HttpCreateDataStreamAction;
 import org.codelibs.fesen.client.action.HttpCreateIndexAction;
 import org.codelibs.fesen.client.action.HttpCreatePitAction;
 import org.codelibs.fesen.client.action.HttpCreateSnapshotAction;
 import org.codelibs.fesen.client.action.HttpDeleteAction;
 import org.codelibs.fesen.client.action.HttpDeleteByQueryAction;
+import org.codelibs.fesen.client.action.HttpDeleteComponentTemplateAction;
+import org.codelibs.fesen.client.action.HttpDeleteComposableIndexTemplateAction;
+import org.codelibs.fesen.client.action.HttpDeleteDataStreamAction;
 import org.codelibs.fesen.client.action.HttpDeleteIndexAction;
 import org.codelibs.fesen.client.action.HttpDeleteIndexTemplateAction;
 import org.codelibs.fesen.client.action.HttpDeletePipelineAction;
@@ -85,6 +89,9 @@ import org.codelibs.fesen.client.action.HttpForceMergeAction;
 import org.codelibs.fesen.client.action.HttpGetAction;
 import org.codelibs.fesen.client.action.HttpGetAliasesAction;
 import org.codelibs.fesen.client.action.HttpGetAllPitsAction;
+import org.codelibs.fesen.client.action.HttpGetComponentTemplateAction;
+import org.codelibs.fesen.client.action.HttpGetComposableIndexTemplateAction;
+import org.codelibs.fesen.client.action.HttpGetDataStreamAction;
 import org.codelibs.fesen.client.action.HttpGetFieldMappingsAction;
 import org.codelibs.fesen.client.action.HttpGetIndexAction;
 import org.codelibs.fesen.client.action.HttpGetIndexTemplatesAction;
@@ -99,6 +106,7 @@ import org.codelibs.fesen.client.action.HttpIndicesAliasesAction;
 import org.codelibs.fesen.client.action.HttpIndicesExistsAction;
 import org.codelibs.fesen.client.action.HttpListTasksAction;
 import org.codelibs.fesen.client.action.HttpMainAction;
+import org.codelibs.fesen.client.action.HttpModifyDataStreamsAction;
 import org.codelibs.fesen.client.action.HttpMultiGetAction;
 import org.codelibs.fesen.client.action.HttpMultiSearchAction;
 import org.codelibs.fesen.client.action.HttpClusterStatsAction;
@@ -109,6 +117,7 @@ import org.codelibs.fesen.client.action.HttpNodesStatsAction;
 import org.codelibs.fesen.client.action.HttpOpenIndexAction;
 import org.codelibs.fesen.client.action.HttpRemoteStoreStatsAction;
 import org.codelibs.fesen.client.action.HttpSegmentReplicationStatsAction;
+import org.codelibs.fesen.client.action.HttpSimulateIndexTemplateAction;
 import org.codelibs.fesen.client.action.HttpWlmStatsAction;
 import org.codelibs.fesen.client.action.HttpClusterAllocationExplainAction;
 import org.codelibs.fesen.client.action.HttpClusterSearchShardsAction;
@@ -136,6 +145,8 @@ import org.codelibs.fesen.client.action.HttpTermVectorsAction;
 import org.codelibs.fesen.client.action.HttpUpgradeAction;
 import org.codelibs.fesen.client.action.HttpUpgradeStatusAction;
 import org.codelibs.fesen.client.action.HttpPendingClusterTasksAction;
+import org.codelibs.fesen.client.action.HttpPutComponentTemplateAction;
+import org.codelibs.fesen.client.action.HttpPutComposableIndexTemplateAction;
 import org.codelibs.fesen.client.action.HttpPutIndexTemplateAction;
 import org.codelibs.fesen.client.action.HttpPutMappingAction;
 import org.codelibs.fesen.client.action.HttpPutPipelineAction;
@@ -150,6 +161,7 @@ import org.codelibs.fesen.client.action.HttpRolloverAction;
 import org.codelibs.fesen.client.action.HttpSearchAction;
 import org.codelibs.fesen.client.action.HttpSearchScrollAction;
 import org.codelibs.fesen.client.action.HttpSimulatePipelineAction;
+import org.codelibs.fesen.client.action.HttpSimulateTemplateAction;
 import org.codelibs.fesen.client.action.HttpSnapshotsStatusAction;
 import org.codelibs.fesen.client.action.HttpUpdateAction;
 import org.codelibs.fesen.client.action.HttpUpdateByQueryAction;
@@ -266,6 +278,8 @@ import org.codelibs.fesen.opensearch.action.admin.indices.streamingingestion.res
 import org.codelibs.fesen.opensearch.action.admin.indices.streamingingestion.state.GetIngestionStateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.streamingingestion.state.GetIngestionStateRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.streamingingestion.state.GetIngestionStateResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.delete.DeleteComponentTemplateAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.delete.DeleteComposableIndexTemplateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.scale.searchonly.ScaleIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.metadata.RemoteStoreMetadataRequest;
@@ -285,6 +299,7 @@ import org.codelibs.fesen.opensearch.action.admin.indices.close.CloseIndexRespon
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.CreateDataStreamAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsAction;
@@ -327,12 +342,23 @@ import org.codelibs.fesen.opensearch.action.admin.indices.shrink.ResizeRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.shrink.ResizeResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.delete.DeleteIndexTemplateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.delete.DeleteIndexTemplateRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.get.GetComponentTemplateAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.get.GetComposableIndexTemplateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.get.GetIndexTemplatesAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.get.GetIndexTemplatesRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.get.GetIndexTemplatesResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.post.SimulateIndexTemplateAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.post.SimulateIndexTemplateRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.post.SimulateIndexTemplateResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.post.SimulateTemplateAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.put.PutComponentTemplateAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.template.put.PutComposableIndexTemplateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.put.PutIndexTemplateAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.template.put.PutIndexTemplateRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.datastream.DataStreamsStatsAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.DeleteDataStreamAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.GetDataStreamAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.ModifyDataStreamsAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.replication.SegmentReplicationStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.replication.SegmentReplicationStatsRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.replication.SegmentReplicationStatsResponse;
@@ -1277,6 +1303,55 @@ public class HttpClient extends HttpAbstractClient {
         });
 
         // Resolve Index API
+        actions.put(PutComponentTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpPutComponentTemplateAction(this, PutComponentTemplateAction.INSTANCE)
+                    .execute((PutComponentTemplateAction.Request) request, (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(GetComponentTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpGetComponentTemplateAction(this, GetComponentTemplateAction.INSTANCE)
+                    .execute((GetComponentTemplateAction.Request) request, (ActionListener<GetComponentTemplateAction.Response>) listener);
+        });
+        actions.put(DeleteComponentTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpDeleteComponentTemplateAction(this, DeleteComponentTemplateAction.INSTANCE)
+                    .execute((DeleteComponentTemplateAction.Request) request, (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(PutComposableIndexTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpPutComposableIndexTemplateAction(this, PutComposableIndexTemplateAction.INSTANCE)
+                    .execute((PutComposableIndexTemplateAction.Request) request, (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(GetComposableIndexTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpGetComposableIndexTemplateAction(this, GetComposableIndexTemplateAction.INSTANCE).execute(
+                    (GetComposableIndexTemplateAction.Request) request,
+                    (ActionListener<GetComposableIndexTemplateAction.Response>) listener);
+        });
+        actions.put(DeleteComposableIndexTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpDeleteComposableIndexTemplateAction(this, DeleteComposableIndexTemplateAction.INSTANCE)
+                    .execute((DeleteComposableIndexTemplateAction.Request) request, (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(SimulateIndexTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpSimulateIndexTemplateAction(this, SimulateIndexTemplateAction.INSTANCE).execute((SimulateIndexTemplateRequest) request,
+                    (ActionListener<SimulateIndexTemplateResponse>) listener);
+        });
+        actions.put(SimulateTemplateAction.INSTANCE, (request, listener) -> {
+            new HttpSimulateTemplateAction(this, SimulateTemplateAction.INSTANCE).execute((SimulateTemplateAction.Request) request,
+                    (ActionListener<SimulateIndexTemplateResponse>) listener);
+        });
+        actions.put(CreateDataStreamAction.INSTANCE, (request, listener) -> {
+            new HttpCreateDataStreamAction(this, CreateDataStreamAction.INSTANCE).execute((CreateDataStreamAction.Request) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(DeleteDataStreamAction.INSTANCE, (request, listener) -> {
+            new HttpDeleteDataStreamAction(this, DeleteDataStreamAction.INSTANCE).execute((DeleteDataStreamAction.Request) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
+        actions.put(GetDataStreamAction.INSTANCE, (request, listener) -> {
+            new HttpGetDataStreamAction(this, GetDataStreamAction.INSTANCE).execute((GetDataStreamAction.Request) request,
+                    (ActionListener<GetDataStreamAction.Response>) listener);
+        });
+        actions.put(ModifyDataStreamsAction.INSTANCE, (request, listener) -> {
+            new HttpModifyDataStreamsAction(this, ModifyDataStreamsAction.INSTANCE).execute((ModifyDataStreamsAction.Request) request,
+                    (ActionListener<AcknowledgedResponse>) listener);
+        });
         actions.put(ResolveIndexAction.INSTANCE, (request, listener) -> {
             // org.codelibs.fesen.opensearch.action.admin.indices.resolve.ResolveIndexAction
             @SuppressWarnings("unchecked")
