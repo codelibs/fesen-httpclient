@@ -18,8 +18,6 @@ package org.codelibs.fesen.client;
 import static java.util.stream.Collectors.toList;
 
 import java.io.FileInputStream;
-import org.codelibs.fesen.client.action.HttpAddIndexBlockAction;
-import org.codelibs.fesen.client.action.HttpAddVotingConfigExclusionsAction;
 import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
@@ -49,6 +47,8 @@ import org.codelibs.curl.Curl;
 import org.codelibs.curl.CurlException;
 import org.codelibs.curl.CurlRequest;
 import org.codelibs.curl.CurlResponse;
+import org.codelibs.fesen.client.action.HttpAddIndexBlockAction;
+import org.codelibs.fesen.client.action.HttpAddVotingConfigExclusionsAction;
 import org.codelibs.fesen.client.action.HttpAnalyzeAction;
 import org.codelibs.fesen.client.action.HttpBulkAction;
 import org.codelibs.fesen.client.action.HttpCancelTasksAction;
