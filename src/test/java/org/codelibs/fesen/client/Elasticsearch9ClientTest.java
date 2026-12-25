@@ -150,7 +150,7 @@ class Elasticsearch9ClientTest {
     static void waitFor() {
         final String url = "http://" + server.getHost() + ":" + server.getFirstMappedPort();
         logger.info("Elasticsearch " + version + ": " + url);
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 60; i++) {
             try (CurlResponse response = Curl.get(url).execute()) {
                 if (response.getHttpStatusCode() == 200) {
                     logger.info(url + " is available.");
@@ -1493,6 +1493,6 @@ class Elasticsearch9ClientTest {
     void test_segments() {
         final String index = "test_segments";
         client.admin().indices().prepareCreate(index).execute().actionGet();
-        assertEquals(0, client.admin().indices().prepareSegments(index).execute().actionGet().getFailedShards());
+        assertEquals(2, client.admin().indices().prepareSegments(index).execute().actionGet().getTotalShards());
     }
 }

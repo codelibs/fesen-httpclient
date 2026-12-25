@@ -974,6 +974,13 @@ class Elasticsearch8ClientTest {
     }
 
     @Test
+    void test_segments() {
+        final String index = "test_segments";
+        client.admin().indices().prepareCreate(index).execute().actionGet();
+        assertEquals(2, client.admin().indices().prepareSegments(index).execute().actionGet().getTotalShards());
+    }
+
+    @Test
     void test_cluster_health() throws Exception {
         final CountDownLatch latch = new CountDownLatch(1);
 

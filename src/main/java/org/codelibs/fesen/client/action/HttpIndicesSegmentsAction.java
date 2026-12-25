@@ -18,7 +18,6 @@ package org.codelibs.fesen.client.action;
 import java.io.IOException;
 
 import org.codelibs.curl.CurlRequest;
-import org.codelibs.fesen.client.EngineInfo.EngineType;
 import org.codelibs.fesen.client.HttpClient;
 import org.codelibs.fesen.client.io.stream.ByteArrayStreamOutput;
 import org.codelibs.fesen.client.util.UrlUtils;
@@ -157,8 +156,8 @@ public class HttpIndicesSegmentsAction extends HttpAction {
         buf.append("/_segments");
 
         final CurlRequest curlRequest = client.getCurlRequest(GET, buf.toString());
-        if (client.getEngineInfo().getType() != EngineType.ELASTICSEARCH9) {
-            curlRequest.param("verbose", Boolean.toString(request.verbose()));
+        if (request.verbose()) { // Elasticsearch 8 and later do not have it
+            curlRequest.param("verbose", "true");
         }
         return curlRequest;
     }
