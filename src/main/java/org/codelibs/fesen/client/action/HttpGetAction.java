@@ -86,8 +86,8 @@ public class HttpGetAction extends HttpAction {
         if (request.preference() != null) {
             curlRequest.param("preference", request.preference());
         }
-        if (request.realtime()) {
-            curlRequest.param("realtime", "true");
+        if (!request.realtime()) {
+            curlRequest.param("realtime", "false");
         }
         if (request.storedFields() != null) {
             curlRequest.param("stored_fields", String.join(",", request.storedFields()));

@@ -239,6 +239,10 @@ The integration test suite runs against the following versions using Testcontain
 - `EngineInfo` and `HttpAdminClient`/`HttpIndicesAdminClient` handle engine detection and the cluster/indices admin APIs respectively.
 - `curl` (`.../client/curl/`) wraps [curl4j](https://github.com/codelibs/curl4j) requests with the settings configured on `HttpClient`.
 
+## Upgrading
+
+See [UPGRADING.md](UPGRADING.md) for the changes that need attention when you move to a newer version.
+
 ## Building and Testing
 
 ```bash

@@ -2974,4 +2974,14 @@ class OpenSearch3ClientTest {
         assertThrows(UnsupportedOperationException.class, () -> client.admin().indices()
                 .getView(new org.codelibs.fesen.opensearch.action.admin.indices.view.GetViewAction.Request("v")).actionGet());
     }
+
+    @Test
+    void test_document_ids() {
+        RequestEncodingChecks.checkDocumentIds(client);
+    }
+
+    @Test
+    void test_long_scroll_id() {
+        RequestEncodingChecks.checkLongScrollId(client);
+    }
 }

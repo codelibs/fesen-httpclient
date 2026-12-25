@@ -1640,4 +1640,14 @@ class OpenSearch2ClientTest {
             assertEquals(String.valueOf(i + 1), collected.get(i));
         }
     }
+
+    @Test
+    void test_document_ids() {
+        RequestEncodingChecks.checkDocumentIds(client);
+    }
+
+    @Test
+    void test_long_scroll_id() {
+        RequestEncodingChecks.checkLongScrollId(client);
+    }
 }

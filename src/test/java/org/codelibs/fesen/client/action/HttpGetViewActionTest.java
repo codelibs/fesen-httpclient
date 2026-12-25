@@ -48,7 +48,7 @@ class HttpGetViewActionTest {
     void test_urlPath_viewNameWithSpecialCharacters() {
         final String viewName = "view with spaces";
         final String path = "/views/" + UrlUtils.encode(viewName);
-        assertEquals("/views/view+with+spaces", path);
+        assertEquals("/views/view%20with%20spaces", path);
     }
 
     @Test

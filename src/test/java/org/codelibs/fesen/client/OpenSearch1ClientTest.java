@@ -1454,4 +1454,14 @@ class OpenSearch1ClientTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> client.execute(org.codelibs.fesen.opensearch.action.search.CreatePitAction.INSTANCE, createPitRequest).actionGet());
     }
+
+    @Test
+    void test_document_ids() {
+        RequestEncodingChecks.checkDocumentIds(client);
+    }
+
+    @Test
+    void test_long_scroll_id() {
+        RequestEncodingChecks.checkLongScrollId(client);
+    }
 }
