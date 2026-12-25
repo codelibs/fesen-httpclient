@@ -101,7 +101,7 @@ public final class NodesResponseUtils {
     }
 
     /**
-     * Creates an exception from its properties in a response.
+     * Creates an exception from its properties in a response, which may be in an error property.
      *
      * @param error the properties or the name of the exception
      * @return the exception, or null if there is none
@@ -111,6 +111,9 @@ public final class NodesResponseUtils {
             return null;
         }
         if (error instanceof final Map<?, ?> map) {
+            if (map.get("error") != null) {
+                return cause(map.get("error"));
+            }
             return new OpenSearchException("OpenSearch exception [type={}, reason={}]", cause(map.get("caused_by")), map.get("type"),
                     map.get("reason"));
         }

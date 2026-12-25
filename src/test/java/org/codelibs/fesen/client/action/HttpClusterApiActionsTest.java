@@ -199,12 +199,13 @@ class HttpClusterApiActionsTest {
     void test_addIndexBlock_failures() throws IOException {
         final AddIndexBlockResponse response = AddIndexBlockResponse.fromXContent(parser("""
                 {"acknowledged":false,"shards_acknowledged":false,"indices":[
-                {"name":"a","exception":{"type":"index_not_found_exception","reason":"no such index"}},
+                {"name":"a","exception":{"error":{"root_cause":[],"type":"index_not_found_exception","reason":"no such index"}}},
                 {"name":"b","failed_shards":[{"id":"0","failures":[{"node":"n1","shard":0,"index":"b","status":"INTERNAL_SERVER_ERROR",
                 "reason":{"type":"illegal_state_exception","reason":"busy"}}]}]},{"name":"c","blocked":true}]}
                 """));
         assertFalse(response.isAcknowledged());
         assertTrue(response.getIndices().get(0).getException().getMessage().contains("no such index"));
+        assertTrue(response.getIndices().get(1).getShards()[0].getFailures()[0].getCause().getMessage().contains("busy"));
         assertEquals("n1", response.getIndices().get(1).getShards()[0].getFailures()[0].getNodeId());
         assertTrue(response.getIndices().get(1).hasFailures());
         assertFalse(response.getIndices().get(2).hasFailures());
