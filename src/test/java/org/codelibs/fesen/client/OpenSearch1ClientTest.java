@@ -1454,4 +1454,9 @@ class OpenSearch1ClientTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> client.execute(org.codelibs.fesen.opensearch.action.search.CreatePitAction.INSTANCE, createPitRequest).actionGet());
     }
+
+    @Test
+    void test_aggregation_types() {
+        AggregationChecks.check(client, false, false);
+    }
 }

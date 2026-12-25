@@ -1483,4 +1483,9 @@ class Elasticsearch7ClientTest {
                 () -> client.execute(org.codelibs.fesen.opensearch.action.search.DeletePitAction.INSTANCE,
                         new org.codelibs.fesen.opensearch.action.search.DeletePitRequest("_all")).actionGet());
     }
+
+    @Test
+    void test_aggregation_types() {
+        AggregationChecks.check(client, true, false);
+    }
 }

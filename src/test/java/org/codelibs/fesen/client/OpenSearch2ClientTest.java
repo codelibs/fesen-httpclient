@@ -1640,4 +1640,9 @@ class OpenSearch2ClientTest {
             assertEquals(String.valueOf(i + 1), collected.get(i));
         }
     }
+
+    @Test
+    void test_aggregation_types() {
+        AggregationChecks.check(client, true, true);
+    }
 }

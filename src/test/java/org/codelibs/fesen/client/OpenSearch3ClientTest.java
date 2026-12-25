@@ -2974,4 +2974,9 @@ class OpenSearch3ClientTest {
         assertThrows(UnsupportedOperationException.class, () -> client.admin().indices()
                 .getView(new org.codelibs.fesen.opensearch.action.admin.indices.view.GetViewAction.Request("v")).actionGet());
     }
+
+    @Test
+    void test_aggregation_types() {
+        AggregationChecks.check(client, true, true);
+    }
 }
