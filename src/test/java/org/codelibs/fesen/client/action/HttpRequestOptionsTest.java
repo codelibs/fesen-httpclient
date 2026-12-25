@@ -32,6 +32,7 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.node.tasks.cancel.Canc
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.tasks.cancel.CancelTasksRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.tasks.list.ListTasksAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.tasks.list.ListTasksRequest;
+import org.codelibs.fesen.opensearch.action.admin.cluster.node.tasks.list.ListTasksResponse;
 import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchShardsAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.shards.ClusterSearchShardsRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.state.ClusterStateAction;
@@ -48,6 +49,7 @@ import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndicesStatsActi
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndicesStatsRequest;
 import org.codelibs.fesen.opensearch.action.search.SearchAction;
 import org.codelibs.fesen.opensearch.action.search.SearchRequest;
+import org.codelibs.fesen.opensearch.action.support.PlainActionFuture;
 import org.codelibs.fesen.opensearch.action.update.UpdateAction;
 import org.codelibs.fesen.opensearch.action.update.UpdateRequest;
 import org.codelibs.fesen.opensearch.common.unit.TimeValue;
@@ -136,7 +138,9 @@ class HttpRequestOptionsTest {
 
         final HttpListTasksAction list = new HttpListTasksAction(client, ListTasksAction.INSTANCE);
         assertNoParams(list.getCurlRequest(new ListTasksRequest()), "timeout");
-        assertThrows(IllegalArgumentException.class, () -> list.getCurlRequest(new ListTasksRequest().setTaskId(new TaskId("n1", 1))));
+        final PlainActionFuture<ListTasksResponse> future = PlainActionFuture.newFuture();
+        list.execute(new ListTasksRequest().setTaskId(new TaskId("n1", 1)), future);
+        assertThrows(IllegalArgumentException.class, future::actionGet);
         assertParams(list.getCurlRequest(new ListTasksRequest().setTimeout(TimeValue.timeValueMillis(1500))), Map.of("timeout", "1500ms"));
     }
 

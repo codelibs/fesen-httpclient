@@ -49,6 +49,10 @@ public class HttpListTasksAction extends HttpAction {
      * @param listener the listener to notify with the response or failure
      */
     public void execute(final ListTasksRequest request, final ActionListener<ListTasksResponse> listener) {
+        if (request.getTaskId().isSet()) {
+            listener.onFailure(new IllegalArgumentException("The tasks cannot be listed by a task ID. Use a get task request."));
+            return;
+        }
         getCurlRequest(request).execute(response -> {
             try (final XContentParser parser = createParser(response)) {
                 final ListTasksResponse listTasksResponse = ListTasksResponse.fromXContent(parser);
@@ -67,9 +71,6 @@ public class HttpListTasksAction extends HttpAction {
      */
     protected CurlRequest getCurlRequest(final ListTasksRequest request) {
         // RestListTasksAction
-        if (request.getTaskId().isSet()) {
-            throw new IllegalArgumentException("The tasks cannot be listed by a task ID. Use a get task request.");
-        }
         final CurlRequest curlRequest = client.getCurlRequest(GET, "/_tasks");
         if (request.getTimeout() != null) {
             curlRequest.param("timeout", request.getTimeout().getStringRep());

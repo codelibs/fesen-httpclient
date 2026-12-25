@@ -342,7 +342,7 @@ public class SearchRequest extends ActionRequest implements IndicesRequest.Repla
     }
 
     /**
-     * Sets the pipeline.
+     * Sets the search pipeline. A multi search does not send it, because its API has no such parameter.
      *
      * @param pipeline the pipeline
      * @return the value
