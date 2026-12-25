@@ -84,7 +84,7 @@ public class BroadcastRequest<Request extends BroadcastRequest<Request>> extends
     }
 
     /**
-     * Sets the timeout.
+     * Sets the timeout. Only the APIs that have this parameter, such as the indices stats, use it.
      *
      * @param timeout the timeout
      * @return the value
@@ -96,7 +96,7 @@ public class BroadcastRequest<Request extends BroadcastRequest<Request>> extends
     }
 
     /**
-     * Sets the timeout.
+     * Sets the timeout. Only the APIs that have this parameter, such as the indices stats, use it.
      *
      * @param timeout the timeout
      * @return the value

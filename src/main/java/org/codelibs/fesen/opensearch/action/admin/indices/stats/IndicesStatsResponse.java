@@ -96,35 +96,6 @@ public class IndicesStatsResponse extends BroadcastResponse {
 
     private Map<String, IndexStats> indicesStats;
 
-    /**
-     * Returns the shards.
-     *
-     * @return the shards
-     */
-    public ShardStats[] getShards() {
-        return this.shards;
-    }
-
-    /**
-     * Returns the at.
-     *
-     * @param position the position
-     * @return the at
-     */
-    public ShardStats getAt(int position) {
-        return shards[position];
-    }
-
-    /**
-     * Returns the index.
-     *
-     * @param index the index
-     * @return the index
-     */
-    public IndexStats getIndex(String index) {
-        return getIndices().get(index);
-    }
-
 
     /**
      * Returns the indices.

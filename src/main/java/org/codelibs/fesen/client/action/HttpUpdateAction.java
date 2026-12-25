@@ -118,6 +118,9 @@ public class HttpUpdateAction extends HttpAction {
         if (!ActiveShardCount.DEFAULT.equals(request.waitForActiveShards())) {
             curlRequest.param("wait_for_active_shards", getActiveShardsCountString(request.waitForActiveShards()));
         }
+        if (request.isRequireAlias()) {
+            curlRequest.param("require_alias", "true");
+        }
         curlRequest.param("doc_as_upsert", Boolean.toString(request.docAsUpsert()));
         curlRequest.param("retry_on_conflict", String.valueOf(request.retryOnConflict()));
         curlRequest.param("if_seq_no", Long.toString(request.ifSeqNo()));

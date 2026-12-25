@@ -18,21 +18,26 @@ package org.codelibs.fesen.client;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
 
 import org.codelibs.fesen.client.EngineInfo.EngineType;
+import org.codelibs.fesen.opensearch.OpenSearchException;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthResponse;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndicesStatsResponse;
 import org.codelibs.fesen.opensearch.action.search.SearchRequestBuilder;
 import org.codelibs.fesen.opensearch.action.search.SearchResponse;
 import org.codelibs.fesen.opensearch.action.search.SearchType;
 import org.codelibs.fesen.opensearch.action.support.WriteRequest.RefreshPolicy;
+import org.codelibs.fesen.opensearch.action.update.UpdateRequest;
 import org.codelibs.fesen.opensearch.common.unit.TimeValue;
 import org.codelibs.fesen.opensearch.index.query.QueryBuilders;
 import org.codelibs.fesen.opensearch.index.query.SimpleQueryStringFlag;
 import org.codelibs.fesen.opensearch.index.query.functionscore.ScoreFunctionBuilders;
+import org.codelibs.fesen.opensearch.index.reindex.ReindexAction;
+import org.codelibs.fesen.opensearch.index.reindex.ReindexRequest;
 import org.codelibs.fesen.opensearch.index.reindex.UpdateByQueryAction;
 import org.codelibs.fesen.opensearch.index.reindex.UpdateByQueryRequest;
 import org.codelibs.fesen.opensearch.script.Script;
@@ -143,6 +148,14 @@ final class RequestOptionsChecks {
         final UpdateByQueryRequest request = new UpdateByQueryRequest(INDEX);
         request.setBatchSize(1).setScroll(TimeValue.timeValueMinutes(1)).setRefresh(true);
         assertEquals(4, client.execute(UpdateByQueryAction.INSTANCE, request).actionGet(TIMEOUT).getUpdated());
+
+        final ReindexRequest reindex = new ReindexRequest().setSourceIndices(INDEX).setDestIndex(INDEX + "_dest").setRequireAlias(true);
+        assertThrows(OpenSearchException.class, () -> client.execute(ReindexAction.INSTANCE, reindex).actionGet(TIMEOUT));
+        assertFalse(client.admin().indices().prepareExists(INDEX + "_dest").execute().actionGet(TIMEOUT).isExists());
+        final UpdateRequest update = new UpdateRequest(INDEX, "1").routing("r").doc(Map.of("n", 11)).setRequireAlias(true);
+        assertThrows(OpenSearchException.class, () -> client.update(update).actionGet(TIMEOUT));
+        assertTrue(client.admin().indices().prepareGetIndex().addIndices(INDEX).setLocal(true).execute().actionGet(TIMEOUT)
+                .indices().length == 1);
     }
 
     private static void checkAdmin(final HttpClient client) {

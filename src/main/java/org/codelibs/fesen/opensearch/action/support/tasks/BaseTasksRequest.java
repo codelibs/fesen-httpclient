@@ -128,7 +128,7 @@ public class BaseTasksRequest<Request extends BaseTasksRequest<Request>> extends
     }
 
     /**
-     * Sets the timeout.
+     * Sets the timeout. The request to cancel tasks does not have this parameter.
      *
      * @param timeout the timeout
      * @return the value
@@ -140,7 +140,7 @@ public class BaseTasksRequest<Request extends BaseTasksRequest<Request>> extends
     }
 
     /**
-     * Sets the timeout.
+     * Sets the timeout. The request to cancel tasks does not have this parameter.
      *
      * @param timeout the timeout
      * @return the value

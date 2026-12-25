@@ -17,12 +17,15 @@ package org.codelibs.fesen.client.action;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
 
 import org.codelibs.curl.CurlRequest;
 import org.codelibs.fesen.client.HttpClient;
+import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllocationExplainAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.allocation.ClusterAllocationExplainRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthAction;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthRequest;
 import org.codelibs.fesen.opensearch.action.admin.cluster.node.tasks.cancel.CancelTasksAction;
@@ -37,13 +40,22 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.PutStore
 import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.PutStoredScriptRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.cache.clear.ClearIndicesCacheAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.cache.clear.ClearIndicesCacheRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.get.GetIndexAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.get.GetIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndicesStatsAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndicesStatsRequest;
 import org.codelibs.fesen.opensearch.action.search.SearchAction;
 import org.codelibs.fesen.opensearch.action.search.SearchRequest;
+import org.codelibs.fesen.opensearch.action.update.UpdateAction;
+import org.codelibs.fesen.opensearch.action.update.UpdateRequest;
 import org.codelibs.fesen.opensearch.common.unit.TimeValue;
+import org.codelibs.fesen.opensearch.core.tasks.TaskId;
 import org.codelibs.fesen.opensearch.index.reindex.DeleteByQueryAction;
 import org.codelibs.fesen.opensearch.index.reindex.DeleteByQueryRequest;
+import org.codelibs.fesen.opensearch.index.reindex.ReindexAction;
+import org.codelibs.fesen.opensearch.index.reindex.ReindexRequest;
 import org.codelibs.fesen.opensearch.index.reindex.UpdateByQueryAction;
 import org.codelibs.fesen.opensearch.index.reindex.UpdateByQueryRequest;
 import org.junit.jupiter.api.Test;
@@ -83,9 +95,35 @@ class HttpRequestOptionsTest {
         final HttpClusterStateAction state = new HttpClusterStateAction(client, ClusterStateAction.INSTANCE);
         assertNoParams(state.getCurlRequest(new ClusterStateRequest()), "local");
         assertParams(state.getCurlRequest(new ClusterStateRequest().local(true)), Map.of("local", "true"));
+        final HttpGetIndexAction index = new HttpGetIndexAction(client, GetIndexAction.INSTANCE);
+        assertNoParams(index.getCurlRequest(new GetIndexRequest().indices("i")), "local");
+        assertParams(index.getCurlRequest(new GetIndexRequest().indices("i").local(true)), Map.of("local", "true"));
+        final HttpIndicesExistsAction exists = new HttpIndicesExistsAction(client, IndicesExistsAction.INSTANCE);
+        assertNoParams(exists.getCurlRequest(new IndicesExistsRequest("i")), "local");
+        assertParams(exists.getCurlRequest(new IndicesExistsRequest("i").local(true)), Map.of("local", "true"));
         final HttpClusterSearchShardsAction shards = new HttpClusterSearchShardsAction(client, ClusterSearchShardsAction.INSTANCE);
         assertNoParams(shards.getCurlRequest(new ClusterSearchShardsRequest("i")), "local");
         assertParams(shards.getCurlRequest(new ClusterSearchShardsRequest("i").local(true)), Map.of("local", "true"));
+    }
+
+    @Test
+    void test_requireAlias() {
+        final HttpReindexAction reindex = new HttpReindexAction(client, ReindexAction.INSTANCE);
+        final ReindexRequest reindexRequest = new ReindexRequest().setSourceIndices("a").setDestIndex("b");
+        assertNoParams(reindex.getCurlRequest(reindexRequest), "require_alias");
+        assertParams(reindex.getCurlRequest(reindexRequest.setRequireAlias(true)), Map.of("require_alias", "true"));
+        final HttpUpdateAction update = new HttpUpdateAction(client, UpdateAction.INSTANCE);
+        assertNoParams(update.getCurlRequest(new UpdateRequest("a", "1")), "require_alias");
+        assertParams(update.getCurlRequest(new UpdateRequest("a", "1").setRequireAlias(true)), Map.of("require_alias", "true"));
+    }
+
+    @Test
+    void test_allocationExplain_currentNode() {
+        final HttpClusterAllocationExplainAction action =
+                new HttpClusterAllocationExplainAction(client, ClusterAllocationExplainAction.INSTANCE);
+        final ClusterAllocationExplainRequest request = new ClusterAllocationExplainRequest().setIndex("a").setShard(0).setPrimary(false);
+        assertFalse(action.getCurlRequest(request).body().contains("current_node"));
+        assertTrue(action.getCurlRequest(request.setCurrentNode("n1")).body().contains("\"current_node\":\"n1\""));
     }
 
     @Test
@@ -98,6 +136,7 @@ class HttpRequestOptionsTest {
 
         final HttpListTasksAction list = new HttpListTasksAction(client, ListTasksAction.INSTANCE);
         assertNoParams(list.getCurlRequest(new ListTasksRequest()), "timeout");
+        assertThrows(IllegalArgumentException.class, () -> list.getCurlRequest(new ListTasksRequest().setTaskId(new TaskId("n1", 1))));
         assertParams(list.getCurlRequest(new ListTasksRequest().setTimeout(TimeValue.timeValueMillis(1500))), Map.of("timeout", "1500ms"));
     }
 

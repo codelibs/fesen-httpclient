@@ -156,15 +156,6 @@ public class TermVectorsResponse extends ActionResponse implements ToXContentObj
         return new TimeValue(tookInMillis);
     }
 
-    /**
-     * Returns the version.
-     *
-     * @return the version
-     */
-    public Long getVersion() {
-        return docVersion;
-    }
-
 
     @Override
     public void writeTo(StreamOutput out) throws IOException {

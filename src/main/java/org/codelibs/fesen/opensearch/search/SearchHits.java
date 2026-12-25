@@ -97,36 +97,6 @@ public final class SearchHits implements Writeable, ToXContentFragment, Iterable
         return hits[position];
     }
 
-    /**
-     * In case documents were sorted by field(s), returns information about such field(s), null otherwise
-     * @see SortField
-     * @return the sort fields
-     */
-    @Nullable
-    public SortField[] getSortFields() {
-        return sortFields;
-    }
-
-    /**
-     * In case field collapsing was performed, returns the field used for field collapsing, null otherwise
-     *
-     * @return the collapse field
-     */
-    @Nullable
-    public String getCollapseField() {
-        return collapseField;
-    }
-
-    /**
-     * In case field collapsing was performed, returns the values of the field that field collapsing was performed on, null otherwise
-     *
-     * @return the collapse values
-     */
-    @Nullable
-    public Object[] getCollapseValues() {
-        return collapseValues;
-    }
-
 
     /**
      * Returns hits that carry nothing, with a total hit count of zero.

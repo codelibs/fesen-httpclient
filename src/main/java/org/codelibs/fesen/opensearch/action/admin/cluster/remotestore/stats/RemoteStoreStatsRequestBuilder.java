@@ -35,17 +35,6 @@ public class RemoteStoreStatsRequestBuilder extends BroadcastOperationRequestBui
     }
 
     /**
-     * Sets timeout of request.
-     *
-     * @param timeout the timeout
-     * @return this instance
-     */
-    public final RemoteStoreStatsRequestBuilder setTimeout(TimeValue timeout) {
-        request.timeout(timeout);
-        return this;
-    }
-
-    /**
      * Sets local shards preference of request.
      *
      * @param local the local

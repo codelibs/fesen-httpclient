@@ -55,25 +55,4 @@ public class GetIndexRequestBuilder extends ClusterInfoRequestBuilder<GetIndexRe
         super(client, action, new GetIndexRequest().indices(indices));
     }
 
-    /**
-     * Sets the features.
-     *
-     * @param features the features
-     * @return the value
-     */
-    public GetIndexRequestBuilder setFeatures(GetIndexRequest.Feature... features) {
-        request.features(features);
-        return this;
-    }
-
-    /**
-     * Adds the features.
-     *
-     * @param features the features
-     * @return the value
-     */
-    public GetIndexRequestBuilder addFeatures(GetIndexRequest.Feature... features) {
-        request.addFeatures(features);
-        return this;
-    }
 }

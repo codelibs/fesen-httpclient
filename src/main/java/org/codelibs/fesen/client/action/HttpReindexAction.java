@@ -71,6 +71,9 @@ public class HttpReindexAction extends HttpBulkByScrollAction {
         // RestReindexAction
         final CurlRequest curlRequest = client.getCurlRequest(POST, "/_reindex");
         setCommonParams(curlRequest, request);
+        if (request.getDestination().isRequireAlias()) {
+            curlRequest.param("require_alias", "true");
+        }
         return curlRequest;
     }
 }
