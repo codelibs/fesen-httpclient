@@ -126,6 +126,18 @@ public class GetIndexRequest extends ClusterInfoRequest<GetIndexRequest> {
 
     }
 
+    /**
+     * Sets the value of "include_defaults".
+     *
+     * @param includeDefaults value of "include_defaults" to be set.
+     * @return this request
+     */
+    public GetIndexRequest includeDefaults(boolean includeDefaults) {
+        this.includeDefaults = includeDefaults;
+        return this;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         return null;

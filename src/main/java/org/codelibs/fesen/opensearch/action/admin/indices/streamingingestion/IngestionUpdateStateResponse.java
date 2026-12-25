@@ -86,6 +86,25 @@ public class IngestionUpdateStateResponse extends AcknowledgedResponse {
         this.errorMessage = errorMessage;
     }
 
+    /**
+     * Returns the shard failures.
+     *
+     * @return the shard failures
+     */
+    public IngestionStateShardFailure[] getShardFailures() {
+        return shardFailuresList;
+    }
+
+    /**
+     * Returns the error message.
+     *
+     * @return the error message
+     */
+    public String getErrorMessage() {
+        return errorMessage;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         super.writeTo(out);

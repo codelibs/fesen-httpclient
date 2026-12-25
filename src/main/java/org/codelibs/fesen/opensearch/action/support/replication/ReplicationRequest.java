@@ -130,6 +130,58 @@ public abstract class ReplicationRequest<Request extends ReplicationRequest<Requ
     }
 
     /**
+     * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
+     *
+     * @param timeout the timeout
+     * @return this instance
+     */
+    @SuppressWarnings("unchecked")
+    public final Request timeout(TimeValue timeout) {
+        this.timeout = timeout;
+        return (Request) this;
+    }
+
+    /**
+     * A timeout to wait if the index operation can't be performed immediately. Defaults to {@code 1m}.
+     *
+     * @param timeout the timeout
+     * @return this instance
+     */
+    public final Request timeout(String timeout) {
+        return timeout(TimeValue.parseTimeValue(timeout, null, getClass().getSimpleName() + ".timeout"));
+    }
+
+    /**
+     * Sets the number of shard copies that must be active before proceeding with the replication
+     * operation. Defaults to {@link ActiveShardCount#DEFAULT}, which requires one shard copy
+     * (the primary) to be active. Set this value to {@link ActiveShardCount#ALL} to
+     * wait for all shards (primary and all replicas) to be active. Otherwise, use
+     * {@link ActiveShardCount#from(int)} to set this value to any non-negative integer, up to the
+     * total number of shard copies (number of replicas + 1).
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return this instance
+     */
+    @SuppressWarnings("unchecked")
+    public final Request waitForActiveShards(ActiveShardCount waitForActiveShards) {
+        this.waitForActiveShards = waitForActiveShards;
+        return (Request) this;
+    }
+
+    /**
+     * A shortcut for {@link #waitForActiveShards(ActiveShardCount)} where the numerical
+     * shard count is passed in, instead of having to first call {@link ActiveShardCount#from(int)}
+     * to get the ActiveShardCount.
+     *
+     * @param waitForActiveShards the wait for active shards
+     * @return this instance
+     */
+    public final Request waitForActiveShards(final int waitForActiveShards) {
+        return waitForActiveShards(ActiveShardCount.from(waitForActiveShards));
+    }
+
+
+    /**
      * Returns the timeout.
      *
      * @return the timeout

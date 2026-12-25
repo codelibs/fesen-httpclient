@@ -69,6 +69,11 @@ public class SimulateProcessorResult implements Writeable, ToXContentObject {
         SKIPPED,
         DROPPED;
 
+        public static Status fromString(String string) {
+            return Status.valueOf(string.toUpperCase(Locale.ROOT));
+        }
+
+
         @Override
         public String toString() {
             return this.name().toLowerCase(Locale.ROOT);
@@ -184,6 +189,55 @@ public class SimulateProcessorResult implements Writeable, ToXContentObject {
             this.conditionalWithResult = null; // no condition exists
         }
     }
+
+    /**
+     * Returns the ingest document.
+     *
+     * @return the ingest document
+     */
+    public IngestDocument getIngestDocument() {
+        if (ingestDocument == null) {
+            return null;
+        }
+        return ingestDocument.getIngestDocument();
+    }
+
+    /**
+     * Returns the processor tag.
+     *
+     * @return the processor tag
+     */
+    public String getProcessorTag() {
+        return processorTag;
+    }
+
+    /**
+     * Returns the failure.
+     *
+     * @return the failure
+     */
+    public Exception getFailure() {
+        return failure;
+    }
+
+    /**
+     * Returns the description.
+     *
+     * @return the description
+     */
+    public String getDescription() {
+        return description;
+    }
+
+    /**
+     * Returns the conditional with result.
+     *
+     * @return the conditional with result
+     */
+    public Tuple<String, Boolean> getConditionalWithResult() {
+        return conditionalWithResult;
+    }
+
 
     @Override
     public void writeTo(StreamOutput out) throws IOException {

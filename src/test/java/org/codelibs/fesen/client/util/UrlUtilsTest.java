@@ -34,7 +34,8 @@ class UrlUtilsTest {
 
     @Test
     void test_encode_withSpecialCharacters() {
-        assertEquals("hello+world", UrlUtils.encode("hello world"));
+        assertEquals("hello%20world", UrlUtils.encode("hello world"));
+        assertEquals("a%2Bb", UrlUtils.encode("a+b"));
         assertEquals("%2F", UrlUtils.encode("/"));
         assertEquals("%3A", UrlUtils.encode(":"));
         assertEquals("%23", UrlUtils.encode("#"));
@@ -71,7 +72,7 @@ class UrlUtilsTest {
 
     @Test
     void test_joinAndEncode_withSpecialCharactersInElements() {
-        assertEquals("my+index,your+index", UrlUtils.joinAndEncode(",", "my index", "your index"));
+        assertEquals("my%20index,your%20index", UrlUtils.joinAndEncode(",", "my index", "your index"));
     }
 
     @Test

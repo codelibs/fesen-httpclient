@@ -188,6 +188,16 @@ public class CollectorResult implements ToXContentObject, Writeable {
         }
     }
 
+    /**
+     * Returns a list of children collectors/collector managers.
+     *
+     * @return a list of children collectors/collector managers
+     */
+    public List<CollectorResult> getProfiledChildren() {
+        return children;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeString(collectorName);

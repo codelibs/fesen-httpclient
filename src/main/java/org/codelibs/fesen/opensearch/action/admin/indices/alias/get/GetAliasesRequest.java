@@ -133,4 +133,15 @@ public class GetAliasesRequest extends ClusterManagerNodeReadRequest<GetAliasesR
     public ActionRequestValidationException validate() {
         return null;
     }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public GetAliasesRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
+    }
 }

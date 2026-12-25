@@ -68,6 +68,176 @@ public class PutIndexTemplateRequestBuilder extends ClusterManagerNodeOperationR
     }
 
     /**
+     * Sets the order of this template if more than one template matches.
+     *
+     * @param order the order
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setOrder(int order) {
+        request.order(order);
+        return this;
+    }
+
+    /**
+     * Sets the optional version of this template.
+     *
+     * @param version the version
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setVersion(Integer version) {
+        request.version(version);
+        return this;
+    }
+
+    /**
+     * Set to {@code true} to force only creation, not an update of an index template. If it already
+     * exists, it will fail with an {@link IllegalArgumentException}.
+     *
+     * @param create the create
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setCreate(boolean create) {
+        request.create(create);
+        return this;
+    }
+
+    /**
+     * The settings to created the index template with.
+     *
+     * @param settings the settings
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setSettings(Settings settings) {
+        request.settings(settings);
+        return this;
+    }
+
+    /**
+     * The settings to crete the index template with (either json or yaml format)
+     *
+     * @param source the source
+     * @param mediaType the media type
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setSettings(String source, MediaType mediaType) {
+        request.settings(source, mediaType);
+        return this;
+    }
+
+    /**
+     * The settings to crete the index template with (either json or yaml format)
+     *
+     * @param source the source
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setSettings(Map<String, Object> source) {
+        request.settings(source);
+        return this;
+    }
+
+    /**
+     * Adds mapping that will be added when the index template gets created.
+     *
+     * @param source The mapping source
+     * @param mediaType The type/format of the source
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setMapping(String source, MediaType mediaType) {
+        request.mapping(source, mediaType);
+        return this;
+    }
+
+    /**
+     * A specialized simplified mapping source method, takes the form of simple properties definition:
+     * ("field1", "type=string,store=true").
+     *
+     * @param source the source
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setMapping(String... source) {
+        request.mapping(source);
+        return this;
+    }
+
+    /**
+     * Sets the aliases that will be associated with the index when it gets created
+     *
+     * @param source the source
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setAliases(Map<String, Object> source) {
+        request.aliases(source);
+        return this;
+    }
+
+    /**
+     * Sets the aliases that will be associated with the index when it gets created
+     *
+     * @param source the source
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setAliases(String source) {
+        request.aliases(source);
+        return this;
+    }
+
+    /**
+     * Sets the aliases that will be associated with the index when it gets created
+     *
+     * @param source the source
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setAliases(XContentBuilder source) {
+        request.aliases(source);
+        return this;
+    }
+
+    /**
+     * Sets the aliases that will be associated with the index when it gets created
+     *
+     * @param source the source
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setAliases(BytesReference source) {
+        request.aliases(source);
+        return this;
+    }
+
+    /**
+     * Adds an alias that will be added when the index template gets created.
+     *
+     * @param alias The alias
+     * @return the request builder
+     */
+    public PutIndexTemplateRequestBuilder addAlias(Alias alias) {
+        request.alias(alias);
+        return this;
+    }
+
+    /**
+     * The cause for this index template creation.
+     *
+     * @param cause the cause
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder cause(String cause) {
+        request.cause(cause);
+        return this;
+    }
+
+    /**
+     * Adds mapping that will be added when the index template gets created.
+     *
+     * @param source The mapping source
+     * @return this instance
+     */
+    public PutIndexTemplateRequestBuilder setMapping(XContentBuilder source) {
+        request.mapping(source);
+        return this;
+    }
+
+
+    /**
      * Sets the match expression that will be used to match on indices created.
      *
      * @param indexPatterns the index patterns

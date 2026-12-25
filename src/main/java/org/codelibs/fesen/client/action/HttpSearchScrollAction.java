@@ -29,6 +29,7 @@ import org.codelibs.fesen.opensearch.core.common.bytes.BytesReference;
 import org.codelibs.fesen.opensearch.core.xcontent.ToXContent;
 import org.codelibs.fesen.opensearch.core.xcontent.XContentBuilder;
 import org.codelibs.fesen.opensearch.core.xcontent.XContentParser;
+import org.codelibs.fesen.opensearch.search.SearchHits;
 
 /**
  * Handles the search scroll API over HTTP for OpenSearch/Elasticsearch.
@@ -64,7 +65,7 @@ public class HttpSearchScrollAction extends HttpAction {
             throw new OpenSearchException("Failed to parse a request.", e);
         }
         getCurlRequest(request).body(source).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY, SearchHits.Fields.HITS)) {
                 final SearchResponse scrollResponse = SearchResponse.fromXContent(parser);
                 listener.onResponse(scrollResponse);
             } catch (final Exception e) {
@@ -81,13 +82,8 @@ public class HttpSearchScrollAction extends HttpAction {
      */
     protected CurlRequest getCurlRequest(final SearchScrollRequest request) {
         // RestSearchScrollAction
-        final CurlRequest curlRequest = client.getCurlRequest(POST, "/_search/scroll");
-        if (request.scrollId() != null) {
-            curlRequest.param("scroll_id", request.scrollId());
-        }
-        if (request.scroll() != null) {
-            curlRequest.param("scroll", request.scroll().keepAlive().toString());
-        }
-        return curlRequest;
+        // The scroll ID and the keep-alive are in the body. The ID grows with the number of shards and
+        // would exceed the maximum length of the HTTP request line as a query parameter.
+        return client.getCurlRequest(POST, "/_search/scroll");
     }
 }

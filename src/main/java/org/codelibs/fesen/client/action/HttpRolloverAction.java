@@ -138,7 +138,8 @@ public class HttpRolloverAction extends HttpAction {
     }
 
     /**
-     * Serializes the settings, mappings, and aliases of the create index request to XContent.
+     * Serializes the settings, mappings, and aliases of the create index request to XContent. The empty ones are left out,
+     * because the servers reject them when a data stream is rolled over.
      *
      * @param createIndexRequest the create index request
      * @param builder the content builder to write to
@@ -148,19 +149,25 @@ public class HttpRolloverAction extends HttpAction {
      */
     protected XContentBuilder innerToXContent(final CreateIndexRequest createIndexRequest, final XContentBuilder builder,
             final Params params) throws IOException {
-        builder.startObject(CreateIndexRequest.SETTINGS.getPreferredName());
-        createIndexRequest.settings().toXContent(builder, params);
-        builder.endObject();
-
-        try (InputStream stream = new BytesArray(createIndexRequest.mappings()).streamInput()) {
-            builder.rawField(CreateIndexRequest.MAPPINGS.getPreferredName(), stream, XContentType.JSON);
+        if (!createIndexRequest.settings().isEmpty()) {
+            builder.startObject(CreateIndexRequest.SETTINGS.getPreferredName());
+            createIndexRequest.settings().toXContent(builder, params);
+            builder.endObject();
         }
 
-        builder.startObject(CreateIndexRequest.ALIASES.getPreferredName());
-        for (final Alias alias : createIndexRequest.aliases()) {
-            alias.toXContent(builder, params);
+        if (!"{}".equals(createIndexRequest.mappings())) {
+            try (InputStream stream = new BytesArray(createIndexRequest.mappings()).streamInput()) {
+                builder.rawField(CreateIndexRequest.MAPPINGS.getPreferredName(), stream, XContentType.JSON);
+            }
         }
-        builder.endObject();
+
+        if (!createIndexRequest.aliases().isEmpty()) {
+            builder.startObject(CreateIndexRequest.ALIASES.getPreferredName());
+            for (final Alias alias : createIndexRequest.aliases()) {
+                alias.toXContent(builder, params);
+            }
+            builder.endObject();
+        }
         return builder;
     }
 }

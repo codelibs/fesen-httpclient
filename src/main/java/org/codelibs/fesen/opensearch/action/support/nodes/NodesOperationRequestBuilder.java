@@ -64,6 +64,19 @@ public abstract class NodesOperationRequestBuilder<
     }
 
     /**
+     * Sets the timeout.
+     *
+     * @param timeout the timeout
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public final RequestBuilder setTimeout(TimeValue timeout) {
+        request.timeout(timeout);
+        return (RequestBuilder) this;
+    }
+
+
+    /**
      * Sets the nodes identifiers.
      *
      * @param nodesIds the nodes identifiers

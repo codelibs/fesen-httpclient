@@ -107,6 +107,34 @@ public final class QueryProfileShardResult implements Writeable, ToXContentObjec
         rewriteTime = in.readLong();
     }
 
+    /**
+     * Returns the query results.
+     *
+     * @return the query results
+     */
+    public List<ProfileResult> getQueryResults() {
+        return Collections.unmodifiableList(queryProfileResults);
+    }
+
+    /**
+     * Returns the rewrite time.
+     *
+     * @return the rewrite time
+     */
+    public long getRewriteTime() {
+        return rewriteTime;
+    }
+
+    /**
+     * Returns the collector result.
+     *
+     * @return the collector result
+     */
+    public CollectorResult getCollectorResult() {
+        return profileCollector;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeVInt(queryProfileResults.size());

@@ -58,6 +58,40 @@ public class SearchScrollRequestBuilder extends ActionRequestBuilder<SearchScrol
     }
 
     /**
+     * The scroll id to use to continue scrolling.
+     *
+     * @param scrollId the scroll id
+     * @return this instance
+     */
+    public SearchScrollRequestBuilder setScrollId(String scrollId) {
+        request.scrollId(scrollId);
+        return this;
+    }
+
+    /**
+     * If set, will enable scrolling of the search request.
+     *
+     * @param scroll the scroll
+     * @return this instance
+     */
+    public SearchScrollRequestBuilder setScroll(Scroll scroll) {
+        request.scroll(scroll);
+        return this;
+    }
+
+    /**
+     * If set, will enable scrolling of the search request for the specified timeout.
+     *
+     * @param keepAlive the keep alive
+     * @return this instance
+     */
+    public SearchScrollRequestBuilder setScroll(String keepAlive) {
+        request.scroll(keepAlive);
+        return this;
+    }
+
+
+    /**
      * If set, will enable scrolling of the search request for the specified timeout.
      *
      * @param keepAlive the keep alive

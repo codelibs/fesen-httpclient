@@ -18,6 +18,7 @@ package org.codelibs.fesen.client.action;
 import java.io.IOException;
 import java.util.Locale;
 import java.util.function.Function;
+import java.util.function.IntPredicate;
 
 import org.codelibs.curl.Curl;
 import org.codelibs.curl.CurlRequest;
@@ -48,7 +49,7 @@ import static org.codelibs.fesen.opensearch.core.xcontent.XContentParserUtils.en
 public class HttpAction {
 
     /** Name of the "status" property carrying the HTTP status code of an error body. */
-    private static final String STATUS_FIELD_NAME = "status";
+    protected static final String STATUS_FIELD_NAME = "status";
 
     /** Parse field for the "shard" response property. */
     protected static final ParseField SHARD_FIELD = new ParseField("shard");
@@ -170,6 +171,18 @@ public class HttpAction {
     /** Factory that creates a HEAD request for a URL. */
     protected static final Function<String, CurlRequest> HEAD = Curl::head;
 
+    /** Accepts HTTP 404, for APIs that answer it with a regular body when the target does not exist. */
+    protected static final IntPredicate ACCEPT_NOT_FOUND = status -> status == 404;
+
+    /** Accepts HTTP 408, for APIs that answer it with a regular body when a wait timed out. */
+    protected static final IntPredicate ACCEPT_REQUEST_TIMEOUT = status -> status == 408;
+
+    /** Accepts every HTTP status, for APIs whose status reflects the shard or document failures listed in a regular body. */
+    protected static final IntPredicate ACCEPT_ANY = status -> true;
+
+    /** Name of the top-level property that marks a body as an error. */
+    protected static final String ERROR_FIELD_NAME = "error";
+
     /** The HTTP client used to send requests. */
     protected final HttpClient client;
 
@@ -183,14 +196,103 @@ public class HttpAction {
     }
 
     /**
-     * Creates an XContent parser for the body of the given HTTP response, choosing the
-     * content type from the response's Content-Type header.
+     * Creates an XContent parser for the body of a successful HTTP response. A response with an
+     * HTTP status of 400 or higher is rejected, so that an error body is never read as a result.
      *
      * @param response the HTTP response to parse
      * @return a parser over the response body
-     * @throws IOException if the parser cannot be created
+     * @throws IOException if the response is an error or the parser cannot be created
      */
     protected XContentParser createParser(final CurlResponse response) throws IOException {
+        return createParser(response, status -> false);
+    }
+
+    /**
+     * Creates an XContent parser for the body of the given HTTP response. A response with an HTTP
+     * status of 400 or higher is rejected unless the status is accepted and the body is not an error.
+     *
+     * @param response the HTTP response to parse
+     * @param acceptedErrorStatus tells which statuses of 400 or higher may carry a regular body
+     * @return a parser over the response body
+     * @throws IOException if the response is an error or the parser cannot be created
+     */
+    protected XContentParser createParser(final CurlResponse response, final IntPredicate acceptedErrorStatus) throws IOException {
+        return createParser(response, acceptedErrorStatus, null);
+    }
+
+    /**
+     * Creates an XContent parser for the body of the given HTTP response. A response with an HTTP
+     * status of 400 or higher is rejected unless the status is accepted, the body is not an error and
+     * the body has the given property.
+     *
+     * @param response the HTTP response to parse
+     * @param acceptedErrorStatus tells which statuses of 400 or higher may carry a regular body
+     * @param requiredField the top-level property that every regular body has, or null not to check it
+     * @return a parser over the response body
+     * @throws IOException if the response is an error or the parser cannot be created
+     */
+    protected XContentParser createParser(final CurlResponse response, final IntPredicate acceptedErrorStatus, final String requiredField)
+            throws IOException {
+        ensureNotError(response, acceptedErrorStatus, requiredField);
+        return createContentParser(response);
+    }
+
+    /**
+     * Rejects an HTTP response with a status of 400 or higher, unless the status is accepted and the
+     * body is not an error.
+     *
+     * @param response the HTTP response to check
+     * @param acceptedErrorStatus tells which statuses of 400 or higher may carry a regular body
+     * @param requiredField the top-level property that every regular body has, or null not to check it
+     * @throws IOException if the response is an error
+     */
+    protected void ensureNotError(final CurlResponse response, final IntPredicate acceptedErrorStatus, final String requiredField)
+            throws IOException {
+        final int status = response.getHttpStatusCode();
+        if (status >= 400 && (!acceptedErrorStatus.test(status) || isErrorBody(response, requiredField))) {
+            throw new IOException("Unexpected HTTP status: " + status);
+        }
+    }
+
+    /**
+     * Returns whether the body of the given HTTP response is an error rather than a regular result.
+     *
+     * @param response the HTTP response to check
+     * @param requiredField the top-level property that every regular body has, or null not to check it
+     * @return true if the body is not an object, has an error property or does not have the required property
+     */
+    protected boolean isErrorBody(final CurlResponse response, final String requiredField) {
+        try (final XContentParser parser = createContentParser(response)) {
+            if (parser.nextToken() != XContentParser.Token.START_OBJECT) {
+                return true;
+            }
+            boolean found = requiredField == null;
+            while (parser.nextToken() == XContentParser.Token.FIELD_NAME) {
+                final String name = parser.currentName();
+                if (isErrorProperty(name, parser.nextToken())) {
+                    return true;
+                }
+                found |= name.equals(requiredField);
+                parser.skipChildren();
+            }
+            return !found;
+        } catch (final Exception e) {
+            return true;
+        }
+    }
+
+    /**
+     * Returns whether a top-level property marks the body as an error.
+     *
+     * @param name the name of the property
+     * @param token the first token of the value
+     * @return true if the body is an error
+     */
+    protected boolean isErrorProperty(final String name, final XContentParser.Token token) {
+        return ERROR_FIELD_NAME.equals(name);
+    }
+
+    private XContentParser createContentParser(final CurlResponse response) throws IOException {
         final String contentType = response.getHeaderValue("Content-Type");
         final MediaType mediaType = fromMediaTypeOrFormat(contentType);
         final XContent xContent = mediaType.xContent();
@@ -254,17 +356,33 @@ public class HttpAction {
      */
     protected OpenSearchStatusException toOpenSearchException(final CurlResponse response, final Throwable t) {
         OpenSearchStatusException fesenException;
-        try (final XContentParser parser = createParser(response)) {
+        try (final XContentParser parser = createContentParser(response)) {
             fesenException = errorFromXContent(parser);
+            if (fesenException.status() == null) {
+                fesenException = withStatus(fesenException, getRestStatus(response));
+            }
             fesenException.addSuppressed(t);
             fesenException.addSuppressed(new CurlResponseException(response.getContentAsString()));
         } catch (final Exception ex) {
-            fesenException =
-                    new OpenSearchStatusException(response.getContentAsString(), RestStatus.fromCode(response.getHttpStatusCode()), t);
+            final String content = response.getContentAsString();
+            final String message = content == null || content.isBlank() ? "HTTP status: " + response.getHttpStatusCode() : content;
+            fesenException = new OpenSearchStatusException(message, getRestStatus(response), t);
             fesenException.addSuppressed(t);
             fesenException.addSuppressed(ex);
         }
         return fesenException;
+    }
+
+    private static OpenSearchStatusException withStatus(final OpenSearchStatusException e, final RestStatus status) {
+        final OpenSearchStatusException result = new OpenSearchStatusException(e.getMessage(), status, e.getCause());
+        e.getHeaderKeys().forEach(key -> result.addHeader(key, e.getHeader(key)));
+        e.getMetadataKeys().forEach(key -> result.addMetadata(key, e.getMetadata(key)));
+        return result;
+    }
+
+    private static RestStatus getRestStatus(final CurlResponse response) {
+        final RestStatus status = RestStatus.fromCode(response.getHttpStatusCode());
+        return status != null ? status : RestStatus.INTERNAL_SERVER_ERROR;
     }
 
     /**
@@ -351,6 +469,21 @@ public class HttpAction {
         curlRequest.param("ignore_unavailable", Boolean.toString(indicesOptions.ignoreUnavailable()));
         curlRequest.param("allow_no_indices", Boolean.toString(indicesOptions.allowNoIndices()));
         curlRequest.param("expand_wildcards", expandWildcards(indicesOptions));
+    }
+
+    /**
+     * Appends the indices options to the request if the caller changed them. The defaults of a request
+     * class and of its REST API differ for some APIs, so they are left to the server.
+     *
+     * @param curlRequest the request to append the parameters to
+     * @param indicesOptions the indices options of the request
+     * @param defaultOptions the indices options of a new request of the same class
+     */
+    protected void appendIndicesOptions(final CurlRequest curlRequest, final IndicesOptions indicesOptions,
+            final IndicesOptions defaultOptions) {
+        if (indicesOptions != null && !indicesOptions.equals(defaultOptions)) {
+            appendIndicesOptions(curlRequest, indicesOptions);
+        }
     }
 
     /**

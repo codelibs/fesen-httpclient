@@ -67,6 +67,57 @@ public class NodesStatsRequest extends BaseNodesRequest<NodesStatsRequest> {
     }
 
     /**
+     * Get stats from nodes based on the nodes ids specified. If none are passed, stats
+     * for all nodes will be returned.
+     *
+     * @param nodesIds the nodes ids
+     */
+    public NodesStatsRequest(String... nodesIds) {
+        super(nodesIds);
+    }
+
+    /**
+     * Clears all the request flags.
+     *
+     * @return this instance
+     */
+    public NodesStatsRequest clear() {
+        this.indices.clear();
+        this.requestedMetrics.clear();
+        return this;
+    }
+
+    /**
+     * Should indices stats be returned.
+     *
+     * @param indices the indices
+     * @return the indices
+     */
+    public NodesStatsRequest indices(boolean indices) {
+        if (indices) {
+            this.indices.all();
+        } else {
+            this.indices.clear();
+        }
+        return this;
+    }
+
+    /**
+     * Remove metric
+     *
+     * @param metric the metric
+     * @return the remove metric
+     */
+    public NodesStatsRequest removeMetric(String metric) {
+        if (Metric.allMetrics().contains(metric) == false) {
+            throw new IllegalStateException("Used an illegal metric: " + metric);
+        }
+        requestedMetrics.remove(metric);
+        return this;
+    }
+
+
+    /**
      * Sets all the request flags.
      *
      * @return the all

@@ -73,7 +73,7 @@ public class Template extends AbstractDiffable<Template> implements ToXContentOb
     @SuppressWarnings("unchecked")
     public static final ConstructingObjectParser<Template, Void> PARSER = new ConstructingObjectParser<>(
         "template",
-        false,
+        true,
         a -> new Template((Settings) a[0], (CompressedXContent) a[1], (Map<String, AliasMetadata>) a[2])
     );
 
@@ -221,5 +221,32 @@ public class Template extends AbstractDiffable<Template> implements ToXContentOb
         } else {
             return mapping;
         }
+    }
+
+    /**
+     * Returns the settings.
+     *
+     * @return the value
+     */
+    public Settings settings() {
+        return settings;
+    }
+
+    /**
+     * Returns the mappings.
+     *
+     * @return the value
+     */
+    public CompressedXContent mappings() {
+        return mappings;
+    }
+
+    /**
+     * Returns the aliases.
+     *
+     * @return the value
+     */
+    public Map<String, AliasMetadata> aliases() {
+        return aliases;
     }
 }

@@ -82,6 +82,80 @@ public class GetResponse extends ActionResponse implements Iterable<DocumentFiel
     }
 
     /**
+     * The index the document was fetched from.
+     *
+     * @return the index
+     */
+    public String getIndex() {
+        return getResult.getIndex();
+    }
+
+    /**
+     * The id of the document.
+     *
+     * @return the id
+     */
+    public String getId() {
+        return getResult.getId();
+    }
+
+    /**
+     * The version of the doc.
+     *
+     * @return the version
+     */
+    public long getVersion() {
+        return getResult.getVersion();
+    }
+
+    /**
+     * The sequence number assigned to the last operation that has changed this document, if found.
+     *
+     * @return the seq no
+     */
+    public long getSeqNo() {
+        return getResult.getSeqNo();
+    }
+
+    /**
+     * The primary term of the last primary that has changed this document, if found.
+     *
+     * @return the primary term
+     */
+    public long getPrimaryTerm() {
+        return getResult.getPrimaryTerm();
+    }
+
+    /**
+     * Returns the internal source bytes, as they are returned without munging (for example,
+     * might still be compressed).
+     *
+     * @return the source internal
+     */
+    public BytesReference getSourceInternal() {
+        return getResult.internalSourceRef();
+    }
+
+    /**
+     * The source of the document (as a string).
+     *
+     * @return the source as string
+     */
+    public String getSourceAsString() {
+        return getResult.sourceAsString();
+    }
+
+    /**
+     * Returns the fields.
+     *
+     * @return the fields
+     */
+    public Map<String, DocumentField> getFields() {
+        return getResult.getFields();
+    }
+
+
+    /**
      * Does the document exists.
      *
      * @return the exists flag

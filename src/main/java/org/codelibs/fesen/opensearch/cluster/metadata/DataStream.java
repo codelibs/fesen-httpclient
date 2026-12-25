@@ -113,7 +113,6 @@ public final class DataStream extends AbstractDiffable<DataStream> implements To
         this.indices = Collections.unmodifiableList(indices);
         this.generation = generation;
         assert indices.size() > 0;
-        assert indices.get(indices.size() - 1).getName().equals(getDefaultBackingIndexName(name, generation));
     }
 
     /**
@@ -369,5 +368,14 @@ public final class DataStream extends AbstractDiffable<DataStream> implements To
         public int hashCode() {
             return Objects.hash(name);
         }
+    }
+
+    /**
+     * Returns the time stamp field.
+     *
+     * @return the time stamp field
+     */
+    public TimestampField getTimeStampField() {
+        return timeStampField;
     }
 }

@@ -483,6 +483,11 @@ class OpenSearch1ClientTest {
     }
 
     @Test
+    void test_aggregation_types() {
+        AggregationChecks.check(client, false, false);
+    }
+
+    @Test
     void test_indices_aliases() throws Exception {
         final String index = "test_indices_aliases";
         final String alias1 = "test_alias1";
@@ -1095,6 +1100,16 @@ class OpenSearch1ClientTest {
     }
 
     @Test
+    void test_indices_options() {
+        IndicesChecks.checkIndicesOptions(client);
+    }
+
+    @Test
+    void test_get_field_mappings_of_several_fields() {
+        IndicesChecks.checkFieldMappings(client);
+    }
+
+    @Test
     void test_get_field_mappings() throws Exception {
         final String index = "test_get_field_mappings";
         final String field = "content";
@@ -1124,6 +1139,11 @@ class OpenSearch1ClientTest {
             assertTrue(getFieldMappingsResponse.mappings().size() > 0);
             assertTrue(getFieldMappingsResponse.mappings().containsKey(index));
         }
+    }
+
+    @Test
+    void test_composable_templates() throws Exception {
+        TemplateChecks.check(client);
     }
 
     @Test
@@ -1300,13 +1320,17 @@ class OpenSearch1ClientTest {
     // TODO DeleteSnapshotAction
     // TODO RestoreSnapshotAction
 
-    // needs x-pack
-    // TODO @Test
+    @Test
     void test_info() throws Exception {
         {
             final MainResponse mainResponse = client.execute(MainAction.INSTANCE, new MainRequest()).actionGet();
-            assertEquals("fesen", mainResponse.getClusterName().value());
+            assertEquals(clusterName, mainResponse.getClusterName().value());
         }
+    }
+
+    @Test
+    void test_request_options() {
+        RequestOptionsChecks.check(client);
     }
 
     @Test
@@ -1459,5 +1483,15 @@ class OpenSearch1ClientTest {
                         "test_pit_unsupported");
         assertThrows(UnsupportedOperationException.class,
                 () -> client.execute(org.codelibs.fesen.opensearch.action.search.CreatePitAction.INSTANCE, createPitRequest).actionGet());
+    }
+
+    @Test
+    void test_document_ids() {
+        RequestEncodingChecks.checkDocumentIds(client);
+    }
+
+    @Test
+    void test_long_scroll_id() {
+        RequestEncodingChecks.checkLongScrollId(client);
     }
 }

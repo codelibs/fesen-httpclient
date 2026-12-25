@@ -65,6 +65,31 @@ public abstract class BaseAliasesRequestBuilder<
     }
 
     /**
+     * Adds the aliases.
+     *
+     * @param aliases the aliases
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public Builder addAliases(String... aliases) {
+        request.aliases(ArrayUtils.concat(request.aliases(), aliases));
+        return (Builder) this;
+    }
+
+    /**
+     * Adds the indices.
+     *
+     * @param indices the indices
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public Builder addIndices(String... indices) {
+        request.indices(ArrayUtils.concat(request.indices(), indices));
+        return (Builder) this;
+    }
+
+
+    /**
      * Sets the aliases.
      *
      * @param aliases the aliases
@@ -88,4 +113,17 @@ public abstract class BaseAliasesRequestBuilder<
         return (Builder) this;
     }
 
+    /**
+     * Specifies what type of requested indices to ignore and wildcard indices expressions.
+     * <p>
+     * For example indices that don't exist.
+     *
+     * @param options the options
+     * @return the result
+     */
+    @SuppressWarnings("unchecked")
+    public Builder setIndicesOptions(IndicesOptions options) {
+        request.indicesOptions(options);
+        return (Builder) this;
+    }
 }

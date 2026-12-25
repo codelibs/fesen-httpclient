@@ -65,6 +65,16 @@ public class GetIngestionStateRequest extends BroadcastRequest<GetIngestionState
         this.indexShardPairsList = new ArrayList<>();
     }
 
+    /**
+     * Sets the shards.
+     *
+     * @param shards the shards
+     */
+    public void setShards(int[] shards) {
+        this.shards = shards;
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;

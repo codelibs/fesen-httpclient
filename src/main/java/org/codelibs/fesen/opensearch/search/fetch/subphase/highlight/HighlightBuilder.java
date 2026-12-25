@@ -136,6 +136,75 @@ public class HighlightBuilder extends AbstractHighlighterBuilder<HighlightBuilde
         assert this.equals(new HighlightBuilder(this, highlightQuery, fields)) : "copy constructor is broken";
     }
 
+    /**
+     * Adds a field to be highlighted with default fragment size of 100 characters, and
+     * default number of fragments of 5 using the default encoder
+     *
+     * @param name The field to highlight
+     * @return this instance
+     */
+    public HighlightBuilder field(String name) {
+        return field(new Field(name));
+    }
+
+    /**
+     * Adds a field to be highlighted with a provided fragment size (in characters), and
+     * default number of fragments of 5.
+     *
+     * @param name         The field to highlight
+     * @param fragmentSize The size of a fragment in characters
+     * @return this instance
+     */
+    public HighlightBuilder field(String name, int fragmentSize) {
+        return field(new Field(name).fragmentSize(fragmentSize));
+    }
+
+    /**
+     * Adds a field to be highlighted with a provided fragment size (in characters), and
+     * a provided (maximum) number of fragments.
+     *
+     * @param name              The field to highlight
+     * @param fragmentSize      The size of a fragment in characters
+     * @param numberOfFragments The (maximum) number of fragments
+     * @return this instance
+     */
+    public HighlightBuilder field(String name, int fragmentSize, int numberOfFragments) {
+        return field(new Field(name).fragmentSize(fragmentSize).numOfFragments(numberOfFragments));
+    }
+
+    /**
+     * Adds a field to be highlighted with a provided fragment size (in characters), and
+     * a provided (maximum) number of fragments.
+     *
+     * @param name              The field to highlight
+     * @param fragmentSize      The size of a fragment in characters
+     * @param numberOfFragments The (maximum) number of fragments
+     * @param fragmentOffset    The offset from the start of the fragment to the start of the highlight
+     * @return this instance
+     */
+    public HighlightBuilder field(String name, int fragmentSize, int numberOfFragments, int fragmentOffset) {
+        return field(new Field(name).fragmentSize(fragmentSize).numOfFragments(numberOfFragments).fragmentOffset(fragmentOffset));
+    }
+
+    /**
+     * Getter for {@link #encoder(String)}
+     *
+     * @return the encoder
+     */
+    public String encoder() {
+        return this.encoder;
+    }
+
+    /**
+     * Gets value set with {@link #useExplicitFieldOrder(boolean)}
+     *
+     * @return the use explicit field order
+     */
+    public Boolean useExplicitFieldOrder() {
+        return this.useExplicitFieldOrder;
+    }
+
+
     @Override
     protected void doWriteTo(StreamOutput out) throws IOException {
         out.writeOptionalString(encoder);
@@ -363,6 +432,16 @@ public class HighlightBuilder extends AbstractHighlighterBuilder<HighlightBuilde
             matchedFields(in.readOptionalStringArray());
             assert this.equals(new Field(this, highlightQuery)) : "copy constructor is broken";
         }
+
+        /**
+         * Returns the name.
+         *
+         * @return the value
+         */
+        public String name() {
+            return name;
+        }
+
 
         @Override
         protected void doWriteTo(StreamOutput out) throws IOException {

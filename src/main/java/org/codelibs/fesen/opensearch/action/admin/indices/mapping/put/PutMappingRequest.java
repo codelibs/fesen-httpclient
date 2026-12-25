@@ -123,6 +123,37 @@ public class PutMappingRequest extends AcknowledgedRequest<PutMappingRequest> im
         this.indices = indices;
     }
 
+    /**
+     * A specialized simplified mapping source method, takes the form of simple properties definition:
+     * ("field1", "type=string,store=true").
+     * <p>
+     * Also supports metadata mapping fields such as `_all` and `_parent` as property definition, these metadata
+     * mapping fields will automatically be put on the top level mapping object.
+     *
+     * @param source the source
+     * @return the source
+     */
+    public PutMappingRequest source(String... source) {
+        return source(simpleMapping(source));
+    }
+
+    /**
+     * The mapping source definition.
+     *
+     * @param mappingSource the mapping source
+     * @return the source
+     */
+    public PutMappingRequest source(Map<String, ?> mappingSource) {
+        try {
+            XContentBuilder builder = MediaTypeRegistry.contentBuilder(MediaTypeRegistry.JSON);
+            builder.map(mappingSource);
+            return source(BytesReference.bytes(builder), builder.contentType());
+        } catch (IOException e) {
+            throw new OpenSearchGenerationException("Failed to generate [" + mappingSource + "]", e);
+        }
+    }
+
+
     @Override
     public ActionRequestValidationException validate() {
         ActionRequestValidationException validationException = null;
@@ -321,5 +352,16 @@ public class PutMappingRequest extends AcknowledgedRequest<PutMappingRequest> im
             builder.startObject().endObject();
         }
         return builder;
+    }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    public PutMappingRequest indicesOptions(IndicesOptions indicesOptions) {
+        this.indicesOptions = indicesOptions;
+        return this;
     }
 }

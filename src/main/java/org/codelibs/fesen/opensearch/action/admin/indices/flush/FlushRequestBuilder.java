@@ -55,6 +55,18 @@ public class FlushRequestBuilder extends BroadcastOperationRequestBuilder<FlushR
     }
 
     /**
+     * Sets the wait if ongoing.
+     *
+     * @param waitIfOngoing the wait if ongoing
+     * @return the value
+     */
+    public FlushRequestBuilder setWaitIfOngoing(boolean waitIfOngoing) {
+        request.waitIfOngoing(waitIfOngoing);
+        return this;
+    }
+
+
+    /**
      * Sets the force.
      *
      * @param force the force

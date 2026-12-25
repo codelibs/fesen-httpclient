@@ -76,6 +76,43 @@ public class MainResponse extends ActionResponse implements ToXContentObject {
     }
 
     /**
+     * Returns the node name.
+     *
+     * @return the node name
+     */
+    public String getNodeName() {
+        return nodeName;
+    }
+
+    /**
+     * Returns the version.
+     *
+     * @return the version
+     */
+    public Version getVersion() {
+        return version;
+    }
+
+    /**
+     * Returns the cluster uuid.
+     *
+     * @return the cluster uuid
+     */
+    public String getClusterUuid() {
+        return clusterUuid;
+    }
+
+    /**
+     * Returns the build.
+     *
+     * @return the build
+     */
+    public Build getBuild() {
+        return build;
+    }
+
+
+    /**
      * Returns the cluster name.
      *
      * @return the cluster name

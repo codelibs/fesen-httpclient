@@ -54,4 +54,5 @@ public class GetIndexRequestBuilder extends ClusterInfoRequestBuilder<GetIndexRe
     public GetIndexRequestBuilder(OpenSearchClient client, GetIndexAction action, String... indices) {
         super(client, action, new GetIndexRequest().indices(indices));
     }
+
 }

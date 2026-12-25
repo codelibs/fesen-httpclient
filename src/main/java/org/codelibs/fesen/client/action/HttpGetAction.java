@@ -56,7 +56,7 @@ public class HttpGetAction extends HttpAction {
      */
     public void execute(final GetRequest request, final ActionListener<GetResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 final GetResponse getResponse = GetResponse.fromXContent(parser);
                 listener.onResponse(getResponse);
             } catch (final Exception e) {
@@ -86,8 +86,8 @@ public class HttpGetAction extends HttpAction {
         if (request.preference() != null) {
             curlRequest.param("preference", request.preference());
         }
-        if (request.realtime()) {
-            curlRequest.param("realtime", "true");
+        if (!request.realtime()) {
+            curlRequest.param("realtime", "false");
         }
         if (request.storedFields() != null) {
             curlRequest.param("stored_fields", String.join(",", request.storedFields()));

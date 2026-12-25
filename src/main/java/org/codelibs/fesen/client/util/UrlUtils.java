@@ -59,7 +59,8 @@ public final class UrlUtils {
             return null;
         }
         try {
-            return URLEncoder.encode(element.toString(), "UTF-8");
+            // URLEncoder is for forms, where a space is "+"; a server reads that as a literal plus sign in a path
+            return URLEncoder.encode(element.toString(), "UTF-8").replace("+", "%20");
         } catch (final UnsupportedEncodingException e) {
             if (logger.isDebugEnabled()) {
                 logger.debug("Invalid encoding.", e);

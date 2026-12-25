@@ -93,6 +93,16 @@ public final class SimulateDocumentVerboseResult implements SimulateDocumentResu
         }
     }
 
+    /**
+     * Returns the processor results.
+     *
+     * @return the processor results
+     */
+    public List<SimulateProcessorResult> getProcessorResults() {
+        return processorResults;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeVInt(processorResults.size());

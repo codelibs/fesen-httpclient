@@ -121,6 +121,16 @@ public class GetStoredScriptResponse extends ActionResponse implements StatusToX
     }
 
     /**
+     * Returns the id.
+     *
+     * @return the id
+     */
+    public String getId() {
+        return id;
+    }
+
+
+    /**
      * Returns the source.
      *
      * @return if a stored script and if not found <code>null</code>

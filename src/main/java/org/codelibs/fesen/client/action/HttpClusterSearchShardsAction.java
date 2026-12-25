@@ -118,12 +118,16 @@ public class HttpClusterSearchShardsAction extends HttpAction {
         }
         buf.append("/_search_shards");
         final CurlRequest curlRequest = client.getCurlRequest(GET, buf.toString());
+        if (request.local()) {
+            curlRequest.param("local", "true");
+        }
         if (request.routing() != null) {
             curlRequest.param("routing", request.routing());
         }
         if (request.preference() != null) {
             curlRequest.param("preference", request.preference());
         }
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new ClusterSearchShardsRequest().indicesOptions());
         return curlRequest;
     }
 }

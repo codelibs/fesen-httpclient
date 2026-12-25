@@ -56,4 +56,40 @@ public class ClusterRerouteRequestBuilder extends AcknowledgedRequestBuilder<
     public ClusterRerouteRequestBuilder(OpenSearchClient client, ClusterRerouteAction action) {
         super(client, action, new ClusterRerouteRequest());
     }
+
+    /**
+     * Sets a dry run flag (defaults to {@code false}) allowing to run the commands without
+     * actually applying them to the cluster state, and getting the resulting cluster state back.
+     *
+     * @param dryRun the dry run
+     * @return this instance
+     */
+    public ClusterRerouteRequestBuilder setDryRun(boolean dryRun) {
+        request.dryRun(dryRun);
+        return this;
+    }
+
+    /**
+     * Sets the explain flag (defaults to {@code false}). If true, the
+     * request will include an explanation in addition to the cluster state.
+     *
+     * @param explain the explain
+     * @return this instance
+     */
+    public ClusterRerouteRequestBuilder setExplain(boolean explain) {
+        request.explain(explain);
+        return this;
+    }
+
+    /**
+     * Sets the retry failed flag (defaults to {@code false}). If true, the
+     * request will retry allocating shards that can't currently be allocated due to too many allocation failures.
+     *
+     * @param retryFailed the retry failed
+     * @return this instance
+     */
+    public ClusterRerouteRequestBuilder setRetryFailed(boolean retryFailed) {
+        request.setRetryFailed(retryFailed);
+        return this;
+    }
 }

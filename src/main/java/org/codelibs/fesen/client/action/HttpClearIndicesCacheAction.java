@@ -51,7 +51,7 @@ public class HttpClearIndicesCacheAction extends HttpAction {
      */
     public void execute(final ClearIndicesCacheRequest request, final ActionListener<ClearIndicesCacheResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_ANY)) {
                 final ClearIndicesCacheResponse clearIndicesCacheResponse = ClearIndicesCacheResponse.fromXContent(parser);
                 listener.onResponse(clearIndicesCacheResponse);
             } catch (final Exception e) {
@@ -69,12 +69,16 @@ public class HttpClearIndicesCacheAction extends HttpAction {
     protected CurlRequest getCurlRequest(final ClearIndicesCacheRequest request) {
         // RestClearIndicesCacheAction
         final CurlRequest curlRequest = client.getCurlRequest(POST, "/_cache/clear", request.indices());
+        if (request.fileCache()) {
+            curlRequest.param("file", "true");
+        }
         if (request.fields() != null && request.fields().length > 0) {
             curlRequest.param("fields", String.join(",", request.fields()));
         }
         curlRequest.param("fielddata", String.valueOf(request.fieldDataCache()));
         curlRequest.param("query", String.valueOf(request.queryCache()));
         curlRequest.param("request", String.valueOf(request.requestCache()));
+        appendIndicesOptions(curlRequest, request.indicesOptions(), new ClearIndicesCacheRequest().indicesOptions());
         return curlRequest;
     }
 }

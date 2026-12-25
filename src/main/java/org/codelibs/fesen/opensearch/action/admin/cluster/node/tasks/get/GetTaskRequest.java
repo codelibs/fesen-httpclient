@@ -61,6 +61,29 @@ public class GetTaskRequest extends ActionRequest {
     public GetTaskRequest() {}
 
     /**
+     * Should this request wait for all found tasks to complete?
+     *
+     * @param waitForCompletion the wait for completion
+     * @return this instance
+     */
+    public GetTaskRequest setWaitForCompletion(boolean waitForCompletion) {
+        this.waitForCompletion = waitForCompletion;
+        return this;
+    }
+
+    /**
+     * Timeout to wait for any async actions this request must take. It must take anywhere from 0 to 2.
+     *
+     * @param timeout the timeout
+     * @return this instance
+     */
+    public GetTaskRequest setTimeout(TimeValue timeout) {
+        this.timeout = timeout;
+        return this;
+    }
+
+
+    /**
      * Returns the task identifier.
      *
      * @return the task identifier

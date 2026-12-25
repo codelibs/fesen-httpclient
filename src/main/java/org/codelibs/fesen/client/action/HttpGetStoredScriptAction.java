@@ -52,7 +52,7 @@ public class HttpGetStoredScriptAction extends HttpAction {
      */
     public void execute(final GetStoredScriptRequest request, final ActionListener<GetStoredScriptResponse> listener) {
         getCurlRequest(request).execute(response -> {
-            try (final XContentParser parser = createParser(response)) {
+            try (final XContentParser parser = createParser(response, ACCEPT_NOT_FOUND)) {
                 final GetStoredScriptResponse getStoredScriptResponse = GetStoredScriptResponse.fromXContent(parser);
                 listener.onResponse(getStoredScriptResponse);
             } catch (final Exception e) {

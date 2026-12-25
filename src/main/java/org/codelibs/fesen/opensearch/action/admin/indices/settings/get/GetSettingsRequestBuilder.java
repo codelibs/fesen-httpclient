@@ -61,6 +61,29 @@ public class GetSettingsRequestBuilder extends ClusterManagerNodeReadOperationRe
     }
 
     /**
+     * Adds the indices.
+     *
+     * @param indices the indices
+     * @return the value
+     */
+    public GetSettingsRequestBuilder addIndices(String... indices) {
+        request.indices(ArrayUtils.concat(request.indices(), indices));
+        return this;
+    }
+
+    /**
+     * Sets the names.
+     *
+     * @param names the names
+     * @return the value
+     */
+    public GetSettingsRequestBuilder setNames(String... names) {
+        request.names(names);
+        return this;
+    }
+
+
+    /**
      * Sets the indices.
      *
      * @param indices the indices
@@ -68,6 +91,19 @@ public class GetSettingsRequestBuilder extends ClusterManagerNodeReadOperationRe
      */
     public GetSettingsRequestBuilder setIndices(String... indices) {
         request.indices(indices);
+        return this;
+    }
+
+    /**
+     * Specifies what type of requested indices to ignore and wildcard indices expressions.
+     * <p>
+     * For example indices that don't exist.
+     *
+     * @param options the options
+     * @return the result
+     */
+    public GetSettingsRequestBuilder setIndicesOptions(IndicesOptions options) {
+        request.indicesOptions(options);
         return this;
     }
 }

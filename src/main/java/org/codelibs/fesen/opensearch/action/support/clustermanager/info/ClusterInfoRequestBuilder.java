@@ -66,6 +66,19 @@ public abstract class ClusterInfoRequestBuilder<
     }
 
     /**
+     * Sets the indices.
+     *
+     * @param indices the indices
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public Builder setIndices(String... indices) {
+        request.indices(indices);
+        return (Builder) this;
+    }
+
+
+    /**
      * Adds the indices.
      *
      * @param indices the indices
@@ -74,6 +87,18 @@ public abstract class ClusterInfoRequestBuilder<
     @SuppressWarnings("unchecked")
     public Builder addIndices(String... indices) {
         request.indices(ArrayUtils.concat(request.indices(), indices));
+        return (Builder) this;
+    }
+
+    /**
+     * Sets the indices options.
+     *
+     * @param indicesOptions the indices options
+     * @return the value
+     */
+    @SuppressWarnings("unchecked")
+    public Builder setIndicesOptions(IndicesOptions indicesOptions) {
+        request.indicesOptions(indicesOptions);
         return (Builder) this;
     }
 }

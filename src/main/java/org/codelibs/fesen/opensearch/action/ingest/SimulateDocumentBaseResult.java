@@ -113,6 +113,28 @@ public final class SimulateDocumentBaseResult implements SimulateDocumentResult 
         ingestDocument = in.readOptionalWriteable(WriteableIngestDocument::new);
     }
 
+    /**
+     * Returns the ingest document.
+     *
+     * @return the ingest document
+     */
+    public IngestDocument getIngestDocument() {
+        if (ingestDocument == null) {
+            return null;
+        }
+        return ingestDocument.getIngestDocument();
+    }
+
+    /**
+     * Returns the failure.
+     *
+     * @return the failure
+     */
+    public Exception getFailure() {
+        return failure;
+    }
+
+
     @Override
     public void writeTo(StreamOutput out) throws IOException {
         out.writeException(failure);

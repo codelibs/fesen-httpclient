@@ -163,6 +163,34 @@ public class CloseIndexResponse extends ShardsAcknowledgedResponse {
             this.shards = in.readOptionalArray(ShardResult::new, ShardResult[]::new);
         }
 
+        /**
+         * Returns the index.
+         *
+         * @return the index
+         */
+        public Index getIndex() {
+            return index;
+        }
+
+        /**
+         * Returns the exception.
+         *
+         * @return the exception
+         */
+        public Exception getException() {
+            return exception;
+        }
+
+        /**
+         * Returns the shards.
+         *
+         * @return the shards
+         */
+        public ShardResult[] getShards() {
+            return shards;
+        }
+
+
         @Override
         public void writeTo(final StreamOutput out) throws IOException {
             index.writeTo(out);
@@ -248,6 +276,25 @@ public class CloseIndexResponse extends ShardsAcknowledgedResponse {
             this.failures = in.readOptionalArray(Failure::readFailure, Failure[]::new);
         }
 
+        /**
+         * Returns the id.
+         *
+         * @return the id
+         */
+        public int getId() {
+            return id;
+        }
+
+        /**
+         * Returns the failures.
+         *
+         * @return the failures
+         */
+        public Failure[] getFailures() {
+            return failures;
+        }
+
+
         @Override
         public void writeTo(final StreamOutput out) throws IOException {
             out.writeVInt(id);
@@ -310,6 +357,16 @@ public class CloseIndexResponse extends ShardsAcknowledgedResponse {
                 super(index, shardId, reason);
                 this.nodeId = nodeId;
             }
+
+            /**
+             * Returns the node id.
+             *
+             * @return the node id
+             */
+            public String getNodeId() {
+                return nodeId;
+            }
+
 
             @Override
             public void writeTo(final StreamOutput out) throws IOException {

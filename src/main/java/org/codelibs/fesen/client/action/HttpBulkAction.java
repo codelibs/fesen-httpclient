@@ -295,80 +295,40 @@ public class HttpBulkAction extends HttpAction {
      */
     protected String getStringfromDocWriteRequest(final DocWriteRequest<?> request) {
         // BulkRequestParser
-        final StringBuilder buf = new StringBuilder(100);
-        final String opType = request.opType().getLowercase();
-        buf.append("{\"").append(opType).append("\":{");
-        appendStr(buf, "_index", request.index());
-        if (request.id() != null) {
-            appendStr(buf.append(','), "_id", request.id());
-        }
-        if (request.routing() != null) {
-            appendStr(buf.append(','), "routing", request.routing());
-        }
-        //        if (request.opType() != null) {
-        //            appendStr(buf.append(','), "op_type", opType);
-        //        }
-        if (request.version() >= 0) {
-            appendStr(buf.append(','), "version", request.version());
-        }
-        if (VersionType.INTERNAL.equals(request.versionType())) {
-            appendStr(buf.append(','), "version_type", request.versionType().name().toLowerCase(Locale.ROOT));
-        }
-        if (request.ifSeqNo() != SequenceNumbers.UNASSIGNED_SEQ_NO) {
-            appendStr(buf.append(','), "if_seq_no", request.ifSeqNo());
-        }
-        if (request.ifPrimaryTerm() != SequenceNumbers.UNASSIGNED_PRIMARY_TERM) {
-            appendStr(buf.append(','), "if_primary_term", request.ifPrimaryTerm());
-        }
-        if (request.isRequireAlias()) {
-            buf.append(",\"require_alias\":true");
-        }
-        switch (request.opType()) {
-        case INDEX:
-        case CREATE:
-            final IndexRequest indexRequest = (IndexRequest) request;
-            if (indexRequest.getPipeline() != null) {
-                appendStr(buf.append(','), "pipeline", indexRequest.getPipeline());
+        try (final XContentBuilder builder = JsonXContent.contentBuilder()) {
+            builder.startObject().startObject(request.opType().getLowercase());
+            builder.field("_index", request.index());
+            if (request.id() != null) {
+                builder.field("_id", request.id());
             }
-            break;
-        case UPDATE:
-            final UpdateRequest updateRequest = (UpdateRequest) request;
-            if (updateRequest.retryOnConflict() > 0) {
-                appendStr(buf.append(','), "retry_on_conflict", updateRequest.retryOnConflict());
+            if (request.routing() != null) {
+                builder.field("routing", request.routing());
             }
-            break;
-        case DELETE:
-            // final DeleteRequest deleteRequest = (DeleteRequest) request;
-            break;
-        default:
-            break;
+            if (request.version() >= 0) {
+                builder.field("version", request.version());
+            }
+            if (!VersionType.INTERNAL.equals(request.versionType())) {
+                builder.field("version_type", request.versionType().name().toLowerCase(Locale.ROOT));
+            }
+            if (request.ifSeqNo() != SequenceNumbers.UNASSIGNED_SEQ_NO) {
+                builder.field("if_seq_no", request.ifSeqNo());
+            }
+            if (request.ifPrimaryTerm() != SequenceNumbers.UNASSIGNED_PRIMARY_TERM) {
+                builder.field("if_primary_term", request.ifPrimaryTerm());
+            }
+            if (request.isRequireAlias()) {
+                builder.field("require_alias", true);
+            }
+            if (request instanceof final IndexRequest indexRequest && indexRequest.getPipeline() != null) {
+                builder.field("pipeline", indexRequest.getPipeline());
+            }
+            if (request instanceof final UpdateRequest updateRequest && updateRequest.retryOnConflict() > 0) {
+                builder.field("retry_on_conflict", updateRequest.retryOnConflict());
+            }
+            builder.endObject().endObject();
+            return BytesReference.bytes(builder).utf8ToString();
+        } catch (final IOException e) {
+            throw new OpenSearchException("Failed to build a request.", e);
         }
-        buf.append('}');
-        buf.append('}');
-        return buf.toString();
-    }
-
-    /**
-     * Appends a JSON key/value pair with a numeric value to the buffer.
-     *
-     * @param buf the buffer to append to
-     * @param key the JSON key
-     * @param value the numeric value
-     * @return the buffer for chaining
-     */
-    protected StringBuilder appendStr(final StringBuilder buf, final String key, final long value) {
-        return buf.append('"').append(key).append("\":").append(value);
-    }
-
-    /**
-     * Appends a JSON key/value pair with a string value to the buffer.
-     *
-     * @param buf the buffer to append to
-     * @param key the JSON key
-     * @param value the string value
-     * @return the buffer for chaining
-     */
-    protected StringBuilder appendStr(final StringBuilder buf, final String key, final String value) {
-        return buf.append('"').append(key).append("\":\"").append(value).append('"');
     }
 }

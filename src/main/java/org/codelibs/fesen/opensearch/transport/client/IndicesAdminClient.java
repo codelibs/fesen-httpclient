@@ -48,6 +48,9 @@ import org.codelibs.fesen.opensearch.action.admin.indices.close.CloseIndexRespon
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.CreateDataStreamAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.DeleteDataStreamAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.datastream.GetDataStreamAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsRequest;
@@ -950,6 +953,90 @@ public interface IndicesAdminClient extends OpenSearchClient {
      * @param listener the listener
      */
     void rolloverIndex(RolloverRequest request, ActionListener<RolloverResponse> listener);
+
+    /**
+     * Creates a data stream.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void createDataStream(CreateDataStreamAction.Request request, ActionListener<AcknowledgedResponse> listener);
+
+    /**
+     * Creates a data stream.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<AcknowledgedResponse> createDataStream(CreateDataStreamAction.Request request);
+
+    /**
+     * Creates a data stream.
+     *
+     * @param request the request
+     * @return the completion stage of the response
+     */
+    default CompletionStage<AcknowledgedResponse> createDataStreamAsync(CreateDataStreamAction.Request request) {
+        CompletableFuture<AcknowledgedResponse> future = new CompletableFuture<>();
+        createDataStream(request, ActionListener.wrap(future::complete, future::completeExceptionally));
+        return future;
+    }
+
+    /**
+     * Deletes data streams.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void deleteDataStream(DeleteDataStreamAction.Request request, ActionListener<AcknowledgedResponse> listener);
+
+    /**
+     * Deletes data streams.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<AcknowledgedResponse> deleteDataStream(DeleteDataStreamAction.Request request);
+
+    /**
+     * Deletes data streams.
+     *
+     * @param request the request
+     * @return the completion stage of the response
+     */
+    default CompletionStage<AcknowledgedResponse> deleteDataStreamAsync(DeleteDataStreamAction.Request request) {
+        CompletableFuture<AcknowledgedResponse> future = new CompletableFuture<>();
+        deleteDataStream(request, ActionListener.wrap(future::complete, future::completeExceptionally));
+        return future;
+    }
+
+    /**
+     * Gets data streams.
+     *
+     * @param request the request
+     * @param listener the listener notified with the response
+     */
+    void getDataStreams(GetDataStreamAction.Request request, ActionListener<GetDataStreamAction.Response> listener);
+
+    /**
+     * Gets data streams.
+     *
+     * @param request the request
+     * @return the future of the response
+     */
+    ActionFuture<GetDataStreamAction.Response> getDataStreams(GetDataStreamAction.Request request);
+
+    /**
+     * Gets data streams.
+     *
+     * @param request the request
+     * @return the completion stage of the response
+     */
+    default CompletionStage<GetDataStreamAction.Response> getDataStreamsAsync(GetDataStreamAction.Request request) {
+        CompletableFuture<GetDataStreamAction.Response> future = new CompletableFuture<>();
+        getDataStreams(request, ActionListener.wrap(future::complete, future::completeExceptionally));
+        return future;
+    }
 
     /**
      * Resolves names and wildcard expressions to indices, aliases, and data streams

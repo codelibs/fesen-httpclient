@@ -115,6 +115,87 @@ public class AnalyzeAction extends ActionType<AnalyzeAction.Response> {
         }
 
         /**
+         * Sets the tokenizer.
+         *
+         * @param tokenizer the tokenizer
+         * @return the value
+         */
+        public Request tokenizer(String tokenizer) {
+            this.tokenizer = new NameOrDefinition(tokenizer);
+            return this;
+        }
+
+        /**
+         * Sets the tokenizer.
+         *
+         * @param tokenizer the tokenizer
+         * @return the value
+         */
+        public Request tokenizer(Map<String, ?> tokenizer) {
+            this.tokenizer = new NameOrDefinition(tokenizer);
+            return this;
+        }
+
+        /**
+         * Adds the token filter.
+         *
+         * @param tokenFilter the token filter
+         * @return the value
+         */
+        public Request addTokenFilter(String tokenFilter) {
+            this.tokenFilters.add(new NameOrDefinition(tokenFilter));
+            return this;
+        }
+
+        /**
+         * Adds the token filter.
+         *
+         * @param tokenFilter the token filter
+         * @return the value
+         */
+        public Request addTokenFilter(Map<String, ?> tokenFilter) {
+            this.tokenFilters.add(new NameOrDefinition(tokenFilter));
+            return this;
+        }
+
+        /**
+         * Adds the char filter.
+         *
+         * @param charFilter the char filter
+         * @return the value
+         */
+        public Request addCharFilter(Map<String, ?> charFilter) {
+            this.charFilters.add(new NameOrDefinition(charFilter));
+            return this;
+        }
+
+        /**
+         * Adds the char filter.
+         *
+         * @param charFilter the char filter
+         * @return the value
+         */
+        public Request addCharFilter(String charFilter) {
+            this.charFilters.add(new NameOrDefinition(charFilter));
+            return this;
+        }
+
+        /**
+         * Sets the attributes.
+         *
+         * @param attributes the attributes
+         * @return the value
+         */
+        public Request attributes(String... attributes) {
+            if (attributes == null) {
+                throw new IllegalArgumentException("attributes must not be null");
+            }
+            this.attributes = attributes;
+            return this;
+        }
+
+
+        /**
          * Returns the text.
          *
          * @return the text
@@ -397,6 +478,16 @@ public class AnalyzeAction extends ActionType<AnalyzeAction.Response> {
             tokens = tokenArray != null ? Arrays.asList(tokenArray) : null;
             detail = in.readOptionalWriteable(DetailAnalyzeResponse::new);
         }
+
+        /**
+         * Returns the detail.
+         *
+         * @return the value
+         */
+        public DetailAnalyzeResponse detail() {
+            return this.detail;
+        }
+
 
         /**
          * Returns the tokens.
@@ -735,6 +826,43 @@ public class AnalyzeAction extends ActionType<AnalyzeAction.Response> {
             }
         }
 
+        /**
+         * Returns the analyzer.
+         *
+         * @return the value
+         */
+        public AnalyzeTokenList analyzer() {
+            return this.analyzer;
+        }
+
+        /**
+         * Returns the charfilters.
+         *
+         * @return the value
+         */
+        public CharFilteredText[] charfilters() {
+            return this.charfilters;
+        }
+
+        /**
+         * Returns the tokenizer.
+         *
+         * @return the value
+         */
+        public AnalyzeTokenList tokenizer() {
+            return tokenizer;
+        }
+
+        /**
+         * Returns the tokenfilters.
+         *
+         * @return the value
+         */
+        public AnalyzeTokenList[] tokenfilters() {
+            return tokenfilters;
+        }
+
+
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -832,6 +960,25 @@ public class AnalyzeAction extends ActionType<AnalyzeAction.Response> {
 
         static final String NAME = "name";
 
+        /**
+         * Returns the name.
+         *
+         * @return the name
+         */
+        public String getName() {
+            return name;
+        }
+
+        /**
+         * Returns the tokens.
+         *
+         * @return the tokens
+         */
+        public AnalyzeToken[] getTokens() {
+            return tokens;
+        }
+
+
         @Override
         public boolean equals(Object o) {
             if (this == o) {
@@ -925,6 +1072,25 @@ public class AnalyzeAction extends ActionType<AnalyzeAction.Response> {
             name = in.readString();
             texts = in.readStringArray();
         }
+
+        /**
+         * Returns the name.
+         *
+         * @return the name
+         */
+        public String getName() {
+            return name;
+        }
+
+        /**
+         * Returns the texts.
+         *
+         * @return the texts
+         */
+        public String[] getTexts() {
+            return texts;
+        }
+
 
         @Override
         public XContentBuilder toXContent(XContentBuilder builder, Params params) throws IOException {
