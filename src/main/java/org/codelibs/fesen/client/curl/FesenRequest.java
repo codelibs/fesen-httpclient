@@ -15,28 +15,44 @@
  */
 package org.codelibs.fesen.client.curl;
 
+import java.io.IOException;
+import java.net.ConnectException;
+import java.net.HttpURLConnection;
+import java.net.NoRouteToHostException;
+import java.net.SocketTimeoutException;
+import java.net.URL;
+import java.net.UnknownHostException;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.regex.Pattern;
+
+import javax.net.ssl.SSLHandshakeException;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.codelibs.curl.Curl.Method;
 import org.codelibs.curl.CurlRequest;
 import org.codelibs.curl.CurlResponse;
 import org.codelibs.fesen.client.node.Node;
 import org.codelibs.fesen.client.node.NodeIterator;
 import org.codelibs.fesen.client.node.NodeManager;
 import org.codelibs.fesen.client.node.NodeUnavailableException;
-import org.codelibs.fesen.opensearch.index.IndexNotFoundException;
 
 /**
  * A {@link CurlRequest} that targets a cluster of nodes managed by a {@link NodeManager}.
- * The request is executed against an available node, and if the node fails with a
- * recoverable error, the node is marked as unavailable and the request is retried on
- * the next available node.
+ * The request is executed against an available node, and if the node cannot be accessed, the
+ * node is marked as unavailable. The request is then sent to the next available node, unless
+ * the first node may have processed it and the request has side effects.
  */
 public class FesenRequest extends CurlRequest {
 
     private static final Logger logger = LogManager.getLogger(FesenRequest.class);
+
+    /** The POST endpoints that only read, so that a request can be sent again without a side effect. */
+    private static final Pattern READ_ONLY_POST_PATH = Pattern.compile("(/(_all|[^_/][^/]*))?/(_search|_count|_msearch|_mget|_field_caps"
+            + "|_analyze|_mtermvectors|_validate/query|(_explain|_termvectors)/[^/]+)|/views/[^/]+/_search|/_cluster/allocation/explain");
 
     /** The node manager that provides the nodes to send requests to. */
     protected final NodeManager nodeManager;
@@ -67,8 +83,9 @@ public class FesenRequest extends CurlRequest {
     }
 
     /**
-     * Executes the request asynchronously against the next available node, retrying on
-     * other nodes when a recoverable failure occurs.
+     * Executes the request asynchronously against the next available node. If the node cannot be
+     * accessed, the request is sent to another node, provided that {@link #isRetryable(Exception)}
+     * allows it. Once a response has arrived, the request is never sent again, whatever the listener does.
      *
      * @param actionListener the listener invoked with the response on success
      * @param exceptionListener the listener invoked when no node can process the request
@@ -78,17 +95,16 @@ public class FesenRequest extends CurlRequest {
             final Exception previous) {
         getNode().ifPresentOrElse(node -> {
             url = node.getUrl(path);
-            super.execute(actionListener, e -> {
-                if (!isTargetException(e)) {
+            final AtomicBoolean responded = new AtomicBoolean();
+            super.execute(response -> {
+                responded.set(true);
+                actionListener.accept(response);
+            }, e -> {
+                if (!responded.get() && handleFailure(node, e)) {
+                    execute(actionListener, exceptionListener, e);
+                } else {
                     exceptionListener.accept(e);
-                    return;
                 }
-
-                if (logger.isDebugEnabled()) {
-                    logger.debug("Failed to access {}.", url, e);
-                }
-                node.setAvailable(false);
-                execute(actionListener, exceptionListener, e);
             });
         }, () -> {
             if (previous != null) {
@@ -105,8 +121,9 @@ public class FesenRequest extends CurlRequest {
     }
 
     /**
-     * Executes the request synchronously against the next available node, retrying on
-     * other nodes when a recoverable failure occurs.
+     * Executes the request synchronously against the next available node. If the node cannot be
+     * accessed, the request is sent to another node, provided that {@link #isRetryable(Exception)}
+     * allows it.
      *
      * @param previous the exception from the previous attempt, or {@code null} for the first attempt
      * @return the response from the first node that processed the request
@@ -118,15 +135,10 @@ public class FesenRequest extends CurlRequest {
             try {
                 return super.execute();
             } catch (final RuntimeException e) {
-                if (!isTargetException(e)) {
-                    throw e;
+                if (handleFailure(node, e)) {
+                    return execute(e);
                 }
-
-                if (logger.isDebugEnabled()) {
-                    logger.debug("Failed to access {}.", url, e);
-                }
-                node.setAvailable(false);
-                return execute(e);
+                throw e;
             }
         }).orElseThrow(() -> {
             if (previous != null) {
@@ -137,23 +149,79 @@ public class FesenRequest extends CurlRequest {
     }
 
     /**
-     * Determines whether the given exception should trigger a failover to another node.
-     * Exceptions caused by {@link IndexNotFoundException} are not retried.
+     * Marks the node as unavailable if it could not be accessed.
+     *
+     * @param node the node the request was sent to
+     * @param e the exception to inspect
+     * @return {@code true} if the request should be sent to another node
+     */
+    private boolean handleFailure(final Node node, final Exception e) {
+        if (!hasCause(e, IOException.class::isInstance)) {
+            return false;
+        }
+        if (logger.isDebugEnabled()) {
+            logger.debug("Failed to access {}.", url, e);
+        }
+        node.setAvailable(false);
+        return isRetryable(e);
+    }
+
+    /**
+     * Determines whether the request can be sent to another node after a node could not be accessed.
+     * A request that did not reach the node can always be sent again. Otherwise the node may have
+     * processed it, so only a request without side effects is sent again.
      *
      * @param e the exception to inspect
-     * @return {@code true} if the request should be retried on another node
+     * @return {@code true} if the request can be sent again
      */
-    protected boolean isTargetException(final Exception e) {
-        int count = 0;
-        Throwable t = e;
-        while (t != null && count < 10) {
-            if (t instanceof IndexNotFoundException) {
-                return false;
+    protected boolean isRetryable(final Exception e) {
+        return isReadOnly() || hasCause(e, FesenRequest::isConnectFailure);
+    }
+
+    /**
+     * Returns whether the request only reads.
+     *
+     * @return {@code true} if the request has no side effects
+     */
+    protected boolean isReadOnly() {
+        return switch (method) {
+        case GET, HEAD -> true;
+        case POST -> READ_ONLY_POST_PATH.matcher(path).matches();
+        default -> false;
+        };
+    }
+
+    private static boolean isConnectFailure(final Throwable t) {
+        return t instanceof ConnectException || t instanceof NoRouteToHostException || t instanceof UnknownHostException
+                || t instanceof SSLHandshakeException
+                // the JDK has no other way to tell it from a read timeout
+                || t instanceof SocketTimeoutException && "Connect timed out".equalsIgnoreCase(t.getMessage());
+    }
+
+    private static boolean hasCause(final Throwable t, final Predicate<Throwable> condition) {
+        Throwable current = t;
+        for (int i = 0; current != null && i < 10; i++) {
+            if (condition.test(current)) {
+                return true;
             }
-            t = t.getCause();
-            count++;
+            current = current.getCause();
         }
-        return true;
+        return false;
+    }
+
+    /**
+     * Opens a connection to the given URL. The JDK silently sends a POST request again when the
+     * connection is closed before a response arrives, unless the length of the body is fixed. In
+     * that mode it checks a pooled connection before it is used instead.
+     */
+    @Override
+    protected HttpURLConnection open(final URL u) throws IOException {
+        final HttpURLConnection connection = super.open(u);
+        if (method == Method.POST && !isReadOnly() && bodyStream == null) {
+            connection.setDoOutput(true);
+            connection.setFixedLengthStreamingMode(body == null ? 0 : body.getBytes(encoding).length);
+        }
+        return connection;
     }
 
     /**
