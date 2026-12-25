@@ -224,6 +224,8 @@ import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexActi
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.create.CreateIndexResponse;
+import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.dangling.delete.DeleteDanglingIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.dangling.delete.DeleteDanglingIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.dangling.import_index.ImportDanglingIndexAction;
@@ -231,8 +233,6 @@ import org.codelibs.fesen.opensearch.action.admin.indices.dangling.import_index.
 import org.codelibs.fesen.opensearch.action.admin.indices.dangling.list.ListDanglingIndicesAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.dangling.list.ListDanglingIndicesRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.dangling.list.ListDanglingIndicesResponse;
-import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexAction;
-import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.delete.DeleteIndexRequestBuilder;
 import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsRequest;

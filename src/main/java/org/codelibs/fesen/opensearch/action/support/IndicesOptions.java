@@ -364,6 +364,24 @@ public class IndicesOptions implements ToXContentFragment {
     }
 
     /**
+     * Returns true if the name represents a valid name for one of the indices option
+     * false otherwise
+     *
+     * @param name the name
+     * @return whether indices options is set
+     */
+    public static boolean isIndicesOptions(String name) {
+        return "expand_wildcards".equals(name)
+            || "expandWildcards".equals(name)
+            || "ignore_unavailable".equals(name)
+            || "ignoreUnavailable".equals(name)
+            || "ignore_throttled".equals(name)
+            || "ignoreThrottled".equals(name)
+            || "allow_no_indices".equals(name)
+            || "allowNoIndices".equals(name);
+    }
+
+    /**
      * Creates an instance from options.
      *
      * @param ignoreUnavailable the ignore unavailable
@@ -657,23 +675,5 @@ public class IndicesOptions implements ToXContentFragment {
             + ", ignore_throttled="
             + ignoreThrottled()
             + ']';
-    }
-
-    /**
-     * Returns true if the name represents a valid name for one of the indices option
-     * false otherwise
-     *
-     * @param name the name
-     * @return whether indices options is set
-     */
-    public static boolean isIndicesOptions(String name) {
-        return "expand_wildcards".equals(name)
-            || "expandWildcards".equals(name)
-            || "ignore_unavailable".equals(name)
-            || "ignoreUnavailable".equals(name)
-            || "ignore_throttled".equals(name)
-            || "ignoreThrottled".equals(name)
-            || "allow_no_indices".equals(name)
-            || "allowNoIndices".equals(name);
     }
 }
