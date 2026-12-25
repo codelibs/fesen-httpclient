@@ -88,7 +88,14 @@ public class SearchStats implements Writeable, ToXContentFragment {
             this(0, 0, 0);
         }
 
-        PhaseStatsLongHolder(long current, long total, long timeInMillis) {
+        /**
+         * Creates the stats of a phase.
+         *
+         * @param current the number of the current requests
+         * @param total the total number of the requests
+         * @param timeInMillis the time in milliseconds
+         */
+        public PhaseStatsLongHolder(long current, long total, long timeInMillis) {
             this.current = current;
             this.total = total;
             this.timeInMillis = timeInMillis;
@@ -121,7 +128,10 @@ public class SearchStats implements Writeable, ToXContentFragment {
             return requestStatsHolder;
         }
 
-        RequestStatsLongHolder() {
+        /**
+         * Creates the stats of the requests, in which every phase is 0.
+         */
+        public RequestStatsLongHolder() {
             requestStatsHolder.put(Fields.TOOK, new PhaseStatsLongHolder());
             for (SearchPhaseName searchPhaseName : SearchPhaseName.values()) {
                 requestStatsHolder.put(searchPhaseName.getName(), new PhaseStatsLongHolder());
@@ -659,6 +669,17 @@ public class SearchStats implements Writeable, ToXContentFragment {
             public Builder() {}
 
             /**
+             * Sets the request stats.
+             *
+             * @param holder the request stats, or null
+             * @return this builder
+             */
+            public Builder requestStatsLongHolder(RequestStatsLongHolder holder) {
+                this.requestStatsLongHolder = holder;
+                return this;
+            }
+
+            /**
              * Queries the count.
              *
              * @param count the count
@@ -941,6 +962,213 @@ public class SearchStats implements Writeable, ToXContentFragment {
                 return new Stats(this);
             }
         }
+
+        /**
+         * Returns the request stats long holder.
+         *
+         * @return the request stats long holder
+         */
+        public SearchStats.RequestStatsLongHolder getRequestStatsLongHolder() {
+            return requestStatsLongHolder;
+        }
+
+        /**
+         * Returns the query count.
+         *
+         * @return the query count
+         */
+        public long getQueryCount() {
+            return queryCount;
+        }
+
+        /**
+         * Returns the query time in millis.
+         *
+         * @return the query time in millis
+         */
+        public long getQueryTimeInMillis() {
+            return queryTimeInMillis;
+        }
+
+        /**
+         * Returns the query current.
+         *
+         * @return the query current
+         */
+        public long getQueryCurrent() {
+            return queryCurrent;
+        }
+
+        /**
+         * Returns the query failed count.
+         *
+         * @return the query failed count
+         */
+        public long getQueryFailedCount() {
+            return queryFailedCount;
+        }
+
+        /**
+         * Returns the concurrent query count.
+         *
+         * @return the concurrent query count
+         */
+        public long getConcurrentQueryCount() {
+            return concurrentQueryCount;
+        }
+
+        /**
+         * Returns the concurrent query time in millis.
+         *
+         * @return the concurrent query time in millis
+         */
+        public long getConcurrentQueryTimeInMillis() {
+            return concurrentQueryTimeInMillis;
+        }
+
+        /**
+         * Returns the concurrent query current.
+         *
+         * @return the concurrent query current
+         */
+        public long getConcurrentQueryCurrent() {
+            return concurrentQueryCurrent;
+        }
+
+        /**
+         * Returns the fetch count.
+         *
+         * @return the fetch count
+         */
+        public long getFetchCount() {
+            return fetchCount;
+        }
+
+        /**
+         * Returns the fetch time in millis.
+         *
+         * @return the fetch time in millis
+         */
+        public long getFetchTimeInMillis() {
+            return fetchTimeInMillis;
+        }
+
+        /**
+         * Returns the fetch current.
+         *
+         * @return the fetch current
+         */
+        public long getFetchCurrent() {
+            return fetchCurrent;
+        }
+
+        /**
+         * Returns the scroll count.
+         *
+         * @return the scroll count
+         */
+        public long getScrollCount() {
+            return scrollCount;
+        }
+
+        /**
+         * Returns the scroll time in millis.
+         *
+         * @return the scroll time in millis
+         */
+        public long getScrollTimeInMillis() {
+            return scrollTimeInMillis;
+        }
+
+        /**
+         * Returns the scroll current.
+         *
+         * @return the scroll current
+         */
+        public long getScrollCurrent() {
+            return scrollCurrent;
+        }
+
+        /**
+         * Returns the pit count.
+         *
+         * @return the pit count
+         */
+        public long getPitCount() {
+            return pitCount;
+        }
+
+        /**
+         * Returns the pit time in millis.
+         *
+         * @return the pit time in millis
+         */
+        public long getPitTimeInMillis() {
+            return pitTimeInMillis;
+        }
+
+        /**
+         * Returns the pit current.
+         *
+         * @return the pit current
+         */
+        public long getPitCurrent() {
+            return pitCurrent;
+        }
+
+        /**
+         * Returns the suggest count.
+         *
+         * @return the suggest count
+         */
+        public long getSuggestCount() {
+            return suggestCount;
+        }
+
+        /**
+         * Returns the suggest time in millis.
+         *
+         * @return the suggest time in millis
+         */
+        public long getSuggestTimeInMillis() {
+            return suggestTimeInMillis;
+        }
+
+        /**
+         * Returns the suggest current.
+         *
+         * @return the suggest current
+         */
+        public long getSuggestCurrent() {
+            return suggestCurrent;
+        }
+
+        /**
+         * Returns the search idle reactivate count.
+         *
+         * @return the search idle reactivate count
+         */
+        public long getSearchIdleReactivateCount() {
+            return searchIdleReactivateCount;
+        }
+
+        /**
+         * Returns the star tree query count.
+         *
+         * @return the star tree query count
+         */
+        public long getStarTreeQueryCount() {
+            return starTreeQueryCount;
+        }
+
+        /**
+         * Returns the star tree query time in millis.
+         *
+         * @return the star tree query time in millis
+         */
+        public long getStarTreeQueryTimeInMillis() {
+            return starTreeQueryTimeInMillis;
+        }
     }
 
     private final Stats totalStats;
@@ -1100,5 +1328,32 @@ public class SearchStats implements Writeable, ToXContentFragment {
             out.writeBoolean(true);
             out.writeMap(groupStats, StreamOutput::writeString, (stream, stats) -> stats.writeTo(stream));
         }
+    }
+
+    /**
+     * Returns the total.
+     *
+     * @return the total
+     */
+    public SearchStats.Stats getTotal() {
+        return totalStats;
+    }
+
+    /**
+     * Returns the open contexts.
+     *
+     * @return the open contexts
+     */
+    public long getOpenContexts() {
+        return openContexts;
+    }
+
+    /**
+     * Returns the stats of the groups.
+     *
+     * @return the stats of the groups, or null if there are none
+     */
+    public Map<String, Stats> getGroupStats() {
+        return this.groupStats != null ? Collections.unmodifiableMap(this.groupStats) : null;
     }
 }

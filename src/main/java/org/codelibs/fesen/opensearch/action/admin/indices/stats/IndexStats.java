@@ -202,4 +202,13 @@ public class IndexStats implements Iterable<IndexShardStats> {
             return new IndexStats(indexName, uuid, shards.toArray(new ShardStats[0]));
         }
     }
+
+    /**
+     * Returns the shards.
+     *
+     * @return the shards
+     */
+    public ShardStats[] getShards() {
+        return shards;
+    }
 }

@@ -65,4 +65,31 @@ public class SegmentReplicationPerGroupStats implements Writeable, ToXContentFra
     public String toString() {
         return "SegmentReplicationPerGroupStats{" + "replicaStats=" + replicaStats + ", rejectedRequestCount=" + rejectedRequestCount + '}';
     }
+
+    /**
+     * Returns the replica stats.
+     *
+     * @return the replica stats
+     */
+    public Set<SegmentReplicationShardStats> getReplicaStats() {
+        return replicaStats;
+    }
+
+    /**
+     * Returns the rejected request count.
+     *
+     * @return the rejected request count
+     */
+    public long getRejectedRequestCount() {
+        return rejectedRequestCount;
+    }
+
+    /**
+     * Returns the shard id.
+     *
+     * @return the shard id
+     */
+    public ShardId getShardId() {
+        return shardId;
+    }
 }

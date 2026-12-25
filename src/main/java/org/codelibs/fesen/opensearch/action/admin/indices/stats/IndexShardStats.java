@@ -101,7 +101,43 @@ public class IndexShardStats implements Iterable<ShardStats>, Writeable {
 
     private CommonStats total = null;
 
+    /**
+     * Returns the total stats.
+     *
+     * @return the total stats
+     */
+    public CommonStats getTotal() {
+        if (total != null) {
+            return total;
+        }
+        CommonStats stats = new CommonStats();
+        for (ShardStats shard : shards) {
+            stats.add(shard.getStats());
+        }
+        total = stats;
+        return stats;
+    }
+
     private CommonStats primary = null;
+
+    /**
+     * Returns the primary stats.
+     *
+     * @return the primary stats
+     */
+    public CommonStats getPrimary() {
+        if (primary != null) {
+            return primary;
+        }
+        CommonStats stats = new CommonStats();
+        for (ShardStats shard : shards) {
+            if (shard.getShardRouting().primary()) {
+                stats.add(shard.getStats());
+            }
+        }
+        primary = stats;
+        return stats;
+    }
 
     @Override
     public void writeTo(StreamOutput out) throws IOException {

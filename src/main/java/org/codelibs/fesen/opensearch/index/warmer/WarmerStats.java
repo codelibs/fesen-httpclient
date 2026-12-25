@@ -209,4 +209,31 @@ public class WarmerStats implements Writeable, ToXContentFragment {
         out.writeVLong(total);
         out.writeVLong(totalTimeInMillis);
     }
+
+    /**
+     * Returns the current.
+     *
+     * @return the current
+     */
+    public long current() {
+        return current;
+    }
+
+    /**
+     * Returns the total.
+     *
+     * @return the total
+     */
+    public long total() {
+        return total;
+    }
+
+    /**
+     * Returns the total time in millis.
+     *
+     * @return the total time in millis
+     */
+    public long totalTimeInMillis() {
+        return totalTimeInMillis;
+    }
 }

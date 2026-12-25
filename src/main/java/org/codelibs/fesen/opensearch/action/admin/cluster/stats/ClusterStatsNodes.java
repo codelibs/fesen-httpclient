@@ -107,6 +107,47 @@ public class ClusterStatsNodes implements ToXContentFragment {
         Metric.PACKAGING_TYPES
     );
 
+    /**
+     * Creates a new ClusterStatsNodes from stats that are aggregated already. The stats that are null are not available.
+     *
+     * @param counts the number of the nodes
+     * @param versions the versions of the nodes
+     * @param os the operating system stats
+     * @param process the process stats
+     * @param jvm the JVM stats
+     * @param fs the file system stats
+     * @param plugins the plugins
+     * @param networkTypes the network types
+     * @param discoveryTypes the discovery types
+     * @param packagingTypes the packaging types
+     * @param ingestStats the ingest stats
+     */
+    public ClusterStatsNodes(
+        Counts counts,
+        Set<Version> versions,
+        OsStats os,
+        ProcessStats process,
+        JvmStats jvm,
+        FsInfo.Path fs,
+        Set<PluginInfo> plugins,
+        NetworkTypes networkTypes,
+        DiscoveryTypes discoveryTypes,
+        PackagingTypes packagingTypes,
+        IngestStats ingestStats
+    ) {
+        this.counts = counts;
+        this.versions = versions;
+        this.os = os;
+        this.process = process;
+        this.jvm = jvm;
+        this.fs = fs;
+        this.plugins = plugins;
+        this.networkTypes = networkTypes;
+        this.discoveryTypes = discoveryTypes;
+        this.packagingTypes = packagingTypes;
+        this.ingestStats = ingestStats;
+    }
+
     ClusterStatsNodes(List<ClusterStatsNodeResponse> nodeResponses) {
         this(Set.of(Metric.values()), nodeResponses);
     }
@@ -240,6 +281,17 @@ public class ClusterStatsNodes implements ToXContentFragment {
         private final int total;
         private final Map<String, Integer> roles;
 
+        /**
+         * Creates a new Counts.
+         *
+         * @param total the number of the nodes
+         * @param roles the number of the nodes of each role
+         */
+        public Counts(final int total, final Map<String, Integer> roles) {
+            this.total = total;
+            this.roles = Collections.unmodifiableMap(roles);
+        }
+
         private Counts(final List<NodeInfo> nodeInfos) {
             // TODO: do we need to report zeros?
             final Map<String, Integer> roles = new HashMap<>(DiscoveryNode.getPossibleRoleNames().size());
@@ -287,6 +339,24 @@ public class ClusterStatsNodes implements ToXContentFragment {
             }
             return builder;
         }
+
+        /**
+         * Returns the total.
+         *
+         * @return the total
+         */
+        public int getTotal() {
+            return total;
+        }
+
+        /**
+         * Returns the roles.
+         *
+         * @return the roles
+         */
+        public Map<String, Integer> getRoles() {
+            return roles;
+        }
     }
 
     /**
@@ -301,6 +371,29 @@ public class ClusterStatsNodes implements ToXContentFragment {
         final Map<String, Integer> names;
         final Map<String, Integer> prettyNames;
         final org.codelibs.fesen.opensearch.monitor.os.OsStats.Mem mem;
+
+        /**
+         * Creates a new OsStats.
+         *
+         * @param availableProcessors the number of the available processors
+         * @param allocatedProcessors the number of the allocated processors
+         * @param names the number of the nodes of each operating system
+         * @param prettyNames the number of the nodes of each pretty name of an operating system
+         * @param mem the memory stats
+         */
+        public OsStats(
+            int availableProcessors,
+            int allocatedProcessors,
+            Map<String, Integer> names,
+            Map<String, Integer> prettyNames,
+            org.codelibs.fesen.opensearch.monitor.os.OsStats.Mem mem
+        ) {
+            this.availableProcessors = availableProcessors;
+            this.allocatedProcessors = allocatedProcessors;
+            this.names = Collections.unmodifiableMap(names);
+            this.prettyNames = Collections.unmodifiableMap(prettyNames);
+            this.mem = mem;
+        }
 
         /**
          * Build the stats from information about each node.
@@ -389,6 +482,33 @@ public class ClusterStatsNodes implements ToXContentFragment {
             mem.toXContent(builder, params);
             return builder;
         }
+
+        /**
+         * Returns the available processors.
+         *
+         * @return the available processors
+         */
+        public int getAvailableProcessors() {
+            return availableProcessors;
+        }
+
+        /**
+         * Returns the allocated processors.
+         *
+         * @return the allocated processors
+         */
+        public int getAllocatedProcessors() {
+            return allocatedProcessors;
+        }
+
+        /**
+         * Returns the mem.
+         *
+         * @return the mem
+         */
+        public org.codelibs.fesen.opensearch.monitor.os.OsStats.Mem getMem() {
+            return mem;
+        }
     }
 
     /**
@@ -404,6 +524,29 @@ public class ClusterStatsNodes implements ToXContentFragment {
         final long totalOpenFileDescriptors;
         final long minOpenFileDescriptors;
         final long maxOpenFileDescriptors;
+
+        /**
+         * Creates a new ProcessStats.
+         *
+         * @param count the number of the processes that the open file descriptors are the total of, or 0 if there are none
+         * @param cpuPercent the CPU usage in percent
+         * @param totalOpenFileDescriptors the number of the open file descriptors
+         * @param minOpenFileDescriptors the lowest number of open file descriptors of a node
+         * @param maxOpenFileDescriptors the highest number of open file descriptors of a node
+         */
+        public ProcessStats(
+            int count,
+            int cpuPercent,
+            long totalOpenFileDescriptors,
+            long minOpenFileDescriptors,
+            long maxOpenFileDescriptors
+        ) {
+            this.count = count;
+            this.cpuPercent = cpuPercent;
+            this.totalOpenFileDescriptors = totalOpenFileDescriptors;
+            this.minOpenFileDescriptors = minOpenFileDescriptors;
+            this.maxOpenFileDescriptors = maxOpenFileDescriptors;
+        }
 
         /**
          * Build from looking at a list of node statistics.
@@ -501,6 +644,15 @@ public class ClusterStatsNodes implements ToXContentFragment {
             }
             return builder;
         }
+
+        /**
+         * Returns the cpu percent.
+         *
+         * @return the cpu percent
+         */
+        public int getCpuPercent() {
+            return cpuPercent;
+        }
     }
 
     /**
@@ -516,6 +668,23 @@ public class ClusterStatsNodes implements ToXContentFragment {
         private final long maxUptime;
         private final long heapUsed;
         private final long heapMax;
+
+        /**
+         * Creates a new JvmStats.
+         *
+         * @param versions the number of the nodes of each JVM version
+         * @param threads the number of the threads
+         * @param maxUptime the longest uptime in milliseconds
+         * @param heapUsed the used heap in bytes
+         * @param heapMax the maximum heap in bytes
+         */
+        public JvmStats(Map<JvmVersion, Integer> versions, long threads, long maxUptime, long heapUsed, long heapMax) {
+            this.versions = Collections.unmodifiableMap(versions);
+            this.threads = threads;
+            this.maxUptime = maxUptime;
+            this.heapUsed = heapUsed;
+            this.heapMax = heapMax;
+        }
 
         /**
          * Build from lists of information about each node.
@@ -616,6 +785,33 @@ public class ClusterStatsNodes implements ToXContentFragment {
             builder.field(Fields.THREADS, threads);
             return builder;
         }
+
+        /**
+         * Returns the versions.
+         *
+         * @return the versions
+         */
+        public Map<ClusterStatsNodes.JvmVersion, Integer> getVersions() {
+            return versions;
+        }
+
+        /**
+         * Returns the threads.
+         *
+         * @return the threads
+         */
+        public long getThreads() {
+            return threads;
+        }
+
+        /**
+         * Returns the maximum uptime.
+         *
+         * @return the maximum uptime
+         */
+        public TimeValue getMaxUpTime() {
+            return new TimeValue(maxUptime);
+        }
     }
 
     /**
@@ -631,6 +827,32 @@ public class ClusterStatsNodes implements ToXContentFragment {
         String vmVendor;
         boolean bundledJdk;
         Boolean usingBundledJdk;
+
+        /**
+         * Creates a new JvmVersion.
+         *
+         * @param version the Java version
+         * @param vmName the name of the JVM
+         * @param vmVersion the version of the JVM
+         * @param vmVendor the vendor of the JVM
+         * @param bundledJdk whether the distribution has a JDK
+         * @param usingBundledJdk whether the JDK of the distribution is used, or null if it is unknown
+         */
+        public JvmVersion(
+            String version,
+            String vmName,
+            String vmVersion,
+            String vmVendor,
+            boolean bundledJdk,
+            Boolean usingBundledJdk
+        ) {
+            this.version = version;
+            this.vmName = vmName;
+            this.vmVersion = vmVersion;
+            this.vmVendor = vmVendor;
+            this.bundledJdk = bundledJdk;
+            this.usingBundledJdk = usingBundledJdk;
+        }
 
         JvmVersion(JvmInfo jvmInfo) {
             version = jvmInfo.version();
@@ -666,10 +888,21 @@ public class ClusterStatsNodes implements ToXContentFragment {
      *
      * @opensearch.internal
      */
-    static class NetworkTypes implements ToXContentFragment {
+    public static class NetworkTypes implements ToXContentFragment {
 
         private final Map<String, AtomicInteger> transportTypes;
         private final Map<String, AtomicInteger> httpTypes;
+
+        /**
+         * Creates a new NetworkTypes.
+         *
+         * @param transportTypes the number of the nodes of each transport type
+         * @param httpTypes the number of the nodes of each HTTP type
+         */
+        public NetworkTypes(final Map<String, AtomicInteger> transportTypes, final Map<String, AtomicInteger> httpTypes) {
+            this.transportTypes = Collections.unmodifiableMap(transportTypes);
+            this.httpTypes = Collections.unmodifiableMap(httpTypes);
+        }
 
         NetworkTypes(final List<NodeInfo> nodeInfos) {
             final Map<String, AtomicInteger> transportTypes = new HashMap<>();
@@ -714,9 +947,18 @@ public class ClusterStatsNodes implements ToXContentFragment {
      *
      * @opensearch.internal
      */
-    static class DiscoveryTypes implements ToXContentFragment {
+    public static class DiscoveryTypes implements ToXContentFragment {
 
         private final Map<String, AtomicInteger> discoveryTypes;
+
+        /**
+         * Creates a new DiscoveryTypes.
+         *
+         * @param discoveryTypes the number of the nodes of each discovery type
+         */
+        public DiscoveryTypes(final Map<String, AtomicInteger> discoveryTypes) {
+            this.discoveryTypes = Collections.unmodifiableMap(discoveryTypes);
+        }
 
         DiscoveryTypes(final List<NodeInfo> nodeInfos) {
             final Map<String, AtomicInteger> discoveryTypes = new HashMap<>();
@@ -744,9 +986,18 @@ public class ClusterStatsNodes implements ToXContentFragment {
      *
      * @opensearch.internal
      */
-    static class PackagingTypes implements ToXContentFragment {
+    public static class PackagingTypes implements ToXContentFragment {
 
         private final Map<String, AtomicInteger> packagingTypes;
+
+        /**
+         * Creates a new PackagingTypes.
+         *
+         * @param packagingTypes the number of the nodes of each packaging type
+         */
+        public PackagingTypes(final Map<String, AtomicInteger> packagingTypes) {
+            this.packagingTypes = Collections.unmodifiableMap(packagingTypes);
+        }
 
         PackagingTypes(final List<NodeInfo> nodeInfos) {
             final Map<String, AtomicInteger> packagingTypes = new HashMap<>();
@@ -781,10 +1032,21 @@ public class ClusterStatsNodes implements ToXContentFragment {
      *
      * @opensearch.internal
      */
-    static class IngestStats implements ToXContentFragment {
+    public static class IngestStats implements ToXContentFragment {
 
         final int pipelineCount;
         final SortedMap<String, long[]> stats;
+
+        /**
+         * Creates a new IngestStats.
+         *
+         * @param pipelineCount the number of the pipelines
+         * @param stats the count, the failures, the current operations and the time in milliseconds of each processor type
+         */
+        public IngestStats(final int pipelineCount, final SortedMap<String, long[]> stats) {
+            this.pipelineCount = pipelineCount;
+            this.stats = Collections.unmodifiableSortedMap(stats);
+        }
 
         IngestStats(final List<NodeStats> nodeStats) {
             Set<String> pipelineIds = new HashSet<>();
@@ -843,4 +1105,67 @@ public class ClusterStatsNodes implements ToXContentFragment {
 
     }
 
+
+    /**
+     * Returns the counts.
+     *
+     * @return the counts
+     */
+    public ClusterStatsNodes.Counts getCounts() {
+        return counts;
+    }
+
+    /**
+     * Returns the versions.
+     *
+     * @return the versions
+     */
+    public Set<Version> getVersions() {
+        return versions;
+    }
+
+    /**
+     * Returns the os.
+     *
+     * @return the os
+     */
+    public ClusterStatsNodes.OsStats getOs() {
+        return os;
+    }
+
+    /**
+     * Returns the process.
+     *
+     * @return the process
+     */
+    public ClusterStatsNodes.ProcessStats getProcess() {
+        return process;
+    }
+
+    /**
+     * Returns the jvm.
+     *
+     * @return the jvm
+     */
+    public ClusterStatsNodes.JvmStats getJvm() {
+        return jvm;
+    }
+
+    /**
+     * Returns the fs.
+     *
+     * @return the fs
+     */
+    public FsInfo.Path getFs() {
+        return fs;
+    }
+
+    /**
+     * Returns the plugins.
+     *
+     * @return the plugins
+     */
+    public Set<PluginInfo> getPlugins() {
+        return plugins;
+    }
 }

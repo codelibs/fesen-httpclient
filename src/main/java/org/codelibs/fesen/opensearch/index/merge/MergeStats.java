@@ -270,4 +270,112 @@ public class MergeStats implements Writeable, ToXContentFragment {
             this.warmerStats.writeTo(out);
         }
     }
+
+    /**
+     * Returns the unreferenced file clean ups performed.
+     *
+     * @return the unreferenced file clean ups performed
+     */
+    public long getUnreferencedFileCleanUpsPerformed() {
+        return unreferencedFileCleanUpsPerformed;
+    }
+
+    /**
+     * Returns the total.
+     *
+     * @return the total
+     */
+    public long getTotal() {
+        return total;
+    }
+
+    /**
+     * Returns the total time in millis.
+     *
+     * @return the total time in millis
+     */
+    public long getTotalTimeInMillis() {
+        return totalTimeInMillis;
+    }
+
+    /**
+     * Returns the total stopped time in millis.
+     *
+     * @return the total stopped time in millis
+     */
+    public long getTotalStoppedTimeInMillis() {
+        return totalStoppedTimeInMillis;
+    }
+
+    /**
+     * Returns the total throttled time in millis.
+     *
+     * @return the total throttled time in millis
+     */
+    public long getTotalThrottledTimeInMillis() {
+        return totalThrottledTimeInMillis;
+    }
+
+    /**
+     * Returns the total num docs.
+     *
+     * @return the total num docs
+     */
+    public long getTotalNumDocs() {
+        return totalNumDocs;
+    }
+
+    /**
+     * Returns the total size in bytes.
+     *
+     * @return the total size in bytes
+     */
+    public long getTotalSizeInBytes() {
+        return totalSizeInBytes;
+    }
+
+    /**
+     * Returns the total bytes per sec auto throttle.
+     *
+     * @return the total bytes per sec auto throttle
+     */
+    public long getTotalBytesPerSecAutoThrottle() {
+        return totalBytesPerSecAutoThrottle;
+    }
+
+    /**
+     * Returns the current.
+     *
+     * @return the current
+     */
+    public long getCurrent() {
+        return current;
+    }
+
+    /**
+     * Returns the current num docs.
+     *
+     * @return the current num docs
+     */
+    public long getCurrentNumDocs() {
+        return currentNumDocs;
+    }
+
+    /**
+     * Returns the current size in bytes.
+     *
+     * @return the current size in bytes
+     */
+    public long getCurrentSizeInBytes() {
+        return currentSizeInBytes;
+    }
+
+    /**
+     * Returns the warmer stats.
+     *
+     * @return the warmer stats
+     */
+    public MergedSegmentWarmerStats getWarmerStats() {
+        return warmerStats;
+    }
 }

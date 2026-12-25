@@ -209,4 +209,22 @@ public class StoreStats implements Writeable, ToXContentFragment {
         static final String RESERVED = "reserved";
         static final String RESERVED_IN_BYTES = "reserved_in_bytes";
     }
+
+    /**
+     * Returns the size in bytes.
+     *
+     * @return the size in bytes
+     */
+    public long sizeInBytes() {
+        return sizeInBytes;
+    }
+
+    /**
+     * Returns the size in bytes.
+     *
+     * @return the size in bytes
+     */
+    public long getSizeInBytes() {
+        return sizeInBytes;
+    }
 }

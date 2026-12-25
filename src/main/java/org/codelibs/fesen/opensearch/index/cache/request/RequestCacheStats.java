@@ -250,4 +250,13 @@ public class RequestCacheStats implements Writeable, ToXContentFragment {
         static final String HIT_COUNT = "hit_count";
         static final String MISS_COUNT = "miss_count";
     }
+
+    /**
+     * Returns the memory size in bytes.
+     *
+     * @return the memory size in bytes
+     */
+    public long getMemorySizeInBytes() {
+        return memorySize;
+    }
 }

@@ -412,4 +412,22 @@ public class RemoteStoreStats implements Writeable, ToXContentFragment {
         static final String LAST_SUCCESSFUL = "last_successful";
     }
 
+
+    /**
+     * Returns the segment stats.
+     *
+     * @return the segment stats
+     */
+    public RemoteSegmentTransferTracker.Stats getSegmentStats() {
+        return remoteSegmentShardStats;
+    }
+
+    /**
+     * Returns the translog stats.
+     *
+     * @return the translog stats
+     */
+    public RemoteTranslogTransferTracker.Stats getTranslogStats() {
+        return remoteTranslogShardStats;
+    }
 }

@@ -171,4 +171,58 @@ public class RemoteTranslogStats implements ToXContentFragment, Writeable {
         );
         builder.endObject();
     }
+
+    /**
+     * Returns the total uploads started.
+     *
+     * @return the total uploads started
+     */
+    public long getTotalUploadsStarted() {
+        return totalUploadsStarted;
+    }
+
+    /**
+     * Returns the total uploads failed.
+     *
+     * @return the total uploads failed
+     */
+    public long getTotalUploadsFailed() {
+        return totalUploadsFailed;
+    }
+
+    /**
+     * Returns the total uploads succeeded.
+     *
+     * @return the total uploads succeeded
+     */
+    public long getTotalUploadsSucceeded() {
+        return totalUploadsSucceeded;
+    }
+
+    /**
+     * Returns the upload bytes started.
+     *
+     * @return the upload bytes started
+     */
+    public long getUploadBytesStarted() {
+        return uploadBytesStarted;
+    }
+
+    /**
+     * Returns the upload bytes failed.
+     *
+     * @return the upload bytes failed
+     */
+    public long getUploadBytesFailed() {
+        return uploadBytesFailed;
+    }
+
+    /**
+     * Returns the upload bytes succeeded.
+     *
+     * @return the upload bytes succeeded
+     */
+    public long getUploadBytesSucceeded() {
+        return uploadBytesSucceeded;
+    }
 }

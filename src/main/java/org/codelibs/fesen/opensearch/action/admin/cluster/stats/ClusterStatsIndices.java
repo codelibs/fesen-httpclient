@@ -70,6 +70,28 @@ public class ClusterStatsIndices implements ToXContentFragment {
     private MappingStats mappings;
 
     /**
+     * Creates a new ClusterStatsIndices from stats that are aggregated already. The stats that are null are not available.
+     *
+     * @param indexCount the number of the indices
+     * @param shards the shard stats
+     * @param stats the document, store, field data, query cache, completion and segment stats
+     * @param mappings the mapping stats
+     * @param analysis the analysis stats
+     */
+    public ClusterStatsIndices(int indexCount, ShardStats shards, CommonStats stats, MappingStats mappings, AnalysisStats analysis) {
+        this.indexCount = indexCount;
+        this.shards = shards;
+        this.docs = stats.docs;
+        this.store = stats.store;
+        this.fieldData = stats.fieldData;
+        this.queryCache = stats.queryCache;
+        this.completion = stats.completion;
+        this.segments = stats.segments;
+        this.mappings = mappings;
+        this.analysis = analysis;
+    }
+
+    /**
      * Creates a new ClusterStatsIndices.
      *
      * @param nodeResponses the node responses
@@ -273,6 +295,44 @@ public class ClusterStatsIndices implements ToXContentFragment {
         public ShardStats() {}
 
         /**
+         * Creates a new ShardStats from stats that are aggregated already.
+         *
+         * @param indices the number of the indices
+         * @param total the number of the shards
+         * @param primaries the number of the primary shards
+         * @param minIndexShards the lowest number of shards of an index
+         * @param maxIndexShards the highest number of shards of an index
+         * @param minIndexPrimaryShards the lowest number of primary shards of an index
+         * @param maxIndexPrimaryShards the highest number of primary shards of an index
+         * @param minIndexReplication the lowest replication factor of an index
+         * @param maxIndexReplication the highest replication factor of an index
+         * @param totalIndexReplication the sum of the replication factors of the indices
+         */
+        public ShardStats(
+            int indices,
+            int total,
+            int primaries,
+            int minIndexShards,
+            int maxIndexShards,
+            int minIndexPrimaryShards,
+            int maxIndexPrimaryShards,
+            double minIndexReplication,
+            double maxIndexReplication,
+            double totalIndexReplication
+        ) {
+            this.indices = indices;
+            this.total = total;
+            this.primaries = primaries;
+            this.minIndexShards = minIndexShards;
+            this.maxIndexShards = maxIndexShards;
+            this.minIndexPrimaryShards = minIndexPrimaryShards;
+            this.maxIndexPrimaryShards = maxIndexPrimaryShards;
+            this.minIndexReplication = minIndexReplication;
+            this.maxIndexReplication = maxIndexReplication;
+            this.totalIndexReplication = totalIndexReplication;
+        }
+
+        /**
          * Creates a new ShardStats.
          *
          * @param aggregatedIndexStats the aggregated index stats
@@ -424,5 +484,158 @@ public class ClusterStatsIndices implements ToXContentFragment {
         public String toString() {
             return "total [" + total + "] primaries [" + primaries + "]";
         }
+
+        /**
+         * Returns the indices.
+         *
+         * @return the indices
+         */
+        public int getIndices() {
+            return indices;
+        }
+
+        /**
+         * Returns the total.
+         *
+         * @return the total
+         */
+        public int getTotal() {
+            return total;
+        }
+
+        /**
+         * Returns the primaries.
+         *
+         * @return the primaries
+         */
+        public int getPrimaries() {
+            return primaries;
+        }
+
+        /**
+         * Returns the max index shards.
+         *
+         * @return the max index shards
+         */
+        public int getMaxIndexShards() {
+            return maxIndexShards;
+        }
+
+        /**
+         * Returns the min index shards.
+         *
+         * @return the min index shards
+         */
+        public int getMinIndexShards() {
+            return minIndexShards;
+        }
+
+        /**
+         * Returns the max index primary shards.
+         *
+         * @return the max index primary shards
+         */
+        public int getMaxIndexPrimaryShards() {
+            return maxIndexPrimaryShards;
+        }
+
+        /**
+         * Returns the min index primary shards.
+         *
+         * @return the min index primary shards
+         */
+        public int getMinIndexPrimaryShards() {
+            return minIndexPrimaryShards;
+        }
+
+        /**
+         * Returns the min index replication.
+         *
+         * @return the min index replication
+         */
+        public double getMinIndexReplication() {
+            return minIndexReplication;
+        }
+
+        /**
+         * Returns the max index replication.
+         *
+         * @return the max index replication
+         */
+        public double getMaxIndexReplication() {
+            return maxIndexReplication;
+        }
+    }
+
+    /**
+     * Returns the index count.
+     *
+     * @return the index count
+     */
+    public int getIndexCount() {
+        return indexCount;
+    }
+
+    /**
+     * Returns the shards.
+     *
+     * @return the shards
+     */
+    public ClusterStatsIndices.ShardStats getShards() {
+        return shards;
+    }
+
+    /**
+     * Returns the docs.
+     *
+     * @return the docs
+     */
+    public DocsStats getDocs() {
+        return docs;
+    }
+
+    /**
+     * Returns the store.
+     *
+     * @return the store
+     */
+    public StoreStats getStore() {
+        return store;
+    }
+
+    /**
+     * Returns the field data.
+     *
+     * @return the field data
+     */
+    public FieldDataStats getFieldData() {
+        return fieldData;
+    }
+
+    /**
+     * Returns the query cache.
+     *
+     * @return the query cache
+     */
+    public QueryCacheStats getQueryCache() {
+        return queryCache;
+    }
+
+    /**
+     * Returns the completion.
+     *
+     * @return the completion
+     */
+    public CompletionStats getCompletion() {
+        return completion;
+    }
+
+    /**
+     * Returns the segments.
+     *
+     * @return the segments
+     */
+    public SegmentsStats getSegments() {
+        return segments;
     }
 }

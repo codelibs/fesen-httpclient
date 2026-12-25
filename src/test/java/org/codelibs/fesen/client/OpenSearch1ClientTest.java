@@ -965,6 +965,11 @@ class OpenSearch1ClientTest {
     }
 
     @Test
+    void test_stats_values() {
+        StatsChecks.check(client);
+    }
+
+    @Test
     void test_term_vectors_values() throws Exception {
         TermVectorsChecks.check(client);
     }

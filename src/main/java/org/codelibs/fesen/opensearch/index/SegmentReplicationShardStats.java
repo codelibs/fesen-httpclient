@@ -103,4 +103,67 @@ public class SegmentReplicationShardStats implements Writeable, ToXContentFragme
             + currentReplicationState
             + '}';
     }
+
+    /**
+     * Returns the allocation id.
+     *
+     * @return the allocation id
+     */
+    public String getAllocationId() {
+        return allocationId;
+    }
+
+    /**
+     * Returns the checkpoints behind count.
+     *
+     * @return the checkpoints behind count
+     */
+    public long getCheckpointsBehindCount() {
+        return checkpointsBehindCount;
+    }
+
+    /**
+     * Returns the bytes behind count.
+     *
+     * @return the bytes behind count
+     */
+    public long getBytesBehindCount() {
+        return bytesBehindCount;
+    }
+
+    /**
+     * Returns the current replication time millis.
+     *
+     * @return the current replication time millis
+     */
+    public long getCurrentReplicationTimeMillis() {
+        return currentReplicationTimeMillis;
+    }
+
+    /**
+     * Returns the current replication lag millis.
+     *
+     * @return the current replication lag millis
+     */
+    public long getCurrentReplicationLagMillis() {
+        return currentReplicationLagMillis;
+    }
+
+    /**
+     * Returns the last completed replication time millis.
+     *
+     * @return the last completed replication time millis
+     */
+    public long getLastCompletedReplicationTimeMillis() {
+        return lastCompletedReplicationTimeMillis;
+    }
+
+    /**
+     * Returns the current replication state.
+     *
+     * @return the current replication state
+     */
+    public SegmentReplicationState getCurrentReplicationState() {
+        return currentReplicationState;
+    }
 }

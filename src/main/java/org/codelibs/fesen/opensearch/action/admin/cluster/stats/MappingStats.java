@@ -106,7 +106,13 @@ public final class MappingStats implements ToXContentFragment, Writeable {
         this.fieldTypeStats = Collections.unmodifiableSet(new LinkedHashSet<IndexFeatureStats>(stats));
     }
 
-    MappingStats(StreamInput in) throws IOException {
+    /**
+     * Creates a new MappingStats by reading it from the given input.
+     *
+     * @param in the input to read from
+     * @throws IOException if an I/O error occurs
+     */
+    public MappingStats(StreamInput in) throws IOException {
         fieldTypeStats = Collections.unmodifiableSet(new LinkedHashSet<>(in.readList(IndexFeatureStats::new)));
     }
 
@@ -144,5 +150,14 @@ public final class MappingStats implements ToXContentFragment, Writeable {
     @Override
     public int hashCode() {
         return fieldTypeStats.hashCode();
+    }
+
+    /**
+     * Returns the field type stats.
+     *
+     * @return the field type stats
+     */
+    public Set<IndexFeatureStats> getFieldTypeStats() {
+        return fieldTypeStats;
     }
 }

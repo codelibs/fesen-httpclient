@@ -565,6 +565,78 @@ public class IndexingStats implements Writeable, ToXContentFragment {
                 return new Stats(this);
             }
         }
+
+        /**
+         * Returns the index count.
+         *
+         * @return the index count
+         */
+        public long getIndexCount() {
+            return indexCount;
+        }
+
+        /**
+         * Returns the index failed count.
+         *
+         * @return the index failed count
+         */
+        public long getIndexFailedCount() {
+            return indexFailedCount;
+        }
+
+        /**
+         * Returns the index current.
+         *
+         * @return the index current
+         */
+        public long getIndexCurrent() {
+            return indexCurrent;
+        }
+
+        /**
+         * Returns the delete count.
+         *
+         * @return the delete count
+         */
+        public long getDeleteCount() {
+            return deleteCount;
+        }
+
+        /**
+         * Returns the is throttled.
+         *
+         * @return the is throttled
+         */
+        public boolean isThrottled() {
+            return isThrottled;
+        }
+
+        /**
+         * Returns the delete current.
+         *
+         * @return the delete current
+         */
+        public long getDeleteCurrent() {
+            return deleteCurrent;
+        }
+
+        /**
+         * Returns the noop update count.
+         *
+         * @return the noop update count
+         */
+        public long getNoopUpdateCount() {
+            return noopUpdateCount;
+        }
+
+        /**
+         * Returns the max last index request timestamp.
+         *
+         * @return the max last index request timestamp
+         */
+        public long getMaxLastIndexRequestTimestamp() {
+            return maxLastIndexRequestTimestamp;
+        }
     }
 
     private final Stats totalStats;
@@ -666,4 +738,13 @@ public class IndexingStats implements Writeable, ToXContentFragment {
         }
     }
 
+
+    /**
+     * Returns the total.
+     *
+     * @return the total
+     */
+    public IndexingStats.Stats getTotal() {
+        return totalStats;
+    }
 }

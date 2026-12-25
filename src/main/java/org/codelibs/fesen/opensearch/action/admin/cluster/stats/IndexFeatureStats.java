@@ -104,4 +104,22 @@ public final class IndexFeatureStats implements ToXContent, Writeable {
         return builder;
     }
 
+
+    /**
+     * Returns the count.
+     *
+     * @return the count
+     */
+    public int getCount() {
+        return count;
+    }
+
+    /**
+     * Returns the index count.
+     *
+     * @return the index count
+     */
+    public int getIndexCount() {
+        return indexCount;
+    }
 }
