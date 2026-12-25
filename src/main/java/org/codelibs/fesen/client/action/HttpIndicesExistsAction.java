@@ -73,6 +73,9 @@ public class HttpIndicesExistsAction extends HttpAction {
      */
     protected CurlRequest getCurlRequest(final IndicesExistsRequest request) {
         final CurlRequest curlRequest = client.getCurlRequest(HEAD, null, request.indices());
+        if (request.local()) {
+            curlRequest.param("local", "true");
+        }
         appendIndicesOptions(curlRequest, request.indicesOptions(), new IndicesExistsRequest().indicesOptions());
         return curlRequest;
     }

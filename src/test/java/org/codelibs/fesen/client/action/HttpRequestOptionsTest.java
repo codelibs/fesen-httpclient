@@ -40,6 +40,8 @@ import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.PutStore
 import org.codelibs.fesen.opensearch.action.admin.cluster.storedscripts.PutStoredScriptRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.cache.clear.ClearIndicesCacheAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.cache.clear.ClearIndicesCacheRequest;
+import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsAction;
+import org.codelibs.fesen.opensearch.action.admin.indices.exists.indices.IndicesExistsRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.get.GetIndexAction;
 import org.codelibs.fesen.opensearch.action.admin.indices.get.GetIndexRequest;
 import org.codelibs.fesen.opensearch.action.admin.indices.stats.IndicesStatsAction;
@@ -96,6 +98,9 @@ class HttpRequestOptionsTest {
         final HttpGetIndexAction index = new HttpGetIndexAction(client, GetIndexAction.INSTANCE);
         assertNoParams(index.getCurlRequest(new GetIndexRequest().indices("i")), "local");
         assertParams(index.getCurlRequest(new GetIndexRequest().indices("i").local(true)), Map.of("local", "true"));
+        final HttpIndicesExistsAction exists = new HttpIndicesExistsAction(client, IndicesExistsAction.INSTANCE);
+        assertNoParams(exists.getCurlRequest(new IndicesExistsRequest("i")), "local");
+        assertParams(exists.getCurlRequest(new IndicesExistsRequest("i").local(true)), Map.of("local", "true"));
         final HttpClusterSearchShardsAction shards = new HttpClusterSearchShardsAction(client, ClusterSearchShardsAction.INSTANCE);
         assertNoParams(shards.getCurlRequest(new ClusterSearchShardsRequest("i")), "local");
         assertParams(shards.getCurlRequest(new ClusterSearchShardsRequest("i").local(true)), Map.of("local", "true"));
