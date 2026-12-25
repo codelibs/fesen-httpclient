@@ -481,6 +481,11 @@ class OpenSearch2ClientTest {
     }
 
     @Test
+    void test_aggregation_types() {
+        AggregationChecks.check(client, true, true);
+    }
+
+    @Test
     void test_indices_aliases() throws Exception {
         final String index = "test_indices_aliases";
         final String alias1 = "test_alias1";
