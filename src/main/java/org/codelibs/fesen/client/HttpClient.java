@@ -18,6 +18,14 @@ package org.codelibs.fesen.client;
 import static java.util.stream.Collectors.toList;
 
 import java.io.FileInputStream;
+import java.io.File;
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.security.KeyStoreException;
+import java.security.cert.CertificateException;
+import javax.net.ssl.KeyManager;
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.TrustManager;
 import java.io.InputStream;
 import java.net.InetSocketAddress;
 import java.net.Proxy;
@@ -645,9 +653,6 @@ public class HttpClient extends HttpAbstractClient {
         if (hosts.length == 0) {
             throw new OpenSearchException("http.hosts is empty.");
         }
-        nodeManager = new NodeManager(hosts, this);
-        nodeManager.setHeartbeatInterval(settings.getAsLong("http.heartbeat_interval", 10000L));
-
         compression = settings.getAsBoolean("http.compression", true);
         connectionTimeout = settings.getAsInt("http.connection_timeout", 0);
         socketTimeout = settings.getAsInt("http.socket_timeout", 0);
@@ -655,6 +660,9 @@ public class HttpClient extends HttpAbstractClient {
         sslSocketFactory = createSSLSocketFactory(settings);
         proxy = createProxy(settings);
         proxyAuth = createProxyAuthentication(settings);
+        // it starts a timer, so create it after the settings that may be rejected
+        nodeManager = new NodeManager(hosts, this);
+        nodeManager.setHeartbeatInterval(settings.getAsLong("http.heartbeat_interval", 10000L));
         this.threadPool = createThreadPool(settings);
 
         namedXContentRegistry = new NamedXContentRegistry(
@@ -1329,37 +1337,65 @@ public class HttpClient extends HttpAbstractClient {
     }
 
     /**
-     * Creates an SSL socket factory that trusts the certificate specified by
-     * the http.ssl.certificate_authorities setting.
+     * Creates an SSL socket factory from the http.ssl settings.
+     * http.ssl.certificate_authorities is a PEM file with the certificates to trust, and http.ssl.keystore.path
+     * is a PKCS#12 or JKS file with the client certificate.
      *
      * @param settings the client settings
-     * @return the SSL socket factory, or null if the setting is not configured or the certificate cannot be loaded
+     * @return the SSL socket factory, or null if none of the settings is given
+     * @throws OpenSearchException if a file cannot be loaded
      */
     protected SSLSocketFactory createSSLSocketFactory(final Settings settings) {
         final String certificateAuthorities = settings.get("http.ssl.certificate_authorities");
+        final String keyStorePath = settings.get("http.ssl.keystore.path");
         if (logger.isDebugEnabled()) {
-            logger.debug("http.ssl.certificate_authorities: {}", certificateAuthorities);
+            logger.debug("http.ssl.certificate_authorities: {}, http.ssl.keystore.path: {}", certificateAuthorities, keyStorePath);
         }
-        if (certificateAuthorities == null) {
+        if (certificateAuthorities == null && keyStorePath == null) {
             return null;
         }
-        try (final InputStream in = new FileInputStream(certificateAuthorities)) {
-            final Certificate certificate = CertificateFactory.getInstance("X.509").generateCertificate(in);
-
-            final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
-            keyStore.load(null, null);
-            keyStore.setCertificateEntry("server", certificate);
-
-            final TrustManagerFactory trustManagerFactory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
-            trustManagerFactory.init(keyStore);
-
+        try {
+            // null means the default of the JVM
+            final TrustManager[] trustManagers = certificateAuthorities != null ? createTrustManagers(certificateAuthorities) : null;
+            final KeyManager[] keyManagers =
+                    keyStorePath != null ? createKeyManagers(keyStorePath, settings.get("http.ssl.keystore.password", "")) : null;
             final SSLContext sslContext = SSLContext.getInstance("TLS");
-            sslContext.init(null, trustManagerFactory.getTrustManagers(), null);
+            sslContext.init(keyManagers, trustManagers, null);
             return sslContext.getSocketFactory();
-        } catch (final Exception e) {
-            logger.warn("Failed to load {}", certificateAuthorities, e);
+        } catch (final IOException | GeneralSecurityException e) {
+            throw new OpenSearchException("Failed to load the http.ssl settings.", e);
         }
-        return null;
+    }
+
+    private TrustManager[] createTrustManagers(final String path) throws IOException, GeneralSecurityException {
+        final KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
+        keyStore.load(null, null);
+        try (final InputStream in = new FileInputStream(path)) {
+            int index = 0;
+            for (final Certificate certificate : CertificateFactory.getInstance("X.509").generateCertificates(in)) {
+                keyStore.setCertificateEntry("ca" + index++, certificate);
+            }
+        } catch (final IOException | GeneralSecurityException e) {
+            throw new CertificateException("Failed to read the certificates of " + path, e);
+        }
+        if (keyStore.size() == 0) {
+            throw new CertificateException("No certificate in " + path);
+        }
+        final TrustManagerFactory factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
+        factory.init(keyStore);
+        return factory.getTrustManagers();
+    }
+
+    private KeyManager[] createKeyManagers(final String path, final String password) throws IOException, GeneralSecurityException {
+        final char[] chars = password.toCharArray();
+        try {
+            final KeyStore keyStore = KeyStore.getInstance(new File(path), chars);
+            final KeyManagerFactory factory = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+            factory.init(keyStore, chars);
+            return factory.getKeyManagers();
+        } catch (final IOException | GeneralSecurityException | IllegalArgumentException e) {
+            throw new KeyStoreException("Failed to read the key store " + path, e);
+        }
     }
 
     /**
