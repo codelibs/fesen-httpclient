@@ -71,7 +71,8 @@ public class HttpHotToWarmTierAction extends HttpAction {
             curlRequest.param("timeout", request.timeout().toString());
         }
         if (request.clusterManagerNodeTimeout() != null) {
-            setClusterManagerTimeout(curlRequest, request.clusterManagerNodeTimeout());
+            // OpenSearch only, and it does not accept master_timeout
+            curlRequest.param("cluster_manager_timeout", request.clusterManagerNodeTimeout().toString());
         }
         return curlRequest;
     }
