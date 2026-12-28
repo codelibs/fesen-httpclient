@@ -47,6 +47,8 @@ class StubServer implements AutoCloseable {
 
     private volatile String body = "{}";
 
+    private volatile int rootStatus = 200;
+
     StubServer() throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.setExecutor(executor);
@@ -62,7 +64,7 @@ class StubServer implements AutoCloseable {
                             : body).getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().set("Content-Type", "application/json; charset=UTF-8");
             final boolean noBody = "HEAD".equals(exchange.getRequestMethod()) || bytes.length == 0;
-            exchange.sendResponseHeaders(root ? 200 : status, noBody ? -1 : bytes.length);
+            exchange.sendResponseHeaders(root ? rootStatus : status, noBody ? -1 : bytes.length);
             if (!noBody) {
                 exchange.getResponseBody().write(bytes);
             }
@@ -75,6 +77,12 @@ class StubServer implements AutoCloseable {
         this.status = status;
         this.body = body;
         requests.clear();
+        return this;
+    }
+
+    /** Sets the status of the answer to the engine detection. */
+    StubServer respondToRoot(final int status) {
+        this.rootStatus = status;
         return this;
     }
 
