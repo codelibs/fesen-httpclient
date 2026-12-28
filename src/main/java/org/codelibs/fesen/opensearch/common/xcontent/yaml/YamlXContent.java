@@ -64,6 +64,7 @@ import tools.jackson.core.StreamReadConstraints;
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.core.StreamWriteConstraints;
 import tools.jackson.core.io.IOContext;
+import tools.jackson.dataformat.yaml.UTF8Reader;
 import tools.jackson.dataformat.yaml.YAMLFactory;
 import tools.jackson.dataformat.yaml.YAMLFactoryBuilder;
 import tools.jackson.dataformat.yaml.YAMLParser;
@@ -151,7 +152,10 @@ public class YamlXContent implements XContent, XContentConstraints {
 
             @Override
             protected YAMLParser _createParser(ObjectReadContext readCtxt, IOContext ioCtxt, InputStream is) {
-                return _createParser(readCtxt, ioCtxt, _createReader(is, null, ioCtxt));
+                // Build the Reader here: YAMLFactory#_createReader is internal and its signature changed in Jackson 3.3
+                final boolean autoClose = ioCtxt.isResourceManaged()
+                    || StreamReadFeature.AUTO_CLOSE_SOURCE.enabledIn(readCtxt.getStreamReadFeatures(_streamReadFeatures));
+                return _createParser(readCtxt, ioCtxt, new UTF8Reader(is, autoClose));
             }
         };
         yamlXContent = new YamlXContent();
