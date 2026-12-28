@@ -204,6 +204,7 @@ import org.codelibs.fesen.client.curl.FesenRequest;
 import org.codelibs.fesen.client.node.NodeManager;
 import org.codelibs.fesen.client.util.UrlUtils;
 import org.codelibs.fesen.opensearch.OpenSearchException;
+import org.codelibs.fesen.opensearch.OpenSearchStatusException;
 import org.codelibs.fesen.opensearch.action.ActionRequest;
 import org.codelibs.fesen.opensearch.action.ActionType;
 import org.codelibs.fesen.opensearch.action.admin.cluster.health.ClusterHealthAction;
@@ -557,6 +558,7 @@ import org.codelibs.fesen.opensearch.common.xcontent.json.JsonXContent;
 import org.codelibs.fesen.opensearch.core.ParseField;
 import org.codelibs.fesen.opensearch.core.action.ActionListener;
 import org.codelibs.fesen.opensearch.core.action.ActionResponse;
+import org.codelibs.fesen.opensearch.core.rest.RestStatus;
 import org.codelibs.fesen.opensearch.core.xcontent.ContextParser;
 import org.codelibs.fesen.opensearch.core.xcontent.NamedXContentRegistry;
 import org.codelibs.fesen.opensearch.index.reindex.BulkByScrollResponse;
@@ -1603,7 +1605,8 @@ public class HttpClient extends HttpAbstractClient {
      * endpoint. The result is cached after the first successful call.
      *
      * @return the engine information
-     * @throws OpenSearchException if the engine information cannot be retrieved
+     * @throws OpenSearchStatusException if the engine answers with a status other than 200
+     * @throws OpenSearchException if the engine information cannot be retrieved for another reason, which is the cause
      */
     public EngineInfo getEngineInfo() {
         if (engineInfo != null) {
@@ -1614,8 +1617,10 @@ public class HttpClient extends HttpAbstractClient {
             if (engineInfo != null) {
                 return engineInfo;
             }
+            final int status;
             try (final CurlResponse response = getCurlRequest(Curl::get, "/").execute()) {
-                if (response.getHttpStatusCode() == 200) {
+                status = response.getHttpStatusCode();
+                if (status == 200) {
                     final Map<String, Object> content = response.getContent(res -> {
                         try (InputStream is = res.getContentAsStream()) {
                             return JsonXContent.jsonXContent
@@ -1629,9 +1634,12 @@ public class HttpClient extends HttpAbstractClient {
                 }
             } catch (final Exception e) {
                 logger.warn("Failed to access status.", e);
+                throw new OpenSearchException("Unknown server info: {}", e, nodeManager.toNodeString());
             }
+            final RestStatus restStatus = RestStatus.fromCode(status);
+            throw new OpenSearchStatusException("Unknown server info: {}",
+                    restStatus != null ? restStatus : RestStatus.INTERNAL_SERVER_ERROR, (Throwable) null, nodeManager.toNodeString());
         }
-        throw new OpenSearchException("Unknown server info: {}", nodeManager.toNodeString());
     }
 
     /**
