@@ -23,10 +23,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.net.ConnectException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 import org.codelibs.fesen.opensearch.OpenSearchStatusException;
+import org.codelibs.fesen.opensearch.action.ActionRequest;
+import org.codelibs.fesen.opensearch.action.ActionType;
+import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.restore.RestoreRemoteStoreAction;
+import org.codelibs.fesen.opensearch.action.admin.cluster.remotestore.restore.RestoreRemoteStoreRequest;
+import org.codelibs.fesen.opensearch.action.search.DeleteSearchPipelineAction;
+import org.codelibs.fesen.opensearch.action.search.DeleteSearchPipelineRequest;
+import org.codelibs.fesen.opensearch.action.search.GetSearchPipelineAction;
+import org.codelibs.fesen.opensearch.action.search.GetSearchPipelineRequest;
+import org.codelibs.fesen.opensearch.action.search.PutSearchPipelineAction;
+import org.codelibs.fesen.opensearch.action.search.PutSearchPipelineRequest;
 import org.codelibs.fesen.opensearch.common.settings.Settings;
 import org.codelibs.fesen.opensearch.common.unit.TimeValue;
+import org.codelibs.fesen.opensearch.common.xcontent.XContentType;
+import org.codelibs.fesen.opensearch.core.action.ActionResponse;
+import org.codelibs.fesen.opensearch.core.common.bytes.BytesArray;
 import org.codelibs.fesen.opensearch.core.rest.RestStatus;
 import org.junit.jupiter.api.Test;
 
@@ -79,5 +94,35 @@ class EngineDetectionFailureTest {
             assertTrue(uri.contains("master_timeout=10s"), uri);
             assertFalse(uri.contains("cluster_manager_timeout"), uri);
         }
+    }
+
+    @Test
+    void test_refusedRootOnly_keepsNameOfOpenSearchOnlyApis() throws Exception {
+        final Map<ActionType<?>, ActionRequest> requests = new LinkedHashMap<>();
+        requests.put(PutSearchPipelineAction.INSTANCE, new PutSearchPipelineRequest("p", new BytesArray("{}"), XContentType.JSON));
+        requests.put(GetSearchPipelineAction.INSTANCE, new GetSearchPipelineRequest("p"));
+        requests.put(DeleteSearchPipelineAction.INSTANCE, new DeleteSearchPipelineRequest("p"));
+        requests.put(RestoreRemoteStoreAction.INSTANCE, new RestoreRemoteStoreRequest().indices("a"));
+
+        try (StubServer server = new StubServer(); HttpClient client = server.respondToRoot(403).newClient()) {
+            for (final Map.Entry<ActionType<?>, ActionRequest> entry : requests.entrySet()) {
+                server.respond(200, "{\"acknowledged\":true}");
+                try {
+                    execute(client, entry.getKey(), entry.getValue());
+                } catch (final Exception e) {
+                    // the stub does not answer with the response of each API; only the request matters here
+                }
+                assertEquals(1, server.requests.size(), entry.getKey().name());
+                final String uri = server.requests.get(0).uri();
+                assertTrue(uri.contains("cluster_manager_timeout="), uri);
+                assertFalse(uri.contains("master_timeout"), uri);
+            }
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <Request extends ActionRequest, Response extends ActionResponse> void execute(final HttpClient client,
+            final ActionType<?> action, final ActionRequest request) {
+        client.execute((ActionType<Response>) action, (Request) request).actionGet(TIMEOUT);
     }
 }

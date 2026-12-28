@@ -76,7 +76,8 @@ public class HttpGetSearchPipelineAction extends HttpAction {
         final CurlRequest curlRequest = client.getCurlRequest(GET, "/_search/pipeline"
                 + (request.getIds() == null || request.getIds().length == 0 ? "" : "/" + UrlUtils.joinAndEncode(",", request.getIds())));
         if (request.clusterManagerNodeTimeout() != null) {
-            setClusterManagerTimeout(curlRequest, request.clusterManagerNodeTimeout());
+            // OpenSearch only, and it does not accept master_timeout
+            curlRequest.param("cluster_manager_timeout", request.clusterManagerNodeTimeout().toString());
         }
         return curlRequest;
     }
