@@ -20,7 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.net.ConnectException;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+
 import org.codelibs.fesen.opensearch.OpenSearchStatusException;
+import org.codelibs.fesen.opensearch.common.settings.Settings;
 import org.codelibs.fesen.opensearch.common.unit.TimeValue;
 import org.codelibs.fesen.opensearch.core.rest.RestStatus;
 import org.junit.jupiter.api.Test;
@@ -39,6 +44,28 @@ class EngineDetectionFailureTest {
             final OpenSearchStatusException e = assertThrows(OpenSearchStatusException.class,
                     () -> client.admin().cluster().prepareHealth().execute().actionGet(TIMEOUT));
             assertEquals(RestStatus.UNAUTHORIZED, e.status());
+        }
+    }
+
+    static void assertCause(final Class<? extends Throwable> type, final Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (type.isInstance(t)) {
+                return;
+            }
+        }
+        throw new AssertionError("No " + type.getSimpleName() + " in the causes of " + e, e);
+    }
+
+    @Test
+    void test_unreachableEngine_reportsCause() throws Exception {
+        final int port;
+        try (ServerSocket socket = new ServerSocket(0, 0, InetAddress.getLoopbackAddress())) {
+            port = socket.getLocalPort();
+        }
+        final Settings settings = Settings.builder().putList("http.hosts", "http://127.0.0.1:" + port).build();
+        try (HttpClient client = new HttpClient(settings, null)) {
+            final Exception e = assertThrows(Exception.class, () -> client.admin().cluster().prepareHealth().execute().actionGet(TIMEOUT));
+            assertCause(ConnectException.class, e);
         }
     }
 

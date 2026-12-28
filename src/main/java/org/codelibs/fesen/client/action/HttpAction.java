@@ -420,8 +420,9 @@ public class HttpAction {
      * Sets the timeout for waiting on the cluster manager. OpenSearch 2.0 renamed the {@code master_timeout} parameter to
      * {@code cluster_manager_timeout} and logs a deprecation for the old name on every version since, so OpenSearch 2.0 and
      * later get the new name. Elasticsearch and OpenSearch 1.x know only {@code master_timeout}, which is also sent when
-     * the engine cannot be detected: the request still goes out, so that the caller gets its own failure, such as an
-     * HTTP 401, and a user who may not read the root endpoint can still send it.
+     * the engine refuses to identify itself: the request still goes out, so that the caller gets its own failure, such as
+     * an HTTP 401, and a user who may not read the root endpoint can still send it. A connection or TLS failure is thrown
+     * as it is.
      *
      * @param curlRequest the request to set the parameter on
      * @param timeout the timeout of the request
@@ -433,7 +434,7 @@ public class HttpAction {
     private boolean usesClusterManagerTimeout() {
         try {
             return client.getEngineInfo().isOpenSearchAtLeast(2, 0);
-        } catch (final OpenSearchException e) {
+        } catch (final OpenSearchStatusException e) {
             return false;
         }
     }

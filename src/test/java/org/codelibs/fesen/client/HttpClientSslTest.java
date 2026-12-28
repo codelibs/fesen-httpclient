@@ -32,6 +32,7 @@ import java.util.stream.Collectors;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLHandshakeException;
 import javax.net.ssl.SSLParameters;
 import javax.net.ssl.TrustManagerFactory;
 
@@ -176,6 +177,14 @@ class HttpClientSslTest {
         assertThrows(CurlException.class, () -> send(createClient("bundle.pem", null, null)));
         assertThrows(CurlException.class, () -> send(createClient("other.pem", "client.p12", PASSWORD)));
         assertThrows(CurlException.class, () -> send(createClient(null, "client.p12", PASSWORD)));
+    }
+
+    @Test
+    void test_untrustedCertificate_reportsCause() {
+        try (HttpClient client = createClient("other.pem", "client.p12", PASSWORD)) {
+            final Exception e = assertThrows(Exception.class, () -> client.admin().cluster().prepareHealth().execute().actionGet(10_000L));
+            EngineDetectionFailureTest.assertCause(SSLHandshakeException.class, e);
+        }
     }
 
     @Test
