@@ -1633,7 +1633,8 @@ public class HttpClient extends HttpAbstractClient {
                     return engineInfo;
                 }
             } catch (final Exception e) {
-                logger.warn("Failed to access status.", e);
+                // the exception thrown below carries the cause to the caller
+                logger.debug("Failed to access status.", e);
                 throw new OpenSearchException("Unknown server info: {}", e, nodeManager.toNodeString());
             }
             final RestStatus restStatus = RestStatus.fromCode(status);
